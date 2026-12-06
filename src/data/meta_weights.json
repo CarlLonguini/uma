@@ -1,0 +1,15 @@
+{
+  "statPriorityByDistance": {
+    "Sprint": { "Speed": 1.0, "Stamina": 0.2, "Power": 0.8, "Guts": 0.6, "Wisdom": 0.7 },
+    "Mile": { "Speed": 1.0, "Stamina": 0.4, "Power": 0.8, "Guts": 0.6, "Wisdom": 0.7 },
+    "Medium": { "Speed": 1.0, "Stamina": 0.7, "Power": 0.7, "Guts": 0.5, "Wisdom": 0.6 },
+    "Long": { "Speed": 0.9, "Stamina": 1.0, "Power": 0.6, "Guts": 0.5, "Wisdom": 0.6 }
+  },
+  "cardWeightMultipliers": {
+    "friendshipBonus": 1.2,
+    "specialtyRate": 1.5,
+    "trainingBonus": 1.4,
+    "initialStatGauge": 0.8,
+    "hintLevelBonus": 0.6
+  }
+}
