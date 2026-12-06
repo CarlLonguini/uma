@@ -54,13 +54,11 @@ export default function UmaMoeParentsPanel({
           <div className="flex flex-wrap items-center gap-2.5">
             <h4 className="text-base font-extrabold text-[#24302A] dark:text-[#F1F5F2] flex items-center gap-2">
               <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              Recomendação de Parents (uma.moe)
+              Recomendação de Parents &amp; Linhagem
             </h4>
           </div>
           <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
-            Pais recomendados, sparks e afinidade base do{' '}
-            <span className="text-purple-700 dark:text-purple-300 font-bold">uma.moe</span> com filtros prontos para
-            encontrar Trainer IDs no jogo.
+            Pais recomendados, sparks e afinidade base com filtros prontos para encontrar Trainer IDs no jogo.
           </p>
         </div>
 
@@ -72,7 +70,7 @@ export default function UmaMoeParentsPanel({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-[0_2px_0_#581C87] transition-all"
           >
             <Search className="w-3.5 h-3.5" />
-            <span>Buscar Pais no uma.moe</span>
+            <span>Buscar Pais Online</span>
             <ExternalLink className="w-3 h-3" />
           </a>
 
@@ -188,7 +186,7 @@ export default function UmaMoeParentsPanel({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-colors"
               >
                 <Search className="w-3.5 h-3.5" />
-                <span>Buscar no uma.moe</span>
+                <span>Buscar Parente Online</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
               <a
@@ -209,7 +207,7 @@ export default function UmaMoeParentsPanel({
         <SectionDrawer
           variant="subpanel"
           defaultOpen={false}
-          title="Alternativas de Parents no uma.moe"
+          title="Alternativas de Parents"
           subtitle="Para variar ou substituir os pais principais"
           summary={`${alternativeParents.length} opções`}
           accentClass="text-purple-600 dark:text-purple-400"
@@ -237,7 +235,7 @@ export default function UmaMoeParentsPanel({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-500/40 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300"
-                    title={`Buscar ${alt.umaName} no uma.moe`}
+                    title={`Buscar ${alt.umaName} online`}
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
@@ -253,7 +251,7 @@ export default function UmaMoeParentsPanel({
           variant="subpanel"
           defaultOpen={true}
           title="Seus Parentes Cadastrados Compatíveis (Inventário)"
-          subtitle="Ranqueados por afinidade uma.moe + compatibilidade de Blue, Pink e White Sparks"
+          subtitle="Ranqueados por afinidade de linhagem + compatibilidade de Blue, Pink e White Sparks"
           summary={`${savedParentsMatch.length} compatível${savedParentsMatch.length > 1 ? 'is' : ''}`}
           accentClass="text-purple-600 dark:text-purple-400"
         >
@@ -393,7 +391,7 @@ export default function UmaMoeParentsPanel({
           variant="subpanel"
           defaultOpen={false}
           title="Opções do seu inventário para usar como Parent"
-          subtitle="Suas cavalinhas com maior afinidade no uma.moe"
+          subtitle="Suas cavalinhas com maior afinidade de linhagem"
           summary={`${ownedBackupParents.length} Umas`}
           accentClass="text-emerald-600 dark:text-emerald-400"
         >
@@ -452,7 +450,7 @@ export default function UmaMoeParentsPanel({
         {whiteSparkPlan && (
           <div className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2D4036] rounded-xl p-3.5 space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-black uppercase text-[#24302A] dark:text-[#F1F5F2]">Sparks Brancos (uma.moe)</span>
+              <span className="font-black uppercase text-[#24302A] dark:text-[#F1F5F2]">Sparks Brancos</span>
               {whiteSparkPlan.scenarioFactor && (
                 <span className="font-bold text-emerald-700 dark:text-emerald-400">
                   Cenário: {whiteSparkPlan.scenarioFactor.label}
@@ -469,8 +467,8 @@ export default function UmaMoeParentsPanel({
       <SectionDrawer
         variant="subpanel"
         defaultOpen={true}
-        title="Meus Trainer IDs Salvos do uma.moe"
-        subtitle="Copie o Trainer ID de 9 dígitos no uma.moe e salve aqui para Follow rápido no jogo"
+        title="Meus Trainer IDs Salvos"
+        subtitle="Salve Trainer IDs de 9 dígitos para Follow rápido no jogo"
         summary={
           savedTrainers.length > 0
             ? `${savedTrainers.length} salvo${savedTrainers.length > 1 ? 's' : ''}`
@@ -541,7 +539,7 @@ export default function UmaMoeParentsPanel({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-1 rounded hover:bg-[#F3F6F0] dark:hover:bg-[#24362D] text-purple-700 dark:text-purple-300"
-                    title="Abrir perfil no uma.moe"
+                    title="Abrir perfil de Trainer"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>

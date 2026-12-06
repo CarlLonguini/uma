@@ -2863,7 +2863,7 @@ function buildCoreParentRecommendations({
           ? 'Parent 2 (Seu Inventário)'
           : savedParent
             ? 'Parent 2 (Salvo p/ Empréstimo)'
-            : 'Parent 2 (Empréstimo via uma.moe)',
+            : 'Parent 2 (Empréstimo / Meta)',
       uma: ult.umaMaster,
       umaId: ult.umaId,
       umaMoeId: ult.umaMoeId,

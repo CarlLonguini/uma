@@ -746,6 +746,7 @@ export class RecommendationEngine {
     prioritizeSkills = false,
     inventory,
     goalMode = 'career',
+    scoredCatalogCards = null,
   }) {
     const sortCards = (a, b) => {
       if (prioritizeSkills) {
@@ -756,6 +757,8 @@ export class RecommendationEngine {
       return b.score - a.score;
     };
 
+    const ownedCardsById = new Map((inventory?.ownedCards || []).map((c) => [c.cardId, c]));
+    const ownedCardIds = new Set(ownedCardsById.keys());
     const selectedDeck = [];
     const usedCardIds = new Set();
     const usedCharKeys = new Set();
@@ -764,7 +767,28 @@ export class RecommendationEngine {
       usedCharKeys.add(trainedUmaCharKey);
     }
 
-    Object.entries(ratio).forEach(([cardType, targetCount]) => {
+    const catalogScoredPool =
+      scoredCatalogCards ||
+      this.repo
+        .getAllSupportCards()
+        .filter((c) => !(trainedUmaCharKey && getCardCharacterKeys(c).includes(trainedUmaCharKey)))
+        .map((c) =>
+          this.scoreCardForBuild(
+            { cardId: c.id, uncapLevel: 4 },
+            c,
+            { distance, style, surface, uma, goalMode, scenarioId: scenario.id }
+          )
+        );
+
+    // Process Friend/Group first if the user owns one matching the ratio, so it uses an owned slot instead of being crowded out into Rental
+    const orderedRatioEntries = Object.entries(ratio).sort(([typeA], [typeB]) => {
+      const isSupportA = typeA === 'Friend' || typeA === 'Group';
+      const isSupportB = typeB === 'Friend' || typeB === 'Group';
+      if (isSupportA !== isSupportB) return isSupportA ? -1 : 1;
+      return 0;
+    });
+
+    orderedRatioEntries.forEach(([cardType, targetCount]) => {
       let countNeeded = targetCount;
       if ((cardType === 'Friend' || cardType === 'Group') && countNeeded > 0) countNeeded = 1;
 
@@ -845,7 +869,9 @@ export class RecommendationEngine {
       }
     }
 
-    // Choose optimal Rental card (Slot 6)
+    // Choose optimal Rental card (Slot 6):
+    // Owned cards are NOT banned completely (e.g. borrowing MLB when user has 0LB and 5 slots are full),
+    // but if an owned card fits into Slots 1-5 it's placed there first, and unowned SSRs are preferred for Slot 6.
     let rentalCardId = inventory.rentalCardOverride?.cardId || null;
     if (rentalCardId) {
       const overrideMaster = this.repo.getSupportCard(rentalCardId);
@@ -861,12 +887,17 @@ export class RecommendationEngine {
     const wantsLinkCard =
       rentalMode === 'link' ||
       (rentalMode === 'auto' && ((ratio.Group || 0) > 0 || (ratio.Friend || 0) > 0));
+    const linkCardOwned = scenario.linkCardId ? ownedCardsById.get(scenario.linkCardId) : null;
+    const shouldSkipOwnedLinkRental = Boolean(
+      linkCardOwned && (usedCardIds.has(scenario.linkCardId) || Number(linkCardOwned.uncapLevel) >= 2)
+    );
 
     if (
       !rentalCardId &&
       wantsLinkCard &&
       scenario.linkCardId &&
-      !usedCardIds.has(scenario.linkCardId)
+      !usedCardIds.has(scenario.linkCardId) &&
+      !shouldSkipOwnedLinkRental
     ) {
       const linkCard = this.repo.getSupportCard(scenario.linkCardId);
       if (linkCard && !cardConflictsWithUsedChars(linkCard, usedCharKeys)) {
@@ -874,61 +905,90 @@ export class RecommendationEngine {
       }
     }
 
+    const missingRatioTypes = Object.entries(ratio)
+      .filter(([cardType, targetCount]) => {
+        const effectiveTarget =
+          (cardType === 'Friend' || cardType === 'Group') && targetCount > 0 ? 1 : targetCount;
+        const currentCount = selectedDeck.filter((d) => d.master?.cardType === cardType).length;
+        return effectiveTarget > currentCount;
+      })
+      .map(([cardType]) => cardType);
+
+    const getRentalEffectiveScore = (item) => {
+      const base =
+        rentalMode === 'skill_ssr'
+          ? item.synergyScore * 1.6 + item.trainingScore
+          : item.score;
+      const owned = ownedCardsById.get(item.instance.cardId);
+      if (!owned) return base;
+      // Owned cards can still be recommended at MLB if low-LB & slots 1-5 are full,
+      // but unowned options take precedence when comparable or when user already has >= 2LB.
+      const ownedLb = Number(owned.uncapLevel) || 0;
+      return ownedLb >= 2 ? base - 85 : base - 25;
+    };
+
+    const sortRentalCandidates = (a, b) => getRentalEffectiveScore(b) - getRentalEffectiveScore(a);
+
+    const eligibleSsrRentals = catalogScoredPool.filter(
+      (item) =>
+        item.master.rarity === 'SSR' &&
+        !usedCardIds.has(item.instance.cardId) &&
+        !cardConflictsWithUsedChars(item.master, usedCharKeys)
+    );
+    const rentalCandidatePool = (
+      eligibleSsrRentals.length > 0
+        ? eligibleSsrRentals
+        : catalogScoredPool.filter(
+            (item) =>
+              !usedCardIds.has(item.instance.cardId) &&
+              !cardConflictsWithUsedChars(item.master, usedCharKeys)
+          )
+    )
+      .slice()
+      .sort(sortRentalCandidates);
+
     if (!rentalCardId) {
-      const allCards = this.repo.getAllSupportCards();
       const needsStamina = distance === 'Medium' || distance === 'Long';
       const hasStaminaInDeck = selectedDeck.some((d) => d.master?.cardType === 'Stamina');
-
-      const rentalCandidates = allCards
-        .filter(
-          (c) =>
-            c.rarity === 'SSR' &&
-            !usedCardIds.has(c.id) &&
-            !cardConflictsWithUsedChars(c, usedCharKeys)
-        )
-        .map((c) =>
-          this.scoreCardForBuild(
-            { cardId: c.id, uncapLevel: 4 },
-            c,
-            { distance, style, surface, uma, goalMode, scenarioId: scenario.id }
-          )
-        )
-        .sort((a, b) => {
-          if (rentalMode === 'skill_ssr') {
-            return b.synergyScore * 1.6 + b.trainingScore - (a.synergyScore * 1.6 + a.trainingScore);
-          }
-          return b.score - a.score;
-        });
+      const unownedFirst = rentalCandidatePool.filter(
+        (item) => !ownedCardIds.has(item.instance.cardId)
+      );
+      const searchPool = unownedFirst.length > 0 ? unownedFirst : rentalCandidatePool;
 
       let chosen = null;
-      if (needsStamina && !hasStaminaInDeck && rentalMode === 'skill_ssr') {
-        chosen = rentalCandidates.find((item) => item.master.cardType === 'Stamina');
+      if (missingRatioTypes.length > 0) {
+        chosen = searchPool.find((item) => missingRatioTypes.includes(item.master.cardType));
+      }
+      if (!chosen && needsStamina && !hasStaminaInDeck && rentalMode === 'skill_ssr') {
+        chosen = searchPool.find((item) => item.master.cardType === 'Stamina');
       }
       if (!chosen && rentalMode === 'skill_ssr') {
         chosen =
-          rentalCandidates.find(
+          searchPool.find(
             (item) => item.master.cardType === 'Speed' || item.master.cardType === 'Wisdom'
-          ) || rentalCandidates[0];
+          ) || searchPool[0];
       }
       if (!chosen) {
         chosen =
-          rentalCandidates.find((item) => item.master.cardType === 'Speed') || rentalCandidates[0];
+          searchPool.find((item) => item.master.cardType === 'Speed') ||
+          searchPool[0] ||
+          rentalCandidatePool[0];
       }
-      const safeFallback =
-        allCards.find((c) => !usedCardIds.has(c.id) && !cardConflictsWithUsedChars(c, usedCharKeys)) ||
-        null;
-      rentalCardId = chosen?.master?.id || safeFallback?.id || null;
+      rentalCardId = chosen?.master?.id || null;
     }
 
     const rentalMaster = rentalCardId ? this.repo.getSupportCard(rentalCardId) : null;
     if (rentalMaster) {
-      const rentalScored = this.scoreCardForBuild(
-        { cardId: rentalCardId, uncapLevel: 4 },
-        rentalMaster,
-        { distance, style, surface, uma, goalMode, scenarioId: scenario.id }
-      );
+      const rentalScored =
+        catalogScoredPool.find((item) => item.instance.cardId === rentalCardId) ||
+        this.scoreCardForBuild(
+          { cardId: rentalCardId, uncapLevel: 4 },
+          rentalMaster,
+          { distance, style, surface, uma, goalMode, scenarioId: scenario.id }
+        );
 
       const rentalHints = rentalScored?.matchedHints?.slice(0, 2).map((h) => h.skillName) || [];
+      const ownedCopyOfRental = ownedCardsById.get(rentalCardId);
       selectedDeck.push({
         cardId: rentalCardId,
         uncapLevel: 4,
@@ -941,12 +1001,147 @@ export class RecommendationEngine {
         matchedHints: rentalScored?.matchedHints?.map((h) => h.skillName) || [],
         reason:
           rentalCardId === scenario.linkCardId
-            ? `Carta Link essencial de ${scenario.name} (MLB / 4LB)`
-            : rentalHints.length > 0
-              ? `Empréstimo MLB recomendado • Hints: ${rentalHints.join(', ')}`
-              : 'Carta de Empréstimo recomendada (MLB / 4LB)',
+            ? ownedCopyOfRental
+              ? `Carta Link de ${scenario.name} emprestada no MLB (sua cópia está em ${ownedCopyOfRental.uncapLevel}LB)`
+              : `Carta Link essencial de ${scenario.name} (MLB / 4LB)`
+            : shouldSkipOwnedLinkRental && !usedCardIds.has(scenario.linkCardId)
+              ? `Empréstimo MLB alternativo${rentalHints.length > 0 ? ` • Hints: ${rentalHints.join(', ')}` : ''}`
+              : rentalHints.length > 0
+                ? `Empréstimo MLB recomendado • Hints: ${rentalHints.join(', ')}`
+                : 'Carta de Empréstimo recomendada (MLB / 4LB)',
       });
     }
+
+    const formatAlternative = (scoredItem, inInventory, sameType) => ({
+      cardId: scoredItem.instance.cardId,
+      uncapLevel: scoredItem.instance.uncapLevel,
+      cardLevel: scoredItem.instance.cardLevel,
+      inInventory,
+      sameType,
+      trainingScore: scoredItem.trainingScore || 0,
+      cardStats: scoredItem.cardStats,
+      synergyScore: scoredItem.synergyScore || 0,
+      score: scoredItem.score || 0,
+      goldTradeoff: scoredItem.goldTradeoff,
+      matchedHints: (scoredItem.matchedHints || []).map((h) => h.skillName),
+    });
+
+    selectedDeck.forEach((slotItem) => {
+      const otherUsedCardIds = new Set(
+        selectedDeck.filter((d) => d.cardId !== slotItem.cardId).map((d) => d.cardId)
+      );
+      const otherUsedCharKeys = new Set();
+      if (trainedUmaCharKey) {
+        otherUsedCharKeys.add(trainedUmaCharKey);
+      }
+      selectedDeck.forEach((d) => {
+        if (d.cardId !== slotItem.cardId) {
+          markCardCharsUsed(d.master, otherUsedCharKeys);
+        }
+      });
+
+      const slotType = slotItem.master?.cardType;
+      const alternatives = [];
+      const addedAltIds = new Set([slotItem.cardId]);
+
+      if (slotItem.isRental) {
+        const eligibleRentals = catalogScoredPool.filter(
+          (item) =>
+            !addedAltIds.has(item.instance.cardId) &&
+            !otherUsedCardIds.has(item.instance.cardId) &&
+            !cardConflictsWithUsedChars(item.master, otherUsedCharKeys)
+        );
+        const ssrRentals = eligibleRentals.filter((item) => item.master.rarity === 'SSR');
+        const pool = ssrRentals.length >= 3 ? ssrRentals : eligibleRentals;
+
+        const sameTypeRentals = pool
+          .filter((item) => item.master.cardType === slotType)
+          .sort(sortRentalCandidates);
+        const otherTypeRentals = pool
+          .filter((item) => item.master.cardType !== slotType)
+          .sort(sortRentalCandidates);
+
+        sameTypeRentals.slice(0, 2).forEach((item) => {
+          addedAltIds.add(item.instance.cardId);
+          alternatives.push(
+            formatAlternative(item, ownedCardIds.has(item.instance.cardId), true)
+          );
+        });
+        otherTypeRentals.forEach((item) => {
+          if (alternatives.length < 3 && !addedAltIds.has(item.instance.cardId)) {
+            addedAltIds.add(item.instance.cardId);
+            alternatives.push(
+              formatAlternative(item, ownedCardIds.has(item.instance.cardId), false)
+            );
+          }
+        });
+        sameTypeRentals.slice(2).forEach((item) => {
+          if (alternatives.length < 3 && !addedAltIds.has(item.instance.cardId)) {
+            addedAltIds.add(item.instance.cardId);
+            alternatives.push(
+              formatAlternative(item, ownedCardIds.has(item.instance.cardId), true)
+            );
+          }
+        });
+      } else {
+        const ownedSameType = scoredUserCards
+          .filter(
+            (item) =>
+              item.master.cardType === slotType &&
+              !addedAltIds.has(item.instance.cardId) &&
+              !otherUsedCardIds.has(item.instance.cardId) &&
+              !cardConflictsWithUsedChars(item.master, otherUsedCharKeys)
+          )
+          .sort(sortCards);
+
+        ownedSameType.slice(0, 3).forEach((item) => {
+          addedAltIds.add(item.instance.cardId);
+          alternatives.push(formatAlternative(item, true, true));
+        });
+
+        if (alternatives.length < 3) {
+          const catalogSameType = catalogScoredPool
+            .filter(
+              (item) =>
+                item.master.cardType === slotType &&
+                (item.master.rarity === 'SSR' || item.master.rarity === 'SR') &&
+                !addedAltIds.has(item.instance.cardId) &&
+                !otherUsedCardIds.has(item.instance.cardId) &&
+                !ownedCardIds.has(item.instance.cardId) &&
+                !cardConflictsWithUsedChars(item.master, otherUsedCharKeys)
+            )
+            .sort((a, b) => b.score - a.score);
+
+          catalogSameType.forEach((item) => {
+            if (alternatives.length < 3 && !addedAltIds.has(item.instance.cardId)) {
+              addedAltIds.add(item.instance.cardId);
+              alternatives.push(formatAlternative(item, false, true));
+            }
+          });
+        }
+
+        if (alternatives.length < 3) {
+          const ownedOtherType = scoredUserCards
+            .filter(
+              (item) =>
+                item.master.cardType !== slotType &&
+                !addedAltIds.has(item.instance.cardId) &&
+                !otherUsedCardIds.has(item.instance.cardId) &&
+                !cardConflictsWithUsedChars(item.master, otherUsedCharKeys)
+            )
+            .sort(sortCards);
+
+          ownedOtherType.forEach((item) => {
+            if (alternatives.length < 3 && !addedAltIds.has(item.instance.cardId)) {
+              addedAltIds.add(item.instance.cardId);
+              alternatives.push(formatAlternative(item, true, false));
+            }
+          });
+        }
+      }
+
+      slotItem.alternatives = alternatives;
+    });
 
     const totalTrainingScore = selectedDeck.reduce((acc, c) => acc + (c.trainingScore || 0), 0);
     const totalSynergyScore = selectedDeck.reduce((acc, c) => acc + (c.synergyScore || 0), 0);
@@ -1083,6 +1278,17 @@ export class RecommendationEngine {
       })
       .filter(Boolean);
 
+    const scoredCatalogCards = this.repo
+      .getAllSupportCards()
+      .filter((c) => !(trainedUmaCharKey && getCardCharacterKeys(c).includes(trainedUmaCharKey)))
+      .map((c) =>
+        this.scoreCardForBuild(
+          { cardId: c.id, uncapLevel: 4 },
+          c,
+          { distance, style, surface, uma, goalMode, scenarioId }
+        )
+      );
+
     const skillFocusRatio =
       goalMode === 'team_trials'
         ? distance === 'Sprint' || distance === 'Mile'
@@ -1124,6 +1330,7 @@ export class RecommendationEngine {
             ? `Base sólida em ${scenario.name} (${primaryRatioEntry.strategy}) priorizando ativação de Gold Skills e pontuação no Team Trials.`
             : `Segue o formato ideal de ${scenario.name} (${primaryRatioEntry.strategy}) para fechar o Modo Carreira com consistência.`,
         scoredUserCards,
+        scoredCatalogCards,
         ratio: primaryRatio,
         scenario,
         uma,
@@ -1148,6 +1355,7 @@ export class RecommendationEngine {
             ? `Maximiza Wisdom e cartas com mais hints ativos/Gold para ${distance} e ${styleShortLabel} no Team Trials.`
             : `Prioriza suas cartas com mais hints úteis para ${distance} e ${style}, com empréstimo focado em habilidades.`,
         scoredUserCards,
+        scoredCatalogCards,
         ratio: skillFocusRatio,
         scenario,
         uma,
@@ -1168,6 +1376,7 @@ export class RecommendationEngine {
           ? 'Distribuição alternativa para garantir Stamina e aceleração sem depender de carta Link.'
           : 'Distribuição alternativa focada em atingir o teto de Speed e Power/Guts.',
         scoredUserCards,
+        scoredCatalogCards,
         ratio: altAttributeRatio,
         scenario,
         uma,

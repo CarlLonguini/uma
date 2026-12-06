@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Sparkles,
   Trophy,
@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   TrendingUp,
   Layers,
+  ArrowLeftRight,
+  RotateCcw,
 } from 'lucide-react';
 import {
   UmaAvatar,
@@ -19,6 +21,7 @@ import {
   SupportCardStatsStrip,
   getAptitudeBadgeStyle,
 } from './GameVisuals';
+import { recommendSkillsForBuild } from '../engine/SkillRecommender';
 import UmaMoeParentsPanel from './UmaMoeParentsPanel';
 import SectionDrawer from './SectionDrawer';
 
@@ -122,6 +125,56 @@ export default function BuildTab({
   const decks = activeBuildBundle?.decks || [];
   const activeDeck = decks[selectedDeckIndex] || decks[0] || null;
 
+  const deckContextKey = `${activeUmaId || ''}|${buildParams.scenarioId}|${buildParams.surface}|${buildParams.distance}|${buildParams.style}|${buildParams.goalMode || 'career'}|${selectedDeckIndex}`;
+  const [slotOverrideState, setSlotOverrideState] = useState({ key: '', slots: {} });
+  const activeSlotOverrides =
+    slotOverrideState.key === deckContextKey ? slotOverrideState.slots : {};
+  const hasSlotOverrides = Object.keys(activeSlotOverrides).length > 0;
+
+  const displayedDeck = activeDeck
+    ? (activeDeck.recommendedDeck || []).map((origItem, idx) => {
+        const overrideAlt = activeSlotOverrides[idx];
+        if (!overrideAlt) return origItem;
+        return {
+          ...origItem,
+          ...overrideAlt,
+          isRental: origItem.isRental,
+          isSwapped: true,
+          originalCardId: origItem.cardId,
+          originalTrainingScore: origItem.trainingScore,
+          alternatives: origItem.alternatives || [],
+        };
+      })
+    : [];
+
+  const displayedTotalTraining = displayedDeck.reduce((acc, c) => acc + (c.trainingScore || 0), 0);
+  const displayedTotalSynergy = displayedDeck.reduce((acc, c) => acc + (c.synergyScore || 0), 0);
+  const displayedDeckScore = hasSlotOverrides
+    ? Math.round(displayedTotalTraining + displayedTotalSynergy * 0.9)
+    : activeDeck?.deckScore || 0;
+  const activeDeckCardIdSet = new Set(displayedDeck.map((c) => c.cardId));
+
+  const handleSwapSlotCard = (slotIndex, altCard) => {
+    setSlotOverrideState((prev) => {
+      const baseSlots = prev.key === deckContextKey ? { ...prev.slots } : {};
+      baseSlots[slotIndex] = altCard;
+      return { key: deckContextKey, slots: baseSlots };
+    });
+  };
+
+  const handleResetSlotCard = (slotIndex) => {
+    setSlotOverrideState((prev) => {
+      if (prev.key !== deckContextKey) return prev;
+      const nextSlots = { ...prev.slots };
+      delete nextSlots[slotIndex];
+      return { key: deckContextKey, slots: nextSlots };
+    });
+  };
+
+  const handleResetAllSlots = () => {
+    setSlotOverrideState({ key: deckContextKey, slots: {} });
+  };
+
   const verdictStyles = {
     excellent: {
       box: 'bg-emerald-50 dark:bg-emerald-950/45 border-emerald-300 dark:border-emerald-500/40',
@@ -151,7 +204,21 @@ export default function BuildTab({
 
   const vStyle = activeAnalysis ? verdictStyles[activeAnalysis.verdict.level] : verdictStyles.good;
 
-  const allSkills = activeDeck?.prioritySkills || [];
+  const allSkills =
+    hasSlotOverrides && targetMaster
+      ? recommendSkillsForBuild({
+          uma: targetMaster,
+          umaInstance: effectiveInstance,
+          deckCards: displayedDeck.map((c) => ({
+            ...c,
+            master: repo.getSupportCard(c.cardId),
+          })),
+          distance: buildParams.distance,
+          style: buildParams.style,
+          surface: buildParams.surface,
+          goalMode: buildParams.goalMode || 'career',
+        }).prioritySkills
+      : activeDeck?.prioritySkills || [];
   const filteredSkills =
     skillRoleFilter === 'ALL'
       ? allSkills
@@ -679,7 +746,7 @@ export default function BuildTab({
                   variant="inline"
                   defaultOpen={true}
                   title={`Deck Recomendado (6 Slots)`}
-                  summary={`${activeDeck.ratioSummary} · ${activeDeck.deckScore} pts`}
+                  summary={`${activeDeck.ratioSummary} · ${displayedDeckScore} pts${hasSlotOverrides ? ' (Editado)' : ''}`}
                 >
                   <div className="space-y-4">
                     {decks.length > 1 && (
@@ -731,6 +798,24 @@ export default function BuildTab({
                   </div>
                 )}
 
+                {hasSlotOverrides && (
+                  <div className="text-xs text-sky-900 dark:text-sky-100 bg-sky-50 dark:bg-sky-950/40 border border-sky-300 dark:border-sky-500/40 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 font-medium">
+                    <span className="flex items-center gap-2">
+                      <ArrowLeftRight className="w-3.5 h-3.5 text-[#0284C7] dark:text-sky-400 shrink-0" />
+                      <span>
+                        Deck personalizado com cartas alternativas ({displayedDeckScore} pts · skills atualizadas).
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleResetAllSlots}
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#15201B] border border-sky-300 dark:border-sky-500/50 text-[#0284C7] dark:text-sky-300 text-[11px] font-extrabold flex items-center gap-1 hover:bg-sky-100 dark:hover:bg-sky-900/40"
+                    >
+                      <RotateCcw className="w-3 h-3" /> Restaurar deck original
+                    </button>
+                  </div>
+                )}
+
                 {activeDeck.ownedCardsUsed < 5 && (
                   <div className="text-xs text-amber-900 dark:text-amber-100 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-500/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2 font-medium">
                     <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -761,7 +846,7 @@ export default function BuildTab({
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {activeDeck.recommendedDeck.map((item, i) => {
+                  {displayedDeck.map((item, i) => {
                     const cardMaster = repo.getSupportCard(item.cardId);
                     const lbKey = String(item.uncapLevel ?? (item.isRental ? 4 : 0));
                     const cardStats =
@@ -769,13 +854,18 @@ export default function BuildTab({
                       cardMaster?.effectsByLB?.[lbKey] ||
                       cardMaster?.effectsByLB?.['4'] ||
                       {};
+                    const alternatives = item.alternatives || [];
+                    const baseSlotScore = item.originalTrainingScore ?? item.trainingScore ?? 0;
+
                     return (
                       <div
-                        key={`${item.cardId}-${i}`}
+                        key={`slot-${i}-${item.cardId}`}
                         className={`p-3 rounded-2xl border flex flex-col gap-2 ${
                           item.isRental
                             ? 'bg-[#F8F5FF] dark:bg-purple-950/35 border-purple-300 dark:border-purple-500/40 shadow-[0_2px_0_#EAE0FB] dark:shadow-[0_2px_0_#090F0C]'
-                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33]'
+                            : item.isSwapped
+                              ? 'bg-[#F0F9FF] dark:bg-sky-950/30 border-sky-400 dark:border-sky-500/50'
+                              : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33]'
                         }`}
                       >
                         <div className="flex gap-3 items-center">
@@ -786,15 +876,40 @@ export default function BuildTab({
                             cardLevel={item.cardLevel}
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="flex justify-between text-[10px] font-bold mb-0.5">
-                              <span className="text-[#6E7C73] dark:text-[#8BA093]">SLOT {i + 1}</span>
-                              {item.isRental ? (
-                                <span className="text-purple-700 dark:text-purple-300 font-black">EMPRÉSTIMO MLB</span>
-                              ) : (
-                                <span className="text-[#0284C7] dark:text-sky-400 font-black">
-                                  {item.uncapLevel === 4 ? 'MLB' : `${item.uncapLevel}LB`}
-                                </span>
-                              )}
+                            <div className="flex items-center justify-between gap-1 text-[10px] font-bold mb-0.5">
+                              <span className="text-[#6E7C73] dark:text-[#8BA093] flex items-center gap-1">
+                                <span>SLOT {i + 1}</span>
+                                {item.isSwapped && (
+                                  <span className="px-1 py-0.2 rounded bg-sky-100 dark:bg-sky-900/60 text-[#0284C7] dark:text-sky-300 font-black text-[9px]">
+                                    ALT
+                                  </span>
+                                )}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                {item.isSwapped && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleResetSlotCard(i)}
+                                    title="Voltar para a carta originalmente recomendada"
+                                    className="text-[9px] font-extrabold text-[#0284C7] dark:text-sky-300 hover:underline flex items-center gap-0.5"
+                                  >
+                                    <RotateCcw className="w-2.5 h-2.5" /> Restaurar
+                                  </button>
+                                )}
+                                {item.isRental ? (
+                                  <span className="text-purple-700 dark:text-purple-300 font-black">
+                                    EMPRÉSTIMO MLB
+                                  </span>
+                                ) : item.isSwapped && item.inInventory === false ? (
+                                  <span className="text-amber-700 dark:text-amber-300 font-black">
+                                    CATÁLOGO MLB
+                                  </span>
+                                ) : (
+                                  <span className="text-[#0284C7] dark:text-sky-400 font-black">
+                                    {item.uncapLevel === 4 ? 'MLB' : `${item.uncapLevel}LB`}
+                                  </span>
+                                )}
+                              </div>
                             </div>
                             {cardMaster?.title && (
                               <div className="text-[10px] text-[#E02E78] dark:text-pink-400 font-semibold truncate">
@@ -851,6 +966,113 @@ export default function BuildTab({
                                   {hint}
                                 </span>
                               ))}
+                          </div>
+                        )}
+
+                        {alternatives.length > 0 && (
+                          <div className="pt-2 mt-auto border-t border-[#E6ECE2] dark:border-[#26362E] space-y-1.5">
+                            <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wide text-[#5D6B62] dark:text-[#96A99D]">
+                              <span>
+                                {item.isRental
+                                  ? 'Alternativas de Empréstimo'
+                                  : 'Cartas Alternativas'}
+                              </span>
+                              <span>{alternatives.length}</span>
+                            </div>
+                            <div className="space-y-1">
+                              {alternatives.map((alt) => {
+                                const altMaster = repo.getSupportCard(alt.cardId);
+                                if (!altMaster) return null;
+                                const isCurrentInSlot = item.cardId === alt.cardId;
+                                const isUsedInOtherSlot =
+                                  !isCurrentInSlot && activeDeckCardIdSet.has(alt.cardId);
+                                const delta = (alt.trainingScore || 0) - baseSlotScore;
+                                const lbLabel =
+                                  alt.uncapLevel === 4 ? 'MLB' : `${alt.uncapLevel}LB`;
+
+                                return (
+                                  <div
+                                    key={alt.cardId}
+                                    className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl border text-[11px] transition-colors ${
+                                      isCurrentInSlot
+                                        ? 'bg-sky-50 dark:bg-sky-950/45 border-sky-400 dark:border-sky-500/60'
+                                        : 'bg-white/80 dark:bg-[#15201B]/80 border-[#E2E8DD] dark:border-[#2A3C33]'
+                                    }`}
+                                  >
+                                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                                      <SupportCardThumb
+                                        master={altMaster}
+                                        size="xs"
+                                        uncapLevel={alt.uncapLevel}
+                                        cardLevel={alt.cardLevel}
+                                      />
+                                      <div className="min-w-0 flex-1">
+                                        <div className="font-bold text-[#24302A] dark:text-[#F1F5F2] truncate leading-tight">
+                                          {altMaster.name}
+                                        </div>
+                                        <div className="flex items-center gap-1 text-[10px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5 flex-wrap">
+                                          <SupportTypeIcon type={altMaster.cardType} size="2xs" />
+                                          <span className="font-bold">
+                                            {altMaster.rarity} {lbLabel}
+                                          </span>
+                                          <span>·</span>
+                                          <span
+                                            className={
+                                              item.isRental
+                                                ? 'text-purple-700 dark:text-purple-300 font-bold'
+                                                : alt.inInventory
+                                                  ? 'text-[#157A3F] dark:text-emerald-400 font-bold'
+                                                  : 'text-amber-700 dark:text-amber-300 font-semibold'
+                                            }
+                                          >
+                                            {item.isRental
+                                              ? alt.inInventory
+                                                ? 'Seu (Empr. MLB)'
+                                                : 'Empréstimo'
+                                              : alt.inInventory
+                                                ? 'Inventário'
+                                                : 'Catálogo'}
+                                          </span>
+                                          <span
+                                            className={`font-black tabular-nums ${
+                                              delta >= 0
+                                                ? 'text-[#157A3F] dark:text-emerald-400'
+                                                : 'text-[#6E7C73] dark:text-[#8BA093]'
+                                            }`}
+                                          >
+                                            ({delta >= 0 ? `+${delta}` : delta})
+                                          </span>
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    {isCurrentInSlot ? (
+                                      <span className="text-[10px] font-black text-[#0284C7] dark:text-sky-300 shrink-0 px-1.5">
+                                        Em uso
+                                      </span>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        disabled={isUsedInOtherSlot}
+                                        onClick={() => handleSwapSlotCard(i, alt)}
+                                        title={
+                                          isUsedInOtherSlot
+                                            ? 'Esta carta já está em outro slot do deck'
+                                            : `Testar ${altMaster.name} no Slot ${i + 1}`
+                                        }
+                                        className={`px-2 py-1 rounded-lg text-[10px] font-extrabold shrink-0 border transition-colors ${
+                                          isUsedInOtherSlot
+                                            ? 'bg-slate-100 dark:bg-[#192620] border-[#DCE4D7] dark:border-[#2A3C33] text-[#9AA69E] dark:text-[#667B6E] cursor-not-allowed'
+                                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#33483D] text-[#24302A] dark:text-[#F1F5F2] hover:border-[#22A85B] hover:text-[#157A3F] dark:hover:text-emerald-400'
+                                        }`}
+                                      >
+                                        Trocar
+                                      </button>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1039,7 +1261,7 @@ export default function BuildTab({
                   variant="inline"
                   defaultOpen={false}
                   icon={<Layers className="w-4 h-4 text-purple-600 dark:text-purple-400" />}
-                  title="Recomendação de Parents & Trainer IDs (uma.moe)"
+                  title="Recomendação de Parents & Trainer IDs"
                   summary={
                     activeDeck.parentRecommendations?.parents
                       ?.map((p) => p.uma.name)

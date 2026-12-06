@@ -1,14 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  Shield,
-  Sparkles,
-  Trophy,
-  Layers,
-  Zap,
   X,
-  RefreshCw,
   Sun,
   Moon,
+  Info,
 } from 'lucide-react';
 
 import { GameRepository } from '../engine/GameRepository';
@@ -25,11 +20,20 @@ import {
   normalizeWhiteSparksList,
 } from '../engine/UmaMoeParentHelper';
 
-import { getSupportCardLevel } from './GameVisuals';
+import {
+  getSupportCardLevel,
+  InventoryTabIcon,
+  BuildSimTabIcon,
+  TeamTrialsTabIcon,
+  CompareMetaTabIcon,
+  ScenarioGuideTabIcon,
+} from './GameVisuals';
 import InventoryTab from './InventoryTab';
 import BuildTab from './BuildTab';
 import ArenaTab from './ArenaTab';
 import { CompareTab } from './ComparePriorityTabs';
+import ScenarioGuideTab from './ScenarioGuideTab';
+import InfoTab from './InfoTab';
 import InventoryModals from './InventoryModals';
 import appIconImg from '../assets/images/umaoptima_app_icon_1796548495431.jpg';
 
@@ -421,6 +425,12 @@ function parseInventoryPayload(rawText) {
 
 export default function AppUI() {
   const [activeTab, setActiveTab] = useState('inventory');
+  const lastMainTabRef = useRef('inventory');
+  useEffect(() => {
+    if (activeTab !== 'info') {
+      lastMainTabRef.current = activeTab;
+    }
+  }, [activeTab]);
   const [isDarkMode, setIsDarkMode] = useState(() => {
     try {
       return (
@@ -531,6 +541,7 @@ export default function AppUI() {
   const [compareSkillB, setCompareSkillB] = useState('Tail Held High');
 
   const [arenaScenarioId, setArenaScenarioId] = useState('scenario_grandmasters');
+  const [guideScenarioId, setGuideScenarioId] = useState('scenario_grandmasters');
   const [arenaSubTab, setArenaSubTab] = useState('lineup');
   const [arenaSelectedUmaId, setArenaSelectedUmaId] = useState(null);
   const [arenaSkillDivFilter, setArenaSkillDivFilter] = useState('ALL');
@@ -674,12 +685,12 @@ export default function AppUI() {
       setDbMeta(repo.getMeta());
       setStatusBanner({
         type: 'success',
-        text: `Sincronizado com uma.moe (v${result.appVersion}) e UmaTools: ${result.countUmas} Umas e ${result.countCards} Cartas carregadas.`,
+        text: `Banco de dados sincronizado (v${result.appVersion}): ${result.countUmas} Umas e ${result.countCards} Cartas carregadas.`,
       });
     } else {
       setStatusBanner({
         type: 'error',
-        text: 'Não foi possível conectar ao uma.moe / UmaTools agora. Mantendo a base de dados local.',
+        text: 'Não foi possível conectar às fontes remotas agora. Mantendo a base de dados local.',
       });
     }
   };
@@ -1671,10 +1682,11 @@ export default function AppUI() {
   const selectedParentSet = new Set(selectedDeleteParentIds);
 
   const navItems = [
-    { id: 'inventory', label: 'Meu Inventário', icon: Shield },
-    { id: 'build', label: 'Simulador de Build', icon: Sparkles },
-    { id: 'arena', label: 'Team Trials', icon: Trophy },
-    { id: 'compare', label: 'Cartas, Meta & Upgrades', icon: Layers },
+    { id: 'inventory', label: 'Meu Inventário', icon: InventoryTabIcon },
+    { id: 'build', label: 'Simulador de Build', icon: BuildSimTabIcon },
+    { id: 'arena', label: 'Team Trials', icon: TeamTrialsTabIcon },
+    { id: 'compare', label: 'Cartas, Meta & Upgrades', icon: CompareMetaTabIcon },
+    { id: 'scenarios', label: 'Guia de Cenários', icon: ScenarioGuideTabIcon },
   ];
 
   return (
@@ -1737,7 +1749,7 @@ export default function AppUI() {
             })}
           </nav>
 
-          {/* ZONA 3: AÇÕES GLOBAIS (TEMA + SYNC) */}
+          {/* ZONA 3: AÇÕES GLOBAIS (TEMA + INFORMAÇÕES) */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
@@ -1755,19 +1767,21 @@ export default function AppUI() {
 
             <button
               type="button"
-              onClick={handleSyncRemote}
-              disabled={isSyncing}
-              className="uma-btn-soft px-3.5 py-2 text-xs flex items-center gap-1.5 shrink-0"
+              onClick={() =>
+                setActiveTab((prev) =>
+                  prev === 'info' ? lastMainTabRef.current || 'inventory' : 'info'
+                )
+              }
+              aria-label="Informações, Banco e Fontes"
+              aria-pressed={activeTab === 'info'}
+              title="Informações, Banco e Fontes"
+              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all ${
+                activeTab === 'info'
+                  ? 'bg-[#22A85B] text-white border border-[#1B8A4A] shadow-sm'
+                  : 'uma-btn-soft text-[#47554D] dark:text-[#CBD7CE]'
+              }`}
             >
-              <RefreshCw
-                className={`w-3.5 h-3.5 text-[#22A85B] dark:text-emerald-400 ${
-                  isSyncing ? 'animate-spin' : ''
-                }`}
-              />
-              <span className="hidden sm:inline">
-                {isSyncing ? 'Sincronizando...' : 'Sincronizar Banco'}
-              </span>
-              <span className="sm:hidden">{isSyncing ? '...' : 'Sync'}</span>
+              <Info className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -1791,7 +1805,7 @@ export default function AppUI() {
                     : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2] hover:bg-white dark:hover:bg-[#1C2A23]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -1800,27 +1814,6 @@ export default function AppUI() {
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-5">
-        {/* FAIXA COMPACTA DE CONTEXTO DO BANCO DE DADOS */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5D6B62] dark:text-[#96A99D] px-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 font-bold text-[#157A3F] dark:text-emerald-400">
-              <Zap className="w-3.5 h-3.5 text-[#22A85B] dark:text-emerald-400" />
-              Servidor Global {dbMeta?.appVersion ? `v${dbMeta.appVersion}` : ''}
-            </span>
-            <span>·</span>
-            <span>
-              Base uma.moe &amp; UmaTools:{' '}
-              <strong className="text-[#24302A] dark:text-[#F1F5F2]">{allMasterUmas.length}</strong> Umas ·{' '}
-              <strong className="text-[#24302A] dark:text-[#F1F5F2]">{allMasterCards.length}</strong> Cartas
-            </span>
-          </div>
-          <div className="font-semibold text-[#47554D] dark:text-[#CBD7CE]">
-            Seu Perfil: <span className="text-[#B91C5C] dark:text-pink-400 font-extrabold">{ownedUmas.length}</span> Umas ·{' '}
-            <span className="text-[#0369A1] dark:text-sky-400 font-extrabold">{ownedCards.length}</span> Cartas ·{' '}
-            <span className="text-purple-700 dark:text-purple-300 font-extrabold">{ownedParents.length}</span> Parentes
-          </div>
-        </div>
-
         {/* BANNER DE FEEDBACK / UNDO */}
         {statusBanner && (
           <div
@@ -1921,6 +1914,10 @@ export default function AppUI() {
             openClearInventoryModal={openClearInventoryModal}
             handleSelectBuildUma={handleSelectBuildUma}
             setActiveTab={setActiveTab}
+            onOpenScenarioGuide={(scenarioId) => {
+              if (scenarioId) setGuideScenarioId(scenarioId);
+              setActiveTab('scenarios');
+            }}
           />
         )}
 
@@ -2026,6 +2023,44 @@ export default function AppUI() {
               setCompareMode('cards');
               setActiveTab('compare');
             }}
+            onOpenScenarioGuide={(scenarioId) => {
+              if (scenarioId) setGuideScenarioId(scenarioId);
+              setActiveTab('scenarios');
+            }}
+          />
+        )}
+
+        {activeTab === 'scenarios' && (
+          <ScenarioGuideTab
+            repo={repo}
+            allScenarios={allScenarios}
+            allMasterCards={allMasterCards}
+            ownedCards={ownedCards}
+            selectedScenarioId={guideScenarioId}
+            setSelectedScenarioId={setGuideScenarioId}
+            setBuildParams={setBuildParams}
+            setSelectedDeckIndex={setSelectedDeckIndex}
+            setActiveTab={setActiveTab}
+            onInspectCardInCompare={(cardId) => {
+              setCompareCard1(cardId);
+              setCompareMode('cards');
+              setActiveTab('compare');
+            }}
+          />
+        )}
+
+        {activeTab === 'info' && (
+          <InfoTab
+            dbMeta={dbMeta}
+            allMasterUmas={allMasterUmas}
+            allMasterCards={allMasterCards}
+            allScenarios={allScenarios}
+            ownedUmas={ownedUmas}
+            ownedCards={ownedCards}
+            ownedParents={ownedParents}
+            isSyncing={isSyncing}
+            handleSyncRemote={handleSyncRemote}
+            setActiveTab={setActiveTab}
           />
         )}
       </main>

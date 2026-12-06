@@ -1974,7 +1974,7 @@ export default function InventoryModals({
                       }`}
                     >
                       <div className="text-xs font-extrabold">Empréstimo (Friend)</div>
-                      <div className="text-[11px] opacity-85">Parente emprestado de amigo/uma.moe</div>
+                      <div className="text-[11px] opacity-85">Parente emprestado de amigo / comunidade</div>
                     </button>
                   </div>
 

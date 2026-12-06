@@ -12,7 +12,7 @@ import {
   Eye,
   Download,
   Upload,
-  Sparkles,
+  Link2,
 } from 'lucide-react';
 import {
   UmaAvatar,
@@ -20,6 +20,7 @@ import {
   SupportTypeIcon,
   UmaCrestIcon,
   SupportDeckIcon,
+  ParentLineageIcon,
   UmaStarStatsBar,
   UmaAptitudesPanel,
   UmaAwakeningSkillsList,
@@ -32,6 +33,7 @@ import {
   getWhiteSparkName,
   getWhiteSparkStars,
 } from '../engine/UmaMoeParentHelper';
+import { getScenarioLinksForCard } from '../data/scenarioGuidesData';
 
 const PINK_APTITUDE_LABELS = {
   Turf: 'Turf',
@@ -122,10 +124,11 @@ export default function InventoryTab({
   openClearInventoryModal,
   handleSelectBuildUma,
   setActiveTab,
+  onOpenScenarioGuide,
 }) {
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap justify-between items-center gap-4">
+      <div className="space-y-4">
         <div>
           <h2 className="text-2xl font-extrabold text-[#24302A] dark:text-[#F1F5F2]">Meu Inventário (Global)</h2>
           <p className="text-[#5D6B62] dark:text-[#96A99D] text-sm">
@@ -133,54 +136,59 @@ export default function InventoryTab({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => openTransferModal('export')}
-            className="uma-btn-soft px-3.5 py-2 text-xs sm:text-sm flex items-center gap-2"
-          >
-            <Download className="w-4 h-4 text-[#22A85B] dark:text-emerald-400" /> Exportar
-          </button>
-          <button
-            type="button"
-            onClick={() => openTransferModal('import')}
-            className="uma-btn-soft px-3.5 py-2 text-xs sm:text-sm flex items-center gap-2"
-          >
-            <Upload className="w-4 h-4 text-[#0284C7] dark:text-sky-400" /> Importar
-          </button>
-          <button
-            type="button"
-            disabled={ownedUmas.length === 0 && ownedCards.length === 0 && ownedParents.length === 0}
-            onClick={openClearInventoryModal}
-            className={`px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors ${
-              ownedUmas.length === 0 && ownedCards.length === 0 && ownedParents.length === 0
-                ? 'bg-[#ECEEE7] dark:bg-[#1A2620] border-[#DCE4D7] dark:border-[#2A3C33] text-[#9AA69E] dark:text-[#6D8275] cursor-not-allowed'
-                : 'bg-white dark:bg-[#15201B] hover:bg-rose-50 dark:hover:bg-rose-950/60 border-[#D4DDD0] dark:border-[#33483D] hover:border-rose-300 text-[#47554D] dark:text-[#CBD7CE] hover:text-rose-700 dark:hover:text-rose-300'
-            }`}
-          >
-            <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400" /> Limpar Inventário
-          </button>
-          <button
-            type="button"
-            onClick={() => openAddModal('uma')}
-            className="uma-btn-sakura px-4 py-2 text-xs sm:text-sm flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" /> Add Cavalinha
-          </button>
-          <button
-            type="button"
-            onClick={() => openAddModal('card')}
-            className="uma-btn-sky px-4 py-2 text-xs sm:text-sm flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" /> Add Carta
-          </button>
-          <button
-            type="button"
-            onClick={openAddParentModal}
-            className="bg-[#7C3AED] hover:bg-[#6D28D9] active:translate-y-[1px] text-white font-bold rounded-xl border border-[#5B21B6] shadow-[0_3px_0_#4C1D95] dark:shadow-[0_3px_0_#2E1065] transition-all px-4 py-2 text-xs sm:text-sm flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" /> Add Parente
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => openTransferModal('export')}
+              className="uma-btn-soft px-3.5 py-2 text-xs sm:text-sm flex items-center gap-2"
+            >
+              <Download className="w-4 h-4 text-[#22A85B] dark:text-emerald-400" /> Exportar
+            </button>
+            <button
+              type="button"
+              onClick={() => openTransferModal('import')}
+              className="uma-btn-soft px-3.5 py-2 text-xs sm:text-sm flex items-center gap-2"
+            >
+              <Upload className="w-4 h-4 text-[#0284C7] dark:text-sky-400" /> Importar
+            </button>
+            <button
+              type="button"
+              disabled={ownedUmas.length === 0 && ownedCards.length === 0 && ownedParents.length === 0}
+              onClick={openClearInventoryModal}
+              className={`px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors ${
+                ownedUmas.length === 0 && ownedCards.length === 0 && ownedParents.length === 0
+                  ? 'bg-[#ECEEE7] dark:bg-[#1A2620] border-[#DCE4D7] dark:border-[#2A3C33] text-[#9AA69E] dark:text-[#6D8275] cursor-not-allowed'
+                  : 'bg-white dark:bg-[#15201B] hover:bg-rose-50 dark:hover:bg-rose-950/60 border-[#D4DDD0] dark:border-[#33483D] hover:border-rose-300 text-[#47554D] dark:text-[#CBD7CE] hover:text-rose-700 dark:hover:text-rose-300'
+              }`}
+            >
+              <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400" /> Limpar Inventário
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => openAddModal('uma')}
+              className="uma-btn-sakura px-4 py-2 text-xs sm:text-sm flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" /> Add Cavalinha
+            </button>
+            <button
+              type="button"
+              onClick={() => openAddModal('card')}
+              className="uma-btn-sky px-4 py-2 text-xs sm:text-sm flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" /> Add Carta
+            </button>
+            <button
+              type="button"
+              onClick={openAddParentModal}
+              className="bg-[#7C3AED] hover:bg-[#6D28D9] active:translate-y-[1px] text-white font-bold rounded-xl border border-[#5B21B6] shadow-[0_3px_0_#4C1D95] dark:shadow-[0_3px_0_#2E1065] transition-all px-4 py-2 text-xs sm:text-sm flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" /> Add Parente
+            </button>
+          </div>
         </div>
       </div>
 
@@ -199,12 +207,17 @@ export default function InventoryTab({
                 }`}
               />
             </span>
-            <h3 className="font-extrabold text-lg flex items-center gap-2 text-[#B91C5C] dark:text-pink-300">
-              <UmaCrestIcon className="w-5 h-5 text-[#E02E78] dark:text-pink-400" /> Minhas Cavalinhas (
-              {normalizedUmaSearch || inventoryUmaStarFilter !== 'ALL'
-                ? `${filteredOwnedUmas.length}/${ownedUmas.length}`
-                : ownedUmas.length}
-              )
+            <h3 className="font-extrabold text-lg flex items-center gap-2.5 text-[#B91C5C] dark:text-pink-300">
+              <span className="w-8 h-8 rounded-xl bg-pink-100/90 dark:bg-pink-950/60 border border-pink-300 dark:border-pink-500/40 flex items-center justify-center shadow-sm shrink-0">
+                <UmaCrestIcon className="w-5 h-5 text-[#E02E78] dark:text-pink-300" />
+              </span>
+              <span>
+                Umas (
+                {normalizedUmaSearch || inventoryUmaStarFilter !== 'ALL'
+                  ? `${filteredOwnedUmas.length}/${ownedUmas.length}`
+                  : ownedUmas.length}
+                )
+              </span>
             </h3>
           </button>
 
@@ -595,14 +608,19 @@ export default function InventoryTab({
                 }`}
               />
             </span>
-            <h3 className="font-extrabold text-lg flex items-center gap-2 text-[#0369A1] dark:text-sky-300">
-              <SupportDeckIcon className="w-6 h-6 text-[#0284C7] dark:text-sky-400" /> Minhas Cartas de Suporte (
-              {normalizedCardSearch ||
-              inventoryCardRarityFilter !== 'ALL' ||
-              inventoryCardTypeFilter !== 'ALL'
-                ? `${filteredOwnedCards.length}/${ownedCards.length}`
-                : ownedCards.length}
-              )
+            <h3 className="font-extrabold text-lg flex items-center gap-2.5 text-[#0369A1] dark:text-sky-300">
+              <span className="w-8 h-8 rounded-xl bg-sky-100/90 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-500/40 flex items-center justify-center shadow-sm shrink-0">
+                <SupportDeckIcon className="w-5 h-5 text-[#0284C7] dark:text-sky-300" />
+              </span>
+              <span>
+                Cartas (
+                {normalizedCardSearch ||
+                inventoryCardRarityFilter !== 'ALL' ||
+                inventoryCardTypeFilter !== 'ALL'
+                  ? `${filteredOwnedCards.length}/${ownedCards.length}`
+                  : ownedCards.length}
+                )
+              </span>
             </h3>
           </button>
 
@@ -893,6 +911,26 @@ export default function InventoryTab({
                             uncapLevel={c.uncapLevel}
                             variant="inline"
                           />
+                          {(() => {
+                            const sLinks = getScenarioLinksForCard(master);
+                            if (!sLinks.length) return null;
+                            return (
+                              <div className="flex flex-wrap gap-1">
+                                {sLinks.map((lnk) => (
+                                  <button
+                                    key={lnk.scenarioId}
+                                    type="button"
+                                    onClick={() => onOpenScenarioGuide?.(lnk.scenarioId)}
+                                    title={`${lnk.scenarioName}: ${lnk.effect}`}
+                                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold transition-colors ${lnk.badgeClass}`}
+                                  >
+                                    <Link2 className="w-2.5 h-2.5" />
+                                    <span>Link: {lnk.scenarioName}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            );
+                          })()}
                           <div className="flex justify-end gap-1 pt-1.5 border-t border-[#E6ECE2] dark:border-[#26362E]">
                             <button
                               type="button"
@@ -1010,6 +1048,27 @@ export default function InventoryTab({
                               );
                             })()}
 
+                            {(() => {
+                              const sLinks = getScenarioLinksForCard(master);
+                              if (!sLinks.length) return null;
+                              return (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {sLinks.map((lnk) => (
+                                    <button
+                                      key={lnk.scenarioId}
+                                      type="button"
+                                      onClick={() => onOpenScenarioGuide?.(lnk.scenarioId)}
+                                      title={`${lnk.scenarioName}: ${lnk.effect}`}
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-extrabold transition-colors ${lnk.badgeClass}`}
+                                    >
+                                      <Link2 className="w-3 h-3" />
+                                      <span>Link: {lnk.scenarioName}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              );
+                            })()}
+
                             <div className="flex justify-between items-center pt-2 border-t border-[#E8EDE4] dark:border-[#26362E] gap-2">
                               <span className="text-xs text-[#0369A1] dark:text-sky-300 font-black truncate tabular-nums">
                                 Lv {level}/{lbCap} ·{' '}
@@ -1061,14 +1120,19 @@ export default function InventoryTab({
                 }`}
               />
             </span>
-            <h3 className="font-extrabold text-lg flex items-center gap-2 text-purple-800 dark:text-purple-300">
-              <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400" /> Minhas Cavalinhas de Parentes (
-              {normalizedParentSearch ||
-              inventoryParentBlueFilter !== 'ALL' ||
-              inventoryParentSourceFilter !== 'ALL'
-                ? `${filteredOwnedParents.length}/${ownedParents.length}`
-                : ownedParents.length}
-              )
+            <h3 className="font-extrabold text-lg flex items-center gap-2.5 text-purple-800 dark:text-purple-300">
+              <span className="w-8 h-8 rounded-xl bg-purple-100/90 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-500/40 flex items-center justify-center shadow-sm shrink-0">
+                <ParentLineageIcon className="w-5 h-5 text-purple-600 dark:text-purple-300" />
+              </span>
+              <span>
+                Parentes (
+                {normalizedParentSearch ||
+                inventoryParentBlueFilter !== 'ALL' ||
+                inventoryParentSourceFilter !== 'ALL'
+                  ? `${filteredOwnedParents.length}/${ownedParents.length}`
+                  : ownedParents.length}
+                )
+              </span>
             </h3>
           </button>
 

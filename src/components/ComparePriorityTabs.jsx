@@ -18,6 +18,7 @@ import {
   Heart,
   AlertTriangle,
   Scale,
+  Link2,
 } from 'lucide-react';
 import {
   UmaAvatar,
@@ -28,6 +29,7 @@ import {
   getRarityBadgeClass,
 } from './GameVisuals';
 import SectionDrawer from './SectionDrawer';
+import { getScenarioLinksForCard } from '../data/scenarioGuidesData';
 
 export function CompareTab({
   repo,
@@ -63,6 +65,7 @@ export function CompareTab({
   onEditCard,
   onOpenAddModal,
   onInspectCardInCompare,
+  onOpenScenarioGuide,
 }) {
   const [eventConditionFilter, setEventConditionFilter] = useState('no_loss');
   const [eventRarityFilter, setEventRarityFilter] = useState('ALL');
@@ -614,6 +617,26 @@ export function CompareTab({
                             {owned ? `Seu LB: ${effectiveUncap}LB` : 'Simulação MLB (4LB)'}
                           </span>
                         </div>
+                        {(() => {
+                          const sLinks = getScenarioLinksForCard(master);
+                          if (!sLinks.length) return null;
+                          return (
+                            <div className="flex flex-wrap gap-1.5 mt-1.5">
+                              {sLinks.map((lnk) => (
+                                <button
+                                  key={lnk.scenarioId}
+                                  type="button"
+                                  onClick={() => onOpenScenarioGuide?.(lnk.scenarioId)}
+                                  title={`${lnk.scenarioName} (${lnk.roleLabel}): ${lnk.effect}`}
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-extrabold transition-colors ${lnk.badgeClass}`}
+                                >
+                                  <Link2 className="w-3 h-3" />
+                                  <span>Link: {lnk.scenarioName}</span>
+                                </button>
+                              ))}
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
 
