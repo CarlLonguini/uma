@@ -1,3 +1,31 @@
+import {
+  UMA_MOE_BLUE_FACTORS,
+  UMA_MOE_LINEAGE_PLANNER_URL,
+  UMA_MOE_PINK_FACTORS,
+  UMA_MOE_SCENARIO_FACTORS,
+  UMA_MOE_WHITE_SKILL_FACTORS,
+  buildUmaMoeDatabaseUrl,
+  getUmaMoeBaseId,
+  getUmaMoeCharacterId,
+  getUmaMoePairAffinity,
+  getUmaMoeSupportCardId,
+  getUmaMoeUniqueFactorId,
+  scoreUmaMoeParentPair,
+} from './UmaMoeParentHelper';
+import evolvedSkillsData from '../data/evolved_skills_data.json';
+
+const EVOLVED_SKILL_BY_NAME = evolvedSkillsData?.byEvolvedName || {};
+const EVOLVED_BY_UMA_RAW_ID = evolvedSkillsData?.byUmaRawId || {};
+
+export function getEvolvedSkillsForUma(uma) {
+  if (!uma) return [];
+  if (Array.isArray(uma.evolvedSkills) && uma.evolvedSkills.length > 0) {
+    return uma.evolvedSkills;
+  }
+  const rawKey = String(uma.rawId || String(uma.id || '').replace(/^uma_/, ''));
+  return EVOLVED_BY_UMA_RAW_ID[rawKey] || [];
+}
+
 const DISTANCE_LABELS = {
   Sprint: 'Sprint',
   Mile: 'Mile',
@@ -871,9 +899,11 @@ export function isNonSkillStatHint(name) {
   return /^Initial .+ bonus$/i.test(String(name || '').trim());
 }
 
-export function classifySkill(skillName, isGoldHint = false) {
+export function classifySkill(skillName, isGoldHint = false, isEvolvedHint = false) {
   const override = SKILL_OVERRIDES[skillName];
-  const isGold = isGoldHint || GOLD_SKILLS.has(skillName);
+  const evolvedInfo = EVOLVED_SKILL_BY_NAME[skillName] || null;
+  const isEvolved = Boolean(isEvolvedHint || evolvedInfo);
+  const isGold = isGoldHint || isEvolved || GOLD_SKILLS.has(skillName);
 
   if (override) {
     return {
@@ -883,8 +913,55 @@ export function classifySkill(skillName, isGoldHint = false) {
       styles: override.styles,
       surface: override.surface || null,
       isGold,
-      basePower: override.basePower + (isGold ? 6 : 0),
+      isEvolved,
+      baseSkillName: evolvedInfo?.baseSkillName || null,
+      evoDesc: evolvedInfo?.desc || null,
+      evoConditions: evolvedInfo?.conditionsText || null,
+      evoUmas: evolvedInfo?.umaNames || [],
+      basePower: override.basePower + (isGold ? 6 : 0) + (isEvolved ? 8 : 0),
       reason: override.reason,
+    };
+  }
+
+  if (evolvedInfo) {
+    const baseOverride = SKILL_OVERRIDES[evolvedInfo.baseSkillName] || null;
+    const baseMeta = !baseOverride && evolvedInfo.baseSkillName
+      ? {
+          role: detectRoleFromName(evolvedInfo.baseSkillName),
+          distances: detectDistanceFromName(evolvedInfo.baseSkillName),
+          styles: detectStyleFromName(evolvedInfo.baseSkillName),
+          surface: evolvedInfo.baseSkillName.toLowerCase().includes('dirt') ? 'Dirt' : null,
+        }
+      : null;
+
+    const role = evolvedInfo.role || baseOverride?.role || baseMeta?.role || 'Velocidade';
+    const distances = evolvedInfo.distances ?? baseOverride?.distances ?? baseMeta?.distances ?? null;
+    const styles = evolvedInfo.styles ?? baseOverride?.styles ?? baseMeta?.styles ?? null;
+    const surface = evolvedInfo.surface ?? baseOverride?.surface ?? baseMeta?.surface ?? null;
+
+    let baseGoldPower = baseOverride ? baseOverride.basePower + 6 : 90;
+    if (!baseOverride && role === 'Passiva (Verde)') baseGoldPower = 82;
+    if (!baseOverride && role === 'Tática / Debuff') baseGoldPower = 72;
+
+    const basePower = Math.min(114, baseGoldPower + 8);
+    const umaOwnerText =
+      evolvedInfo.umaNames?.length > 0 ? ` (${evolvedInfo.umaNames.join(', ')})` : '';
+    const reason = `Versão Aprimorada (Rosa) de ${evolvedInfo.baseSkillName}${umaOwnerText}: ${evolvedInfo.desc} · Requisito: ${evolvedInfo.conditionsText}.`;
+
+    return {
+      skillName,
+      role,
+      distances,
+      styles,
+      surface,
+      isGold: true,
+      isEvolved: true,
+      baseSkillName: evolvedInfo.baseSkillName,
+      evoDesc: evolvedInfo.desc,
+      evoConditions: evolvedInfo.conditionsText,
+      evoUmas: evolvedInfo.umaNames || [],
+      basePower,
+      reason,
     };
   }
 
@@ -917,6 +994,11 @@ export function classifySkill(skillName, isGoldHint = false) {
     styles,
     surface,
     isGold,
+    isEvolved: false,
+    baseSkillName: null,
+    evoDesc: null,
+    evoConditions: null,
+    evoUmas: [],
     basePower,
     reason,
   };
@@ -924,11 +1006,11 @@ export function classifySkill(skillName, isGoldHint = false) {
 
 export function evaluateSkillFit(
   skillName,
-  { distance, style, surface = 'Turf', isGoldHint = false, goalMode = 'career' }
+  { distance, style, surface = 'Turf', isGoldHint = false, isEvolvedHint = false, goalMode = 'career' }
 ) {
   if (!skillName || isNonSkillStatHint(skillName)) return null;
 
-  const meta = classifySkill(skillName, isGoldHint);
+  const meta = classifySkill(skillName, isGoldHint, isEvolvedHint);
 
   if (meta.distances && !meta.distances.includes(distance)) {
     return null;
@@ -965,6 +1047,7 @@ export function evaluateSkillFit(
   // Goal Mode weighting (Modo Carreira vs Team Trials)
   if (goalMode === 'team_trials') {
     if (meta.isGold) score += 8;
+    if (meta.isEvolved) score += 4;
     if (meta.role === 'Largada / Posição') score += 6;
     if (meta.role === 'Passiva (Verde)') {
       score -= style === 'FrontRunner' ? 10 : 18;
@@ -982,7 +1065,7 @@ export function evaluateSkillFit(
 
   return {
     ...meta,
-    fitScore: Math.min(120, Math.round(score)),
+    fitScore: Math.min(meta.isEvolved ? 128 : 120, Math.round(score)),
   };
 }
 
@@ -1080,8 +1163,16 @@ export function recommendSkillsForBuild({
     });
   }
 
-  // 2. Awakening skills (Potential Lv 2..5)
+  // 2. Awakening skills (Potential Lv 2..5) + Global Pink Evolutions
+  const umaEvolutions = getEvolvedSkillsForUma(uma);
   (uma?.awakeningSkills || []).forEach((sk) => {
+    const matchedEvos =
+      sk.evolvedSkills?.length > 0
+        ? sk.evolvedSkills
+        : umaEvolutions.filter(
+            (ev) => ev.potentialLevel === sk.potentialLevel || ev.baseSkillName === sk.skillName
+          );
+    const primaryEvolution = matchedEvos[0] || null;
     const fit = evaluateSkillFit(sk.skillName, {
       distance,
       style,
@@ -1089,23 +1180,42 @@ export function recommendSkillsForBuild({
       isGoldHint: sk.isGold,
       goalMode,
     });
-    if (!fit) return;
+    const evoFit = primaryEvolution
+      ? evaluateSkillFit(primaryEvolution.name, {
+          distance,
+          style,
+          surface,
+          isGoldHint: true,
+          isEvolvedHint: true,
+          goalMode,
+        })
+      : null;
+    const bestFit = evoFit || fit;
+    if (!bestFit) return;
 
     const unlocked = potentialLevel >= sk.potentialLevel;
-    const adjustedScore = fit.fitScore + (sk.isGold ? 10 : 4) + (unlocked ? 4 : -4);
-    const baseReason = withGoalNote(fit);
+    const hasEvolution = Boolean(primaryEvolution);
+    const adjustedScore =
+      bestFit.fitScore + (sk.isGold ? 10 : 4) + (hasEvolution && unlocked ? 4 : 0) + (unlocked ? 4 : -4);
+    const baseReason = withGoalNote(bestFit);
+    const evoNote = primaryEvolution
+      ? ` Evolui para ${primaryEvolution.name} (Aprimorada) ao cumprir: ${primaryEvolution.conditionsText}.`
+      : '';
     upsertSkill({
       skillName: sk.skillName,
-      role: fit.role,
+      role: bestFit.role,
       isGold: sk.isGold,
+      hasEvolution,
+      evolvedSkill: primaryEvolution,
+      evolvedSkills: matchedEvos,
       fitScore: adjustedScore,
       sourceType: 'awakening',
       potentialRequired: sk.potentialLevel,
       sources: [`Awakening Lv${sk.potentialLevel}`],
       unlocked,
       reason: unlocked
-        ? baseReason
-        : `${baseReason} (Requer Potential Lv${sk.potentialLevel} na sua cavalinha).`,
+        ? `${baseReason}${evoNote}`
+        : `${baseReason}${evoNote} (Requer Potential Lv${sk.potentialLevel} na sua cavalinha).`,
     });
   });
 
@@ -1332,7 +1442,15 @@ export function analyzeUmaForRace({ uma, umaInstance, surface = 'Turf', distance
   ];
 
   // Evaluate all Uma skills against the target race
+  const umaEvolutions = getEvolvedSkillsForUma(uma);
   const awakeningSkills = (uma.awakeningSkills || []).map((sk) => {
+    const matchedEvos =
+      sk.evolvedSkills?.length > 0
+        ? sk.evolvedSkills
+        : umaEvolutions.filter(
+            (ev) => ev.potentialLevel === sk.potentialLevel || ev.baseSkillName === sk.skillName
+          );
+    const primaryEvolution = matchedEvos[0] || null;
     const meta = classifySkill(sk.skillName, sk.isGold);
     const fit = evaluateSkillFit(sk.skillName, {
       distance,
@@ -1340,15 +1458,30 @@ export function analyzeUmaForRace({ uma, umaInstance, surface = 'Turf', distance
       surface,
       isGoldHint: sk.isGold,
     });
+    const evoFit = primaryEvolution
+      ? evaluateSkillFit(primaryEvolution.name, {
+          distance,
+          style,
+          surface,
+          isGoldHint: true,
+          isEvolvedHint: true,
+        })
+      : null;
+    const activeFit = evoFit || fit;
     const unlocked = potentialLevel >= sk.potentialLevel;
     return {
       ...sk,
-      role: meta.role,
+      evolvedSkills: matchedEvos,
+      primaryEvolution,
+      hasEvolution: Boolean(primaryEvolution),
+      role: activeFit?.role || meta.role,
       unlocked,
-      matchesRace: Boolean(fit),
-      fitScore: fit?.fitScore || 0,
-      fitReason: fit
-        ? meta.reason
+      matchesRace: Boolean(activeFit),
+      fitScore: activeFit?.fitScore || 0,
+      fitReason: activeFit
+        ? primaryEvolution
+          ? `${meta.reason} Evolui para ${primaryEvolution.name} (${primaryEvolution.desc}).`
+          : meta.reason
         : `Não recomendada/incompatível com ${DISTANCE_LABELS[distance] || distance} (${STYLE_LABELS[style] || style}).`,
     };
   });
@@ -1537,6 +1670,8 @@ export function evaluateSkillInMetaContext(skillName, { distance = 'ALL', style 
         distance: d,
         style: st,
         surface: meta.surface || 'Turf',
+        isGoldHint: meta.isGold,
+        isEvolvedHint: meta.isEvolved,
       });
       if (fit) {
         compatible = true;
@@ -1557,6 +1692,11 @@ export function evaluateSkillInMetaContext(skillName, { distance = 'ALL', style 
     skillName,
     role: meta.role,
     isGold: meta.isGold,
+    isEvolved: meta.isEvolved,
+    baseSkillName: meta.baseSkillName,
+    evoDesc: meta.evoDesc,
+    evoConditions: meta.evoConditions,
+    evoUmas: meta.evoUmas || [],
     compatible,
     metaScore: finalScore,
     tier: compatible ? getSkillTier(finalScore) : 'C',
@@ -1623,40 +1763,42 @@ export function compareMetaSkills({
 } = {}) {
   const skillMap = new Map();
 
-  allCards.forEach((card) => {
-    if (rarityFilter !== 'ALL' && card.rarity !== rarityFilter) return;
-    const hints = Array.from(new Set(card.hints || [])).filter(
-      (h) => h && !isNonSkillStatHint(h)
-    );
-    hints.forEach((skillName) => {
-      let entry = skillMap.get(skillName);
-      if (!entry) {
-        const evalMeta = evaluateSkillInMetaContext(skillName, { distance, style });
-        if (!evalMeta || !evalMeta.compatible) return;
-        entry = {
-          ...evalMeta,
-          cards: [],
-          rarityCounts: { SSR: 0, SR: 0, R: 0 },
-          ownedSourcesCount: 0,
-        };
-        skillMap.set(skillName, entry);
-      }
+  if (rarityFilter !== 'EVOLVED') {
+    allCards.forEach((card) => {
+      if (rarityFilter !== 'ALL' && card.rarity !== rarityFilter) return;
+      const hints = Array.from(new Set(card.hints || [])).filter(
+        (h) => h && !isNonSkillStatHint(h)
+      );
+      hints.forEach((skillName) => {
+        let entry = skillMap.get(skillName);
+        if (!entry) {
+          const evalMeta = evaluateSkillInMetaContext(skillName, { distance, style });
+          if (!evalMeta || !evalMeta.compatible) return;
+          entry = {
+            ...evalMeta,
+            cards: [],
+            rarityCounts: { SSR: 0, SR: 0, R: 0 },
+            ownedSourcesCount: 0,
+          };
+          skillMap.set(skillName, entry);
+        }
 
-      entry.cards.push({
-        id: card.id,
-        name: card.name,
-        rarity: card.rarity,
-        cardType: card.cardType,
-        owned: ownedCardIds.has(card.id),
+        entry.cards.push({
+          id: card.id,
+          name: card.name,
+          rarity: card.rarity,
+          cardType: card.cardType,
+          owned: ownedCardIds.has(card.id),
+        });
+        if (card.rarity in entry.rarityCounts) {
+          entry.rarityCounts[card.rarity] += 1;
+        }
+        if (ownedCardIds.has(card.id)) {
+          entry.ownedSourcesCount += 1;
+        }
       });
-      if (card.rarity in entry.rarityCounts) {
-        entry.rarityCounts[card.rarity] += 1;
-      }
-      if (ownedCardIds.has(card.id)) {
-        entry.ownedSourcesCount += 1;
-      }
     });
-  });
+  }
 
   if (rarityFilter === 'ALL') {
     Object.keys(SKILL_OVERRIDES).forEach((skillName) => {
@@ -1672,10 +1814,25 @@ export function compareMetaSkills({
     });
   }
 
+  if (rarityFilter === 'ALL' || rarityFilter === 'EVOLVED') {
+    Object.keys(EVOLVED_SKILL_BY_NAME).forEach((evoName) => {
+      if (skillMap.has(evoName)) return;
+      const evalMeta = evaluateSkillInMetaContext(evoName, { distance, style });
+      if (!evalMeta || !evalMeta.compatible) return;
+      skillMap.set(evoName, {
+        ...evalMeta,
+        cards: [],
+        rarityCounts: { SSR: 0, SR: 0, R: 0 },
+        ownedSourcesCount: 0,
+      });
+    });
+  }
+
   const list = Array.from(skillMap.values())
     .filter((item) => roleFilter === 'ALL' || item.role === roleFilter)
     .sort((a, b) => {
       if (b.metaScore !== a.metaScore) return b.metaScore - a.metaScore;
+      if (Boolean(b.isEvolved) !== Boolean(a.isEvolved)) return b.isEvolved ? -1 : 1;
       if (b.cards.length !== a.cards.length) return b.cards.length - a.cards.length;
       return a.skillName.localeCompare(b.skillName);
     });
@@ -1716,5 +1873,951 @@ export function compareTwoSkills(skillAName, skillBName, { distance = 'ALL', sty
     summary,
   };
 }
+
+const TEAM_TRIALS_ULTIMATE_CATALOG = [
+  // Front Runner Ultimates
+  {
+    umaId: 'uma_102001',
+    styles: ['FrontRunner'],
+    distances: ['Sprint', 'Mile', 'Medium', 'Long'],
+    surfaces: ['Turf', 'Dirt'],
+    priority: 'Essencial',
+    role: 'Aceleração na Curva Final (1º lugar)',
+    baseWeight: 100,
+    reason: 'Principal ultimate herdada para Front Runners: dispara aceleração massiva ao liderar na entrada da curva final.',
+  },
+  {
+    umaId: 'uma_100401',
+    styles: ['FrontRunner', 'PaceChaser', 'LateBloomer'],
+    distances: ['Mile', 'Medium', 'Long'],
+    surfaces: ['Turf', 'Dirt'],
+    priority: 'Essencial',
+    role: 'Aceleração na Curva Final (Top 5)',
+    baseWeight: 94,
+    reason: 'Aceleração explosiva ao estar no Top 5 na curva final; funciona muito bem em Front, Pace e até Late em várias pistas.',
+  },
+  {
+    umaId: 'uma_104601',
+    styles: ['FrontRunner'],
+    distances: ['Sprint', 'Mile', 'Medium'],
+    surfaces: ['Dirt', 'Turf'],
+    priority: 'Alta',
+    role: 'Velocidade de Meio de Prova (Liderança)',
+    baseWeight: 89,
+    reason: 'Excelente em Dirt e pistas curtas/médias para manter a ponta no meio da corrida e não perder para outras Front.',
+  },
+  {
+    umaId: 'uma_109801',
+    styles: ['FrontRunner', 'PaceChaser'],
+    distances: ['Mile', 'Medium'],
+    surfaces: ['Dirt'],
+    priority: 'Essencial',
+    role: 'Buff Forte Exclusivo de Dirt',
+    baseWeight: 96,
+    reason: 'Uma das melhores ultimates herdadas para corridas de Dirt (Terra), escalando com skills verdes/posição.',
+  },
+  {
+    umaId: 'uma_101401',
+    styles: ['FrontRunner', 'PaceChaser'],
+    distances: ['Sprint', 'Mile', 'Medium'],
+    surfaces: ['Turf', 'Dirt'],
+    priority: 'Alta',
+    role: 'Aceleração na Reta Final (Top 2)',
+    baseWeight: 88,
+    reason: 'Ótima opção para Sprint, Mile e Dirt quando a cavalinha chega disputando a 1ª ou 2ª colocação na reta final.',
+  },
+  {
+    umaId: 'uma_104101',
+    styles: ['FrontRunner', 'PaceChaser'],
+    distances: ['Sprint', 'Mile'],
+    surfaces: ['Turf', 'Dirt'],
+    priority: 'Complementar',
+    role: 'Velocidade em Disputa (Curta Distância)',
+    baseWeight: 82,
+    reason: 'Fácil de ativar em provas curtas ao disputar posição na metade final da corrida.',
+  },
+  {
+    umaId: 'uma_106801',
+    styles: ['FrontRunner', 'PaceChaser'],
+    distances: ['Medium', 'Long'],
+    surfaces: ['Turf'],
+    priority: 'Alta',
+    role: 'Aceleração/Velocidade em Long/Medium',
+    baseWeight: 89,
+    reason: 'Muito consistente em Medium e Long para segurar a ponta contra Pace e End Closers.',
+  },
+  {
+    umaId: 'uma_102602',
+    styles: ['FrontRunner'],
+    distances: ['Medium', 'Long'],
+    surfaces: ['Turf'],
+    priority: 'Alta',
+    role: 'Velocidade + Recuperação (Top 3)',
+    baseWeight: 86,
+    reason: 'Ajuda Front Runners em Medium/Long a manterem ritmo forte e economizar fôlego.',
+  },
+
+  // Pace Chaser Ultimates
+  {
+    umaId: 'uma_101001',
+    styles: ['PaceChaser', 'FrontRunner'],
+    distances: ['Sprint', 'Mile', 'Medium'],
+    surfaces: ['Turf', 'Dirt'],
+    priority: 'Essencial',
+    role: 'Aceleração na Curva Final (3º~5º)',
+    baseWeight: 98,
+    reason: 'A ultimate de aceleração #1 para Pace Chasers em Sprint, Mile e Medium; dispara na saída da curva final.',
+  },
+  {
+    umaId: 'uma_105101',
+    styles: ['PaceChaser'],
+    distances: ['Sprint', 'Mile'],
+    surfaces: ['Turf', 'Dirt'],
+    priority: 'Essencial',
+    role: 'Aceleração em Sprint/Mile (Top 4)',
+    baseWeight: 95,
+    reason: 'Excelente aceleração para Pace Chaser em Sprint e Mile ao competir no pelotão da frente.',
+  },
+  {
+    umaId: 'uma_101301',
+    styles: ['PaceChaser', 'FrontRunner'],
+    distances: ['Medium', 'Long'],
+    surfaces: ['Turf'],
+    priority: 'Alta',
+    role: 'Velocidade na Curva Final (Medium/Long)',
+    baseWeight: 88,
+    reason: 'Mantém velocidade constante na curva final em provas de resistência.',
+  },
+  {
+    umaId: 'uma_100301',
+    styles: ['PaceChaser'],
+    distances: ['Medium', 'Long'],
+    surfaces: ['Turf'],
+    priority: 'Complementar',
+    role: 'Velocidade na Reta Final',
+    baseWeight: 84,
+    reason: 'Velocidade forte na reta final quando em disputa acirrada nas primeiras posições.',
+  },
+
+  // Universal / Finisher Ultimates
+  {
+    umaId: 'uma_100601',
+    styles: ['PaceChaser', 'LateBloomer', 'EndRunner', 'FrontRunner'],
+    distances: ['Sprint', 'Mile', 'Medium', 'Long'],
+    surfaces: ['Turf', 'Dirt'],
+    priority: 'Alta',
+    role: 'Velocidade Explosiva na Reta Final',
+    baseWeight: 93,
+    reason: 'Uma das ultimates de velocidade mais confiáveis do jogo (ativa entre 2º e 5º nos 200m finais, inclusive no Dirt).',
+  },
+  {
+    umaId: 'uma_101701',
+    styles: ['LateBloomer', 'EndRunner', 'PaceChaser'],
+    distances: ['Mile', 'Medium', 'Long'],
+    surfaces: ['Turf', 'Dirt'],
+    priority: 'Alta',
+    role: 'Velocidade Máxima após 3 Ultrapassagens',
+    baseWeight: 90,
+    reason: 'Forte ganho de velocidade na reta final após ultrapassar 3 oponentes — excelente para Late e End.',
+  },
+
+  // Late Bloomer & End Runner Ultimates
+  {
+    umaId: 'uma_102701',
+    styles: ['LateBloomer', 'EndRunner'],
+    distances: ['Sprint', 'Mile', 'Medium', 'Long'],
+    surfaces: ['Turf', 'Dirt'],
+    priority: 'Essencial',
+    role: 'Aceleração #1 de Pelotão (6º em diante)',
+    baseWeight: 99,
+    reason: 'Obrigatória na maioria das builds Late/End: garante aceleração decisiva na curva final ao vir de trás.',
+  },
+  {
+    umaId: 'uma_105901',
+    styles: ['LateBloomer', 'EndRunner'],
+    distances: ['Mile', 'Medium', 'Long'],
+    surfaces: ['Turf'],
+    priority: 'Essencial',
+    role: 'Aceleração na Curva Final (5º~6º)',
+    baseWeight: 96,
+    reason: 'Complemento perfeito para Mejiro Ryan; ativa em posições intermediárias (5º/6º) sem depender de calma extrema.',
+  },
+  {
+    umaId: 'uma_105001',
+    styles: ['EndRunner'],
+    distances: ['Sprint', 'Mile', 'Medium', 'Long'],
+    surfaces: ['Turf', 'Dirt'],
+    priority: 'Essencial',
+    role: 'Arrancada na Reta Final (End Closer)',
+    baseWeight: 94,
+    reason: 'Dispara velocidade forte ao iniciar a reta final vindo do fundo do pelotão.',
+  },
+  {
+    umaId: 'uma_101601',
+    styles: ['LateBloomer', 'EndRunner', 'PaceChaser'],
+    distances: ['Medium', 'Long', 'Mile'],
+    surfaces: ['Turf'],
+    priority: 'Complementar',
+    role: 'Velocidade em Ultrapassagem na Curva Final',
+    baseWeight: 85,
+    reason: 'Velocidade extra ao ultrapassar oponentes na curva final.',
+  },
+  {
+    umaId: 'uma_101901',
+    styles: ['PaceChaser', 'LateBloomer'],
+    distances: ['Mile', 'Medium'],
+    surfaces: ['Dirt', 'Turf'],
+    priority: 'Alta',
+    role: 'Velocidade de Finalização (Dirt/Mile)',
+    baseWeight: 86,
+    reason: 'Excelente velocidade na reta final em provas de Dirt e Mile ao disputar posições.',
+  },
+  // Career Recovery / Consistency Ultimates
+  {
+    umaId: 'uma_104501',
+    styles: ['PaceChaser', 'LateBloomer', 'FrontRunner', 'EndRunner'],
+    distances: ['Medium', 'Long'],
+    surfaces: ['Turf'],
+    priority: 'Complementar',
+    role: 'Recuperação de Stamina Confiável (Carreira)',
+    baseWeight: 78,
+    careerEnduranceBonus: 16,
+    reason: 'Excelente opção no Modo Carreira Medium/Long para garantir fôlego sem precisar de uma carta extra de Stamina.',
+  },
+  {
+    umaId: 'uma_103201',
+    styles: ['PaceChaser', 'LateBloomer', 'FrontRunner'],
+    distances: ['Medium', 'Long'],
+    surfaces: ['Turf'],
+    priority: 'Complementar',
+    role: 'Recuperação no Meio da Corrida (Carreira)',
+    baseWeight: 77,
+    careerEnduranceBonus: 14,
+    reason: 'Recuperação estável para fechar cenários Medium e Long com segurança quando o deck prioriza Speed/Wit.',
+  },
+];
+
+function computeBlueSparkPlan({ uma, distance, style, recommendedDeck, cardById }) {
+  const deckCounts = { Speed: 0, Stamina: 0, Power: 0, Guts: 0, Wisdom: 0 };
+  (recommendedDeck || []).forEach((c) => {
+    const master = c.master || cardById?.get(c.cardId);
+    const t = master?.cardType;
+    if (t && t in deckCounts) deckCounts[t] += 1;
+  });
+
+  const gains = uma?.statGains || {};
+  const staminaGain = Number(gains.Stamina) || 0;
+  const powerGain = Number(gains.Power) || 0;
+
+  if (distance === 'Long') {
+    if (deckCounts.Stamina >= 2 || staminaGain >= 20) {
+      return {
+        summary: '6★ Stamina + 3★ Power (ou 9★ Power)',
+        primaryStat: 'Stamina / Power',
+        starsLayout: '6★ Stamina • 3★ Power',
+        factorId: UMA_MOE_BLUE_FACTORS.Stamina.factorId,
+        factorLabel: UMA_MOE_BLUE_FACTORS.Stamina.label,
+        secondaryFactorId: UMA_MOE_BLUE_FACTORS.Power.factorId,
+        secondaryFactorLabel: UMA_MOE_BLUE_FACTORS.Power.label,
+        minStars: 6,
+        reason:
+          'Em Long, o deck já inclui suporte de Stamina; combine Sparks de Stamina e Power para atingir ~1000+ de Stamina sem perder aceleração.',
+      };
+    }
+    return {
+      summary: '9★ Stamina (ou 6★ Stamina + 3★ Power)',
+      primaryStat: 'Stamina',
+      starsLayout: '9★ Stamina',
+      factorId: UMA_MOE_BLUE_FACTORS.Stamina.factorId,
+      factorLabel: UMA_MOE_BLUE_FACTORS.Stamina.label,
+      secondaryFactorId: UMA_MOE_BLUE_FACTORS.Power.factorId,
+      secondaryFactorLabel: UMA_MOE_BLUE_FACTORS.Power.label,
+      minStars: 6,
+      reason:
+        'Corridas Long exigem ~1000+ de Stamina. 9★ de Stamina nos pais evita depender de cartas extras de Stamina.',
+    };
+  }
+
+  if (distance === 'Medium') {
+    if (deckCounts.Stamina === 0) {
+      return {
+        summary: '9★ Stamina (ou 6★ Stamina + 3★ Power)',
+        primaryStat: 'Stamina',
+        starsLayout: '9★ Stamina',
+        factorId: UMA_MOE_BLUE_FACTORS.Stamina.factorId,
+        factorLabel: UMA_MOE_BLUE_FACTORS.Stamina.label,
+        secondaryFactorId: UMA_MOE_BLUE_FACTORS.Power.factorId,
+        secondaryFactorLabel: UMA_MOE_BLUE_FACTORS.Power.label,
+        minStars: 6,
+        reason:
+          'Sem carta dedicada de Stamina no deck, 9★ de Stamina garante os ~800-860 necessários em Medium mantendo o foco em Speed/Wit.',
+      };
+    }
+    return {
+      summary: '6★ Power + 3★ Stamina',
+      primaryStat: 'Power / Stamina',
+      starsLayout: '6★ Power • 3★ Stamina',
+      factorId: UMA_MOE_BLUE_FACTORS.Power.factorId,
+      factorLabel: UMA_MOE_BLUE_FACTORS.Power.label,
+      secondaryFactorId: UMA_MOE_BLUE_FACTORS.Stamina.factorId,
+      secondaryFactorLabel: UMA_MOE_BLUE_FACTORS.Stamina.label,
+      minStars: 6,
+      reason:
+        'Com suporte de Stamina no deck, Sparks de Power compensam a falta de cartas de Power nos decks Speed/Wit.',
+    };
+  }
+
+  // Sprint & Mile
+  if (style === 'LateBloomer' || style === 'EndRunner') {
+    return {
+      summary: deckCounts.Power === 0 ? '9★ Power' : '6★ Power + 3★ Speed/Stamina',
+      primaryStat: 'Power',
+      starsLayout: deckCounts.Power === 0 ? '9★ Power' : '6★ Power • 3★ Stamina',
+      factorId: UMA_MOE_BLUE_FACTORS.Power.factorId,
+      factorLabel: UMA_MOE_BLUE_FACTORS.Power.label,
+      secondaryFactorId: UMA_MOE_BLUE_FACTORS.Stamina.factorId,
+      secondaryFactorLabel: UMA_MOE_BLUE_FACTORS.Stamina.label,
+      minStars: 6,
+      reason:
+        'Late Bloomer e End Runner precisam de Power alto (1250+) para ultrapassar e acelerar na reta final; decks Speed/Wit não treinam Power direto.',
+    };
+  }
+
+  if (powerGain >= 15 && deckCounts.Stamina === 0) {
+    return {
+      summary: '6★ Power + 3★ Stamina',
+      primaryStat: 'Power / Stamina',
+      starsLayout: '6★ Power • 3★ Stamina',
+      factorId: UMA_MOE_BLUE_FACTORS.Power.factorId,
+      factorLabel: UMA_MOE_BLUE_FACTORS.Power.label,
+      secondaryFactorId: UMA_MOE_BLUE_FACTORS.Stamina.factorId,
+      secondaryFactorLabel: UMA_MOE_BLUE_FACTORS.Stamina.label,
+      minStars: 6,
+      reason:
+        'Em Sprint/Mile, Power garante aceleração de largada e Stamina base (~600) evita fadiga no final sem gastar turnos treinando Stamina.',
+    };
+  }
+
+  return {
+    summary: deckCounts.Power === 0 ? '9★ Power' : '6★ Power + 3★ Speed',
+    primaryStat: 'Power',
+    starsLayout: deckCounts.Power === 0 ? '9★ Power' : '6★ Power • 3★ Speed',
+    factorId: UMA_MOE_BLUE_FACTORS.Power.factorId,
+    factorLabel: UMA_MOE_BLUE_FACTORS.Power.label,
+    secondaryFactorId: UMA_MOE_BLUE_FACTORS.Speed.factorId,
+    secondaryFactorLabel: UMA_MOE_BLUE_FACTORS.Speed.label,
+    minStars: 6,
+    reason:
+      'Nos decks Speed/Wit para Sprint/Mile, Sparks de Power são a fonte mais eficiente para fechar 1150-1250+ de Power.',
+  };
+}
+
+function computePinkSparkPlan({ uma, surface, distance, style }) {
+  const surfaceRank = uma?.surfaceAptitude?.[surface] || 'G';
+  const distanceRank = uma?.distanceAptitude?.[distance] || 'G';
+  const styleRank = uma?.styleAptitude?.[style] || 'G';
+  const distLabel = DISTANCE_LABELS[distance] || distance;
+  const styleLabel = STYLE_LABELS[style] || style;
+
+  const items = [
+    {
+      category: 'Posição',
+      key: style,
+      target: styleLabel,
+      factorId: UMA_MOE_PINK_FACTORS[style]?.factorId || null,
+      currentRank: styleRank,
+      targetRank: 'A',
+      starsNeeded: getSparkRequirement(styleRank),
+      urgent: (APTITUDE_RANK_VALUE[styleRank] || 5) < 100,
+      note:
+        (APTITUDE_RANK_VALUE[styleRank] || 5) < 100
+          ? `Obrigatório elevar ${styleLabel} para Rank A para não perder Wit e ativação de skills.`
+          : 'Posição já está em nível ideal (A/S).',
+    },
+    {
+      category: 'Distância',
+      key: distance,
+      target: distLabel,
+      factorId: UMA_MOE_PINK_FACTORS[distance]?.factorId || null,
+      currentRank: distanceRank,
+      targetRank: 'S',
+      starsNeeded:
+        distanceRank === 'S'
+          ? 'Já em Rank S!'
+          : distanceRank === 'A'
+            ? '4★ ~ 9★ Pink de ' + distLabel + ' (busca Rank S)'
+            : getSparkRequirement(distanceRank),
+      urgent: (APTITUDE_RANK_VALUE[distanceRank] || 5) < 100,
+      note:
+        distanceRank === 'A'
+          ? `Priorize Sparks rosas de ${distLabel} nos pais para tentar Rank S (+5% a +10% velocidade final).`
+          : distanceRank === 'S'
+            ? 'Velocidade máxima já garantida.'
+            : `Eleve ${distLabel} para pelo menos Rank A antes de buscar S.`,
+    },
+    {
+      category: 'Pista',
+      key: surface,
+      target: surface,
+      factorId: UMA_MOE_PINK_FACTORS[surface]?.factorId || null,
+      currentRank: surfaceRank,
+      targetRank: 'A',
+      starsNeeded: getSparkRequirement(surfaceRank),
+      urgent: (APTITUDE_RANK_VALUE[surfaceRank] || 5) < 100,
+      note:
+        (APTITUDE_RANK_VALUE[surfaceRank] || 5) < 100
+          ? `Pista ${surface} abaixo de A reduz aceleração.`
+          : `Pista ${surface} já está adequada.`,
+    },
+  ];
+
+  const urgentItem = items.find((i) => i.urgent);
+  const priorityFactorItem = urgentItem || items[1];
+  const priorityTarget = urgentItem
+    ? `Corrigir ${urgentItem.category}: ${urgentItem.target} (${urgentItem.currentRank} → A)`
+    : distanceRank === 'S'
+      ? `Manter ${distLabel} (S) ou buscar ${surface} S`
+      : `Buscar ${distLabel} Rank S (Turf/Distância)`;
+
+  const starsNeeded = urgentItem
+    ? urgentItem.starsNeeded
+    : distanceRank === 'S'
+      ? 'Livre (foco em White/Blue Sparks)'
+      : `4★+ a 9★ de ${distLabel} para chance dupla de S nas inspirações`;
+
+  return {
+    priorityTarget,
+    starsNeeded,
+    hasUrgentFix: Boolean(urgentItem),
+    factorId: priorityFactorItem?.factorId || null,
+    factorLabel: priorityFactorItem?.target || distLabel,
+    minStars: urgentItem ? 1 : 2,
+    items,
+  };
+}
+
+function computeWhiteSparkPlan({ style, distance, surface, prioritySkills, scenario }) {
+  const present = new Set((prioritySkills || []).map((s) => s.skillName));
+  const wantedByStyle = {
+    FrontRunner: [
+      { name: 'Groundwork', note: 'Essencial na largada de Front Runner.' },
+      { name: 'Early Lead', note: 'Aceleração inicial para tomar a ponta.' },
+      { name: 'Tail Held High', note: 'Ativação fácil no meio da prova (+pts Arena).' },
+      { name: 'Front Runner Corners ○', note: 'Velocidade em curva de baixo custo.' },
+      { name: 'Dodging Danger', note: 'Ajuda na troca de faixa inicial + ativa Groundwork.' },
+    ],
+    PaceChaser: [
+      { name: 'Tail Held High', note: 'Ótimo ganho de velocidade e pontuação na Arena.' },
+      { name: 'Prepared to Pass', note: 'Base para Speed Star na entrada da reta final.' },
+      { name: 'Head-On', note: 'Aceleração forte para Pace Chaser.' },
+      { name: 'Slipstream', note: 'Ativa atrás das Front Runners no meio da corrida.' },
+      { name: 'Pace Chaser Corners ○', note: 'Velocidade eficiente em curvas.' },
+    ],
+    LateBloomer: [
+      { name: 'Slick Surge', note: 'Aceleração fundamental para Late Bloomer.' },
+      { name: 'Tail Held High', note: 'Velocidade consistente no meio da corrida.' },
+      { name: 'Slipstream', note: 'Ajuda a encostar no pelotão da frente.' },
+      { name: 'Ramp Up', note: 'Dispara ao iniciar ultrapassagens.' },
+      { name: 'Late Surger Corners ○', note: 'Velocidade de curva barata.' },
+    ],
+    EndRunner: [
+      { name: 'Straightaway Spurt', note: 'Aceleração obrigatória para End Runner (esp. Long/Medium).' },
+      { name: 'Tail Held High', note: 'Ativa no meio da corrida para ganhar pontos.' },
+      { name: 'Uma Stan', note: 'Evita ficar presa atrás do pelotão cedo.' },
+      { name: 'Slipstream', note: 'Impulso ao seguir o pelotão.' },
+      { name: 'End Closer Corners ○', note: 'Velocidade em curva de excelente custo.' },
+    ],
+  };
+
+  const candidates = [...(wantedByStyle[style] || wantedByStyle.PaceChaser)];
+  if (distance === 'Mile' && style === 'LateBloomer') {
+    candidates.unshift({ name: 'Updrafters', note: 'Aceleração forte específica de Mile para Late.' });
+  }
+  if (distance === 'Medium' || distance === 'Long') {
+    candidates.push({
+      name: 'Corner Recovery ○',
+      note: 'Reduz o custo de Swinging Maestro / ajuda na Stamina.',
+    });
+  }
+  if (surface === 'Dirt') {
+    candidates.push({
+      name: 'Down in the Dirt ○',
+      note: 'Velocidade dedicada para pista de Dirt.',
+    });
+  }
+
+  const missingFirst = candidates.sort((a, b) => {
+    const aHas = present.has(a.name) ? 1 : 0;
+    const bHas = present.has(b.name) ? 1 : 0;
+    return aHas - bHas;
+  });
+
+  const skills = missingFirst.slice(0, 5).map((item) => ({
+    name: item.name,
+    factorId: UMA_MOE_WHITE_SKILL_FACTORS[item.name] || null,
+    inDeckOrUma: present.has(item.name),
+    note: present.has(item.name)
+      ? `${item.note} (Já no deck/Uma — spark dá desconto de Skill Points!)`
+      : item.note,
+  }));
+
+  const scenarioFactor =
+    UMA_MOE_SCENARIO_FACTORS[scenario?.id] || UMA_MOE_SCENARIO_FACTORS.scenario_ura;
+
+  const scenarioSparkName =
+    scenario?.id === 'scenario_grandmasters'
+      ? 'Grandmasters / URA Finale'
+      : scenario?.id === 'scenario_grand_live'
+        ? 'Grand Live / URA Finale'
+        : 'URA Finale';
+
+  const scenarioAndRaces = [
+    `${scenarioSparkName} (Status extras + Skill Points na inspiração)`,
+    distance === 'Long'
+      ? 'Corridas G1 Long (Tenno Sho Spring, Kikuka Sho, Arima Kinen)'
+      : distance === 'Medium'
+        ? 'Corridas G1 Medium (Tokyo Yushun, Japan Cup, Takarazuka Kinen)'
+        : surface === 'Dirt'
+          ? 'Corridas G1 Dirt (February Stakes, Champions Cup, Tokyo Daishoten)'
+          : 'Corridas G1 Sprint/Mile (Yasuda Kinen, Mile CS, Takamatsunomiya Kinen)',
+  ];
+
+  const optionalWhiteFactorIds = [
+    ...skills.map((s) => s.factorId).filter(Boolean),
+    scenarioFactor?.factorId,
+  ].filter(Boolean);
+
+  return {
+    skills,
+    scenarioFactor,
+    scenarioAndRaces,
+    optionalWhiteFactorIds,
+  };
+}
+
+function buildCoreParentRecommendations({
+  uma,
+  scenario,
+  surface = 'Turf',
+  distance = 'Mile',
+  style = 'FrontRunner',
+  recommendedDeck = [],
+  prioritySkills = [],
+  allUmas = [],
+  ownedUmas = [],
+  allCards = [],
+  goalMode = 'career',
+}) {
+  const cardById = new Map((allCards || []).map((c) => [c.id, c]));
+  const ownedByUmaId = new Map((ownedUmas || []).map((u) => [u.umaId, u]));
+  const ownedByBaseName = new Map();
+  (ownedUmas || []).forEach((ou) => {
+    const m = allUmas.find((u) => u.id === ou.umaId);
+    if (m && m.name !== uma.name) {
+      const prev = ownedByBaseName.get(m.name);
+      if (!prev || (ou.starUnlock || 0) > (prev.instance.starUnlock || 0)) {
+        ownedByBaseName.set(m.name, { instance: ou, master: m });
+      }
+    }
+  });
+
+  const umaById = new Map((allUmas || []).map((u) => [u.id, u]));
+  const targetUmaMoeId = getUmaMoeCharacterId(uma);
+  const targetUmaMoeBaseId = getUmaMoeBaseId(uma);
+
+  const blueSparkPlan = computeBlueSparkPlan({ uma, distance, style, recommendedDeck, cardById });
+  const pinkSparkPlan = computePinkSparkPlan({ uma, surface, distance, style });
+  const whiteSparkPlan = computeWhiteSparkPlan({
+    style,
+    distance,
+    surface,
+    prioritySkills,
+    scenario,
+  });
+
+  const hasDeckStaminaCard = (recommendedDeck || []).some((c) => {
+    const m = c.master || cardById.get(c.cardId);
+    return m?.cardType === 'Stamina';
+  });
+
+  const rentalCard = (recommendedDeck || []).find((c) => c.isRental) || null;
+  const rentalCardMaster = rentalCard
+    ? rentalCard.master || cardById.get(rentalCard.cardId)
+    : null;
+  const rentalCardMoeId = rentalCardMaster ? getUmaMoeSupportCardId(rentalCardMaster) : null;
+
+  const blueFilter = blueSparkPlan.factorId
+    ? [[blueSparkPlan.factorId, blueSparkPlan.minStars || 6, 9]]
+    : [];
+  const pinkFilter = pinkSparkPlan.factorId
+    ? [[pinkSparkPlan.factorId, pinkSparkPlan.minStars || 1, 9]]
+    : [];
+  const optionalWhiteIds = whiteSparkPlan.optionalWhiteFactorIds || [];
+
+  const scoredUltimates = [];
+  const seenBaseNames = new Set([uma.name]);
+
+  TEAM_TRIALS_ULTIMATE_CATALOG.forEach((entry) => {
+    const master = umaById.get(entry.umaId);
+    if (!master || seenBaseNames.has(master.name)) return;
+    if (!entry.surfaces.includes(surface)) return;
+
+    const parentMoeId = getUmaMoeCharacterId(master);
+    const parentBaseId = getUmaMoeBaseId(master);
+    if (targetUmaMoeBaseId && parentBaseId === targetUmaMoeBaseId) return;
+
+    let metaScore = entry.baseWeight;
+    if (entry.styles.includes(style)) metaScore += 25;
+    else metaScore -= 30;
+
+    if (entry.distances.includes(distance)) metaScore += 18;
+    else metaScore -= 25;
+
+    if (surface === 'Dirt' && entry.surfaces[0] === 'Dirt') metaScore += 14;
+
+    if (
+      goalMode === 'career' &&
+      entry.careerEnduranceBonus &&
+      (distance === 'Medium' || distance === 'Long') &&
+      !hasDeckStaminaCard
+    ) {
+      metaScore += entry.careerEnduranceBonus;
+    }
+
+    if (metaScore < 72) return;
+
+    const aff2 = getUmaMoePairAffinity(uma, master);
+    const matchScore = Math.round(metaScore + aff2 * 0.6);
+
+    const ownedExact = ownedByUmaId.get(master.id) || null;
+    const ownedAlt = ownedByBaseName.get(master.name) || null;
+
+    scoredUltimates.push({
+      umaId: master.id,
+      umaMoeId: parentMoeId,
+      umaMoeBaseId: parentBaseId,
+      uniqueSparkId: getUmaMoeUniqueFactorId(master),
+      umaName: master.name,
+      umaTitle: master.title || '',
+      uniqueSkillName: master.uniqueSkillName || 'Habilidade Única',
+      umaMaster: master,
+      priority: entry.priority,
+      role: entry.role,
+      reason: entry.reason,
+      metaScore,
+      aff2ToTarget: aff2,
+      matchScore,
+      ownedByUser: Boolean(ownedExact),
+      ownedSameCharacter: !ownedExact && Boolean(ownedAlt),
+      ownedInstance: ownedExact,
+      umaMoeSearchUrl: buildUmaMoeDatabaseUrl({
+        targetUmaId: targetUmaMoeId,
+        mainParentId: parentMoeId,
+        blueSparks: blueFilter,
+        pinkSparks: pinkSparkPlan.hasUrgentFix ? pinkFilter : [],
+        optionalWhiteFactorIds: optionalWhiteIds,
+      }),
+      umaMoeBroadUrl: buildUmaMoeDatabaseUrl({
+        targetUmaId: targetUmaMoeId,
+        mainParentId: parentMoeId,
+        optionalWhiteFactorIds: optionalWhiteIds,
+      }),
+    });
+  });
+
+  scoredUltimates.sort((a, b) => {
+    if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+    return b.aff2ToTarget - a.aff2ToTarget;
+  });
+
+  const inheritedUltimates = [];
+  const usedUltNames = new Set();
+  scoredUltimates.forEach((u) => {
+    if (!usedUltNames.has(u.umaName) && inheritedUltimates.length < 6) {
+      usedUltNames.add(u.umaName);
+      inheritedUltimates.push(u);
+    }
+  });
+
+  const primaryParents = [];
+  const pickedParentNames = new Set([uma.name]);
+  const ownedTopUlt = inheritedUltimates.find((u) => u.ownedByUser);
+  const topUltimatesOrdered = ownedTopUlt
+    ? [ownedTopUlt, ...inheritedUltimates.filter((u) => u.umaId !== ownedTopUlt.umaId)]
+    : inheritedUltimates;
+
+  topUltimatesOrdered.forEach((ult) => {
+    if (primaryParents.length >= 2 || pickedParentNames.has(ult.umaName)) return;
+    pickedParentNames.add(ult.umaName);
+    const isSlot1 = primaryParents.length === 0;
+    primaryParents.push({
+      slotLabel: isSlot1
+        ? ult.ownedByUser
+          ? 'Parent 1 (Seu Inventário)'
+          : 'Parent 1 (Empréstimo / Meta)'
+        : ult.ownedByUser
+          ? 'Parent 2 (Seu Inventário)'
+          : 'Parent 2 (Empréstimo via uma.moe)',
+      uma: ult.umaMaster,
+      umaId: ult.umaId,
+      umaMoeId: ult.umaMoeId,
+      umaMoeBaseId: ult.umaMoeBaseId,
+      uniqueSparkId: ult.uniqueSparkId,
+      aff2ToTarget: ult.aff2ToTarget,
+      priority: ult.priority,
+      owned: ult.ownedByUser,
+      ownedInstance: ult.ownedInstance,
+      uniqueSkillName: ult.uniqueSkillName,
+      roleLabel: ult.role,
+      sparksToCarry: `${blueSparkPlan.starsLayout} • ${
+        pinkSparkPlan.hasUrgentFix
+          ? pinkSparkPlan.items.find((i) => i.urgent)?.target || distance
+          : DISTANCE_LABELS[distance] || distance
+      } Pink`,
+      reason: ult.reason,
+      umaMoeSearchUrl: ult.umaMoeSearchUrl,
+      umaMoeBroadUrl: ult.umaMoeBroadUrl,
+    });
+  });
+
+  const pairAffinity = scoreUmaMoeParentPair(
+    uma,
+    primaryParents[0]?.uma || null,
+    primaryParents[1]?.uma || null
+  );
+  if (primaryParents[0] && primaryParents[1]) {
+    primaryParents[0].aff2WithPartner = pairAffinity.p1ToP2;
+    primaryParents[1].aff2WithPartner = pairAffinity.p1ToP2;
+  }
+
+  const alternativeParents = inheritedUltimates.filter(
+    (u) => !pickedParentNames.has(u.umaName)
+  );
+
+  const ownedBackupParents = (ownedUmas || [])
+    .map((ou) => {
+      const m = umaById.get(ou.umaId);
+      if (!m || pickedParentNames.has(m.name)) return null;
+      const baseId = getUmaMoeBaseId(m);
+      if (targetUmaMoeBaseId && baseId === targetUmaMoeBaseId) return null;
+      const sVal = APTITUDE_RANK_VALUE[m.surfaceAptitude?.[surface]] || 5;
+      const dVal = APTITUDE_RANK_VALUE[m.distanceAptitude?.[distance]] || 5;
+      const stVal = APTITUDE_RANK_VALUE[m.styleAptitude?.[style]] || 5;
+      const aff2 = getUmaMoePairAffinity(uma, m);
+      const aptitudeFit = Math.round(dVal * 0.42 + sVal * 0.33 + stVal * 0.25);
+      const umaMoeId = getUmaMoeCharacterId(m);
+      return {
+        uma: m,
+        umaId: m.id,
+        umaMoeId,
+        umaMoeBaseId: baseId,
+        uniqueSparkId: getUmaMoeUniqueFactorId(m),
+        instance: ou,
+        aff2ToTarget: aff2,
+        affinityScore: aptitudeFit,
+        combinedRank: aff2 * 2 + aptitudeFit * 0.5,
+        uniqueSkillName: m.uniqueSkillName || 'Skill Única',
+        umaMoeSearchUrl: buildUmaMoeDatabaseUrl({
+          targetUmaId: targetUmaMoeId,
+          mainParentId: umaMoeId,
+          blueSparks: blueFilter,
+          pinkSparks: pinkSparkPlan.hasUrgentFix ? pinkFilter : [],
+          optionalWhiteFactorIds: optionalWhiteIds,
+        }),
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.combinedRank - a.combinedRank)
+    .slice(0, 4);
+
+  const topParentIdsForSearch = inheritedUltimates
+    .slice(0, 4)
+    .map((u) => u.umaMoeId)
+    .filter(Boolean);
+
+  const combinedDatabaseUrl = buildUmaMoeDatabaseUrl({
+    targetUmaId: targetUmaMoeId,
+    includeMainParentIds: topParentIdsForSearch,
+    blueSparks: blueFilter,
+    pinkSparks: pinkFilter,
+    optionalWhiteFactorIds: optionalWhiteIds,
+  });
+
+  const combinedWithRentalUrl = rentalCardMoeId
+    ? buildUmaMoeDatabaseUrl({
+        targetUmaId: targetUmaMoeId,
+        includeMainParentIds: topParentIdsForSearch,
+        blueSparks: blueFilter,
+        pinkSparks: pinkSparkPlan.hasUrgentFix ? pinkFilter : [],
+        optionalWhiteFactorIds: optionalWhiteIds,
+        supportCardId: rentalCardMoeId,
+      })
+    : null;
+
+  return {
+    targetUmaId: uma.id,
+    targetUmaMoeId,
+    targetUmaMoeBaseId,
+    goalMode,
+    blueSparkPlan,
+    pinkSparkPlan,
+    whiteSparkPlan,
+    parents: primaryParents,
+    alternativeParents,
+    ownedBackupParents,
+    inheritedUltimates: inheritedUltimates.slice(0, 4),
+    pairAffinity,
+    rentalCardName: rentalCardMaster?.name || null,
+    rentalCardMoeId,
+    combinedDatabaseUrl,
+    combinedWithRentalUrl,
+    lineagePlannerUrl: UMA_MOE_LINEAGE_PLANNER_URL,
+  };
+}
+
+export function buildBuildParentRecommendations(params) {
+  return buildCoreParentRecommendations(params);
+}
+
+export function buildTeamTrialsUmaGuide({
+  uma,
+  umaInstance,
+  scenario,
+  divisionLabel,
+  surface = 'Turf',
+  distance = 'Mile',
+  style = 'FrontRunner',
+  recommendedDeck = [],
+  targetStats = {},
+  prioritySkills = [],
+  allUmas = [],
+  ownedUmas = [],
+  allCards = [],
+}) {
+  if (!uma) return null;
+
+  const core = buildCoreParentRecommendations({
+    uma,
+    umaInstance,
+    scenario,
+    surface,
+    distance,
+    style,
+    recommendedDeck,
+    prioritySkills,
+    allUmas,
+    ownedUmas,
+    allCards,
+    goalMode: 'team_trials',
+  });
+
+  const cardById = new Map((allCards || []).map((c) => [c.id, c]));
+  const {
+    blueSparkPlan,
+    pinkSparkPlan,
+    whiteSparkPlan,
+    parents: primaryParents,
+    ownedBackupParents,
+    inheritedUltimates,
+    pairAffinity,
+    combinedDatabaseUrl,
+  } = core;
+
+  // Build "O que fazer" (Action Plan)
+  const styleLabel = STYLE_LABELS[style] || style;
+  const distLabel = DISTANCE_LABELS[distance] || distance;
+  const styleRank = uma.styleAptitude?.[style] || 'G';
+  const distanceRank = uma.distanceAptitude?.[distance] || 'G';
+  const surfaceRank = uma.surfaceAptitude?.[surface] || 'G';
+
+  const deckRatioSummary = (() => {
+    const counts = {};
+    (recommendedDeck || []).forEach((c) => {
+      const m = c.master || cardById.get(c.cardId);
+      const t = m?.cardType;
+      if (t) counts[t] = (counts[t] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .map(([k, v]) => `${v} ${k === 'Wisdom' ? 'Wit' : k}`)
+      .join(' + ');
+  })();
+  const rentalCard = (recommendedDeck || []).find((c) => c.isRental);
+  const rentalCardName =
+    rentalCard?.master?.name || cardById.get(rentalCard?.cardId)?.name || 'SSR meta';
+
+  const potentialLevel = Number(umaInstance?.potentialLevel) || 1;
+  const lockedGoldAwakenings = (uma.awakeningSkills || []).filter(
+    (sk) =>
+      sk.isGold &&
+      sk.potentialLevel > potentialLevel &&
+      Boolean(
+        evaluateSkillFit(sk.skillName, {
+          distance,
+          style,
+          surface,
+          isGoldHint: true,
+          goalMode: 'team_trials',
+        })
+      )
+  );
+  const topGoldSkills = (prioritySkills || [])
+    .filter((sk) => sk.isGold && sk.sourceType !== 'unique')
+    .slice(0, 3)
+    .map((sk) => sk.skillName);
+
+  const actionSteps = [
+    {
+      title: `1. Preparar Aptidões para ${styleLabel} (${divisionLabel})`,
+      status: pinkSparkPlan.hasUrgentFix ? 'warn' : 'ok',
+      description: pinkSparkPlan.hasUrgentFix
+        ? `Esta cavalinha tem ${styleLabel} (${styleRank}), ${distLabel} (${distanceRank}) e ${surface} (${surfaceRank}). ${pinkSparkPlan.priorityTarget} usando ${pinkSparkPlan.starsNeeded} antes de iniciar a run.`
+        : `Aptidões prontas (${styleLabel} ${styleRank} • ${distLabel} ${distanceRank} • ${surface} ${surfaceRank}). Foque os Sparks rosas em ${distLabel} para buscar Rank S nas inspirações de Abril.`,
+    },
+    {
+      title: '2. Escolher Pais, Sparks e Ultimates Herdadas',
+      status: 'info',
+      description: `Use ${primaryParents.map((p) => p.uma.name).join(' + ') || 'pais compatíveis'} buscando ${blueSparkPlan.summary}. Nas inspirações, compre as ultimates ${inheritedUltimates
+        .slice(0, 2)
+        .map((u) => u.uniqueSkillName)
+        .join(' e ')}.`,
+    },
+    {
+      title: `3. Rodar ${scenario?.name || 'o Cenário'} com Deck ${deckRatioSummary || 'Meta'}`,
+      status: 'info',
+      description: `Equipe suas 5 melhores cartas + empréstimo MLB de ${rentalCardName}. Metas de status para Arena: Speed ${targetStats.Speed || 1400}+, Stamina ${targetStats.Stamina || 650}+, Power ${targetStats.Power || 1200}+ e Wisdom ${targetStats.Wisdom || 1150}+ (Wit alto aumenta a ativação de Gold Skills).`,
+    },
+    {
+      title: '4. Priorizar Gold Skills & Pontuação do Team Trials',
+      status: lockedGoldAwakenings.length > 0 ? 'warn' : 'ok',
+      description:
+        lockedGoldAwakenings.length > 0
+          ? `Suba o Awakening Potential para Lv${Math.max(...lockedGoldAwakenings.map((s) => s.potentialLevel))} para liberar ${lockedGoldAwakenings.map((s) => s.skillName).join(', ')}. Na loja de skills, priorize Gold Skills (${topGoldSkills.join(', ') || 'das cartas'}) e evite gastar pontos em passivas verdes${style === 'FrontRunner' ? ' (exceto o mínimo para ativar Groundwork).' : '.'}`
+          : `Priorize comprar Gold Skills e skills ativas consistentes (${topGoldSkills.join(', ') || 'ver lista abaixo'}) e evite passivas verdes${style === 'FrontRunner' ? ' (use apenas 1-2 se precisar ativar Groundwork).' : ', pois não dão bônus de ativação no Team Trials.'}`,
+    },
+  ];
+
+  return {
+    style,
+    styleLabel,
+    surface,
+    distance,
+    styleRank,
+    distanceRank,
+    surfaceRank,
+    actionSteps,
+    parents: primaryParents,
+    ownedBackupParents,
+    pairAffinity,
+    combinedDatabaseUrl,
+    sparkPlan: {
+      blue: blueSparkPlan,
+      pink: pinkSparkPlan,
+      white: whiteSparkPlan,
+    },
+    inheritedUltimates,
+  };
+}
+
+
 
 

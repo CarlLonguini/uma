@@ -1,4 +1,6 @@
 import gameMasterData from '../data/game_master_mock.json';
+import supportEventsData from '../data/support_events_data.json';
+import evolvedSkillsData from '../data/evolved_skills_data.json';
 import {
   buildCharacterSkillsLookup,
   buildSupportTitleLookup,
@@ -24,6 +26,75 @@ function safeParseStorage(key, fallback) {
   }
 }
 
+function enrichUmaWithEvolvedSkills(uma) {
+  if (!uma) return uma;
+  const rawKey = String(uma.rawId || String(uma.id || '').replace(/^uma_/, ''));
+  const evos = evolvedSkillsData?.byUmaRawId?.[rawKey] || [];
+  if (!evos.length) {
+    return {
+      ...uma,
+      evolvedSkills: uma.evolvedSkills || [],
+    };
+  }
+
+  const enrichedAwakening = (uma.awakeningSkills || []).map((sk) => {
+    const matchedEvos = evos.filter(
+      (ev) =>
+        ev.potentialLevel === sk.potentialLevel ||
+        (ev.baseSkillName && ev.baseSkillName === sk.skillName)
+    );
+    return {
+      ...sk,
+      evolvedSkills: matchedEvos,
+      primaryEvolution: matchedEvos[0] || null,
+    };
+  });
+
+  return {
+    ...uma,
+    awakeningSkills: enrichedAwakening,
+    evolvedSkills: evos,
+  };
+}
+
+function enrichSupportCardWithEvents(card) {
+  if (!card) return card;
+  const rawKey = String(card.rawId || String(card.id || '').replace(/^card_/, ''));
+  const evData = supportEventsData[rawKey];
+  if (!evData) {
+    return {
+      ...card,
+      events: card.events || [],
+      energySummary: card.energySummary || null,
+      goldSkillInfo: card.goldSkillInfo || null,
+    };
+  }
+
+  const mergedEffectsByLB = { ...(card.effectsByLB || {}) };
+  for (let lb = 0; lb <= 4; lb += 1) {
+    const lbKey = String(lb);
+    const existing = mergedEffectsByLB[lbKey] || {};
+    const extra = evData.energyEffectsByLB?.[lbKey] || {};
+    mergedEffectsByLB[lbKey] = {
+      ...existing,
+      eventRecovery: existing.eventRecovery || extra.eventRecovery || 0,
+      eventEffectiveness: existing.eventEffectiveness || extra.eventEffectiveness || 0,
+      failureProtection: existing.failureProtection || extra.failureProtection || 0,
+      energyCostReduction: existing.energyCostReduction || extra.energyCostReduction || 0,
+      witFriendshipRecovery: existing.witFriendshipRecovery || extra.witFriendshipRecovery || 0,
+      skillPointBonus: existing.skillPointBonus || extra.skillPointBonus || 0,
+    };
+  }
+
+  return {
+    ...card,
+    effectsByLB: mergedEffectsByLB,
+    events: card.events?.length ? card.events : evData.events || [],
+    energySummary: card.energySummary || evData.energySummary || null,
+    goldSkillInfo: card.goldSkillInfo || evData.goldSkillInfo || null,
+  };
+}
+
 export class GameRepository {
   constructor() {
     this.scenarios = new Map();
@@ -45,8 +116,12 @@ export class GameRepository {
     this.supportCards.clear();
 
     (gameMasterData.scenarios || []).forEach((s) => this.scenarios.set(s.id, s));
-    (gameMasterData.umas || []).forEach((u) => this.umas.set(u.id, u));
-    (gameMasterData.supportCards || []).forEach((c) => this.supportCards.set(c.id, c));
+    (gameMasterData.umas || []).forEach((u) =>
+      this.umas.set(u.id, enrichUmaWithEvolvedSkills(u))
+    );
+    (gameMasterData.supportCards || []).forEach((c) =>
+      this.supportCards.set(c.id, enrichSupportCardWithEvents(c))
+    );
 
     const syncedMeta = safeParseStorage('synced_meta', null);
     if (syncedMeta) {
@@ -67,29 +142,35 @@ export class GameRepository {
       const upgradedThumb = needsImageUpgrade ? u.image : u.thumb || bundled?.thumb || '';
 
       if (!u.baseStatsByStar || !u.awakeningSkills?.length || needsImageUpgrade) {
-        this.umas.set(u.id, {
-          ...u,
-          image: upgradedImage || bundled?.image || '',
-          thumb: upgradedThumb,
-          baseStatsByStar: u.baseStatsByStar || bundled?.baseStatsByStar || {},
-          awakeningSkills:
-            u.awakeningSkills?.length > 0 ? u.awakeningSkills : bundled?.awakeningSkills || [],
-          innateSkills: u.innateSkills?.length > 0 ? u.innateSkills : bundled?.innateSkills || [],
-          uniqueSkillName: u.uniqueSkillName || bundled?.uniqueSkillName || '',
-        });
+        this.umas.set(
+          u.id,
+          enrichUmaWithEvolvedSkills({
+            ...u,
+            image: upgradedImage || bundled?.image || '',
+            thumb: upgradedThumb,
+            baseStatsByStar: u.baseStatsByStar || bundled?.baseStatsByStar || {},
+            awakeningSkills:
+              u.awakeningSkills?.length > 0 ? u.awakeningSkills : bundled?.awakeningSkills || [],
+            innateSkills: u.innateSkills?.length > 0 ? u.innateSkills : bundled?.innateSkills || [],
+            uniqueSkillName: u.uniqueSkillName || bundled?.uniqueSkillName || '',
+          })
+        );
       } else {
-        this.umas.set(u.id, u);
+        this.umas.set(u.id, enrichUmaWithEvolvedSkills(u));
       }
     });
     [...remoteCards, ...customCards].forEach((c) => {
       if (c.rawId && !c.thumb && c.image) {
-        this.supportCards.set(c.id, {
-          ...c,
-          thumb: c.image,
-          image: `https://raw.githubusercontent.com/shiyuzi-ship-it/umamusumedb/main/public/img/cards/${c.rawId}.webp`,
-        });
+        this.supportCards.set(
+          c.id,
+          enrichSupportCardWithEvents({
+            ...c,
+            thumb: c.image,
+            image: `https://raw.githubusercontent.com/shiyuzi-ship-it/umamusumedb/main/public/img/cards/${c.rawId}.webp`,
+          })
+        );
       } else {
-        this.supportCards.set(c.id, c);
+        this.supportCards.set(c.id, enrichSupportCardWithEvents(c));
       }
     });
   }

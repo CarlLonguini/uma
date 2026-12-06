@@ -2,6 +2,121 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-slate-950 text-slate-100 font-sans;
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #F6F4EC;
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(40, 167, 89, 0.08) 0%, transparent 42%),
+      radial-gradient(circle at 88% 0%, rgba(224, 46, 120, 0.07) 0%, transparent 38%);
+    color: #24302A;
+    @apply font-sans antialiased selection:bg-emerald-200 selection:text-emerald-950 transition-colors duration-200;
+  }
+
+  html.dark body {
+    background-color: #0D1512;
+    background-image:
+      radial-gradient(circle at 14% 0%, rgba(34, 168, 91, 0.14) 0%, transparent 44%),
+      radial-gradient(circle at 86% 0%, rgba(224, 46, 120, 0.11) 0%, transparent 40%);
+    color: #F1F5F2;
+    @apply selection:bg-emerald-700 selection:text-emerald-50;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  .uma-panel {
+    @apply bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-2xl shadow-[0_3px_0_#E6ECE2] dark:shadow-[0_3px_0_#090F0C];
+  }
+
+  .uma-subpanel {
+    @apply bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#E3E9DE] dark:border-[#2D4036] rounded-xl;
+  }
+
+  .uma-btn-turf {
+    @apply bg-[#22A85B] hover:bg-[#1C9650] active:translate-y-[1px] text-white font-bold rounded-xl border border-[#188345] shadow-[0_3px_0_#157A3F] dark:shadow-[0_3px_0_#0D4E28] transition-all;
+  }
+
+  .uma-btn-sakura {
+    @apply bg-[#E02E78] hover:bg-[#CA2368] active:translate-y-[1px] text-white font-bold rounded-xl border border-[#B91C5C] shadow-[0_3px_0_#9D174D] dark:shadow-[0_3px_0_#6B1035] transition-all;
+  }
+
+  .uma-btn-sky {
+    @apply bg-[#0284C7] hover:bg-[#0369A1] active:translate-y-[1px] text-white font-bold rounded-xl border border-[#075985] shadow-[0_3px_0_#0C4A6E] dark:shadow-[0_3px_0_#082F49] transition-all;
+  }
+
+  .uma-btn-soft {
+    @apply bg-white dark:bg-[#1C2A23] hover:bg-[#F3F6F0] dark:hover:bg-[#24362D] active:translate-y-[1px] text-[#24302A] dark:text-[#EAF2ED] font-bold rounded-xl border border-[#D4DDD0] dark:border-[#33483D] shadow-[0_2px_0_#E5EBE1] dark:shadow-[0_2px_0_#090F0C] transition-all;
+  }
+
+  .uma-skill-gold {
+    background: linear-gradient(135deg, #FFF8DC 0%, #FDECA6 100%);
+    @apply border border-[#EAB308] text-[#6B3E07] shadow-[0_2px_0_#F1D273];
+  }
+
+  html.dark .uma-skill-gold {
+    background: linear-gradient(135deg, rgba(161, 98, 7, 0.34) 0%, rgba(120, 53, 15, 0.38) 100%);
+    @apply border-amber-500/60 text-amber-100 shadow-[0_2px_0_#090F0C];
+  }
+
+  .uma-skill-evolved {
+    background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 55%, #FAE8FF 100%);
+    @apply border border-[#EC4899]/70 text-[#701A4B] shadow-[0_2px_0_#F5D0E6];
+  }
+
+  html.dark .uma-skill-evolved {
+    background: linear-gradient(135deg, rgba(190, 24, 93, 0.34) 0%, rgba(134, 25, 143, 0.38) 100%);
+    @apply border-fuchsia-400/60 text-fuchsia-100 shadow-[0_2px_0_#090F0C];
+  }
+
+  .uma-skill-unique {
+    background: linear-gradient(135deg, #FCE7F3 0%, #F3E8FF 100%);
+    @apply border border-[#EC4899]/60 text-[#701A4B] shadow-[0_2px_0_#F5D0E6];
+  }
+
+  html.dark .uma-skill-unique {
+    background: linear-gradient(135deg, rgba(157, 23, 77, 0.36) 0%, rgba(107, 33, 168, 0.34) 100%);
+    @apply border-pink-400/50 text-pink-100 shadow-[0_2px_0_#090F0C];
+  }
+
+  .uma-skill-normal {
+    @apply bg-[#FAF9F5] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2E4238] text-[#24302A] dark:text-[#EBF3EE] shadow-[0_2px_0_#ECEFE8] dark:shadow-[0_2px_0_#090F0C];
+  }
+}
+
+/* Custom warm scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F1EFE6;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb {
+  background: #C5D0C0;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A4B49D;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #101A15;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #2C3F35;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3D5749;
 }

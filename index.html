@@ -1,10 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>uma-assistant</title>
+    <title>UmaOptima — Assistente &amp; Otimizador de Umamusume</title>
+    <meta
+      name="description"
+      content="Gerencie seu inventário de Umas e Cartas de Suporte, monte builds de Carreira e Team Trials, compare skills do meta e encontre Parents por ID no uma.moe."
+    />
+    <meta property="og:title" content="UmaOptima — Assistente & Otimizador de Umamusume" />
+    <meta
+      property="og:description"
+      content="Otimizador amigável no estilo Tracen Academy para Carreira, Team Trials, Cartas de Suporte e Parents uma.moe."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('umaoptima_theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

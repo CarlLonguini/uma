@@ -66,6 +66,24 @@ function applyEffectValue(target, effectId, value) {
     case 19:
       target.specialtyRate += value;
       break;
+    case 25:
+      target.eventRecovery = (target.eventRecovery || 0) + value;
+      break;
+    case 26:
+      target.eventEffectiveness = (target.eventEffectiveness || 0) + value;
+      break;
+    case 27:
+      target.failureProtection = (target.failureProtection || 0) + value;
+      break;
+    case 28:
+      target.energyCostReduction = (target.energyCostReduction || 0) + value;
+      break;
+    case 30:
+      target.skillPointBonus = (target.skillPointBonus || 0) + value;
+      break;
+    case 31:
+      target.witFriendshipRecovery = (target.witFriendshipRecovery || 0) + value;
+      break;
     default:
       break;
   }
@@ -210,6 +228,12 @@ export function mapUmaToolsSupportCard(rawCard, titleLookup = {}) {
       moodEffect: 0,
       raceBonus: 0,
       fanBonus: 0,
+      eventRecovery: 0,
+      eventEffectiveness: 0,
+      failureProtection: 0,
+      energyCostReduction: 0,
+      witFriendshipRecovery: 0,
+      skillPointBonus: 0,
       statBonus: {},
     };
 

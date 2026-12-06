@@ -1,5 +1,16 @@
 import metaWeights from '../data/meta_weights.json';
-import { recommendSkillsForBuild, scoreCardSkillSynergy } from './SkillRecommender';
+import {
+  analyzeCardBestSkills,
+  buildBuildParentRecommendations,
+  buildTeamTrialsUmaGuide,
+  classifySkill,
+  evaluateSkillFit,
+  evaluateSkillInMetaContext,
+  getEvolvedSkillsForUma,
+  getSkillTier,
+  recommendSkillsForBuild,
+  scoreCardSkillSynergy,
+} from './SkillRecommender';
 
 const RANK_SCORES = { S: 100, A: 90, B: 70, C: 50, D: 30, E: 20, F: 15, G: 10 };
 
@@ -62,6 +73,358 @@ export class RecommendationEngine {
     return Math.round(score);
   }
 
+  evaluateCardEventsAndEnergy(master, uncapLevel = 4) {
+    const defaultGoldInfo = {
+      goldSkills: [],
+      goldSkillStatus: 'none',
+      isGoldRng: false,
+      isGoldGuaranteed: false,
+      hintLevelVaries: false,
+      chainBreakRisk: false,
+      fallbackWhiteSkills: [],
+      summaryNote: '',
+    };
+    const empty = {
+      eventEnergyScore: 45,
+      goldSkillScoreDelta: 0,
+      statusKey: 'no_data',
+      statusLabel: 'Sem Eventos Mapeados',
+      tone: 'slate',
+      hasGuaranteedLoss: false,
+      hasOptionalLoss: false,
+      losesEnergy: false,
+      goldSkillInfo: defaultGoldInfo,
+      passives: {
+        eventRecovery: 0,
+        eventEffectiveness: 0,
+        failureProtection: 0,
+        energyCostReduction: 0,
+        witFriendshipRecovery: 0,
+        moodEffect: 0,
+        skillPointBonus: 0,
+      },
+      summary: {
+        eventCount: 0,
+        hasGuaranteedLoss: false,
+        hasOptionalLoss: false,
+        guaranteedLossCount: 0,
+        optionalLossCount: 0,
+        worstEnergyLoss: 0,
+        bestEnergyGain: 0,
+        totalBestEnergy: 0,
+        moodBoostEvents: 0,
+        maxEnergyEvents: 0,
+        safeRecoveryCount: 0,
+      },
+      events: [],
+      highlights: [],
+    };
+    if (!master) return empty;
+
+    const lb = Math.max(0, Math.min(4, Number(uncapLevel ?? 4) || 0));
+    const lbStats =
+      master.effectsByLB?.[String(lb)] ||
+      master.effectsByLB?.[lb] ||
+      master.effectsByLB?.['4'] ||
+      master.effectsByLB?.['0'] ||
+      {};
+
+    const passives = {
+      eventRecovery: Number(lbStats.eventRecovery) || 0,
+      eventEffectiveness: Number(lbStats.eventEffectiveness) || 0,
+      failureProtection: Number(lbStats.failureProtection) || 0,
+      energyCostReduction: Number(lbStats.energyCostReduction) || 0,
+      witFriendshipRecovery: Number(lbStats.witFriendshipRecovery) || 0,
+      moodEffect: Number(lbStats.moodEffect) || 0,
+      skillPointBonus: Number(lbStats.skillPointBonus) || 0,
+    };
+
+    const events = Array.isArray(master.events) ? master.events : [];
+    const goldSkillInfo = master.goldSkillInfo
+      ? { ...defaultGoldInfo, ...master.goldSkillInfo }
+      : defaultGoldInfo;
+
+    let guaranteedLossCount = 0;
+    let optionalLossCount = 0;
+    let worstEnergyLoss = 0;
+    let bestEnergyGain = 0;
+    let totalBestEnergy = 0;
+    let moodBoostEvents = 0;
+    let maxEnergyEvents = 0;
+    let safeRecoveryCount = 0;
+
+    events.forEach((ev) => {
+      const choices = Array.isArray(ev.choices) ? ev.choices : [];
+      if (choices.length === 0) return;
+
+      const groups = new Map();
+      choices.forEach((ch) => {
+        const baseOpt = String(ch.option || 'Única').replace(/\s*\(RNG \d+\/\d+\)$/i, '');
+        if (!groups.has(baseOpt)) groups.set(baseOpt, []);
+        groups.get(baseOpt).push(ch);
+      });
+
+      const groupArrs = Array.from(groups.values());
+      const everyChoiceLoses = groupArrs.every((arr) =>
+        arr.every((ch) => (Number(ch.energy) || 0) < 0)
+      );
+      const minE = Math.min(...choices.map((ch) => Number(ch.energy) || 0));
+      const maxE = Math.max(...choices.map((ch) => Number(ch.energy) || 0));
+
+      if (everyChoiceLoses) guaranteedLossCount += 1;
+      else if (minE < 0) optionalLossCount += 1;
+
+      if (minE < worstEnergyLoss) worstEnergyLoss = minE;
+      if (maxE > bestEnergyGain) bestEnergyGain = maxE;
+      if (maxE > 0) {
+        totalBestEnergy += maxE;
+        safeRecoveryCount += 1;
+      }
+      if (choices.some((ch) => (Number(ch.mood) || 0) > 0)) moodBoostEvents += 1;
+      if (choices.some((ch) => (Number(ch.maxEnergy) || 0) > 0)) maxEnergyEvents += 1;
+    });
+
+    const summary = {
+      eventCount: events.length,
+      hasGuaranteedLoss: guaranteedLossCount > 0,
+      hasOptionalLoss: optionalLossCount > 0,
+      guaranteedLossCount,
+      optionalLossCount,
+      worstEnergyLoss,
+      bestEnergyGain,
+      totalBestEnergy,
+      moodBoostEvents,
+      maxEnergyEvents,
+      safeRecoveryCount,
+    };
+
+    let statusKey = 'no_data';
+    let statusLabel = 'Sem Eventos Mapeados';
+    let tone = 'slate';
+
+    if (summary.hasGuaranteedLoss) {
+      statusKey = 'guaranteed_loss';
+      statusLabel = 'Perde Energia (Evento Fixo)';
+      tone = 'rose';
+    } else if (summary.hasOptionalLoss) {
+      statusKey = 'optional_loss';
+      statusLabel =
+        bestEnergyGain > 0 ? 'Escolha Opcional (Pode Evitar Perda)' : 'Tem Escolha que Perde Energia';
+      tone = 'amber';
+    } else if (
+      bestEnergyGain > 0 ||
+      passives.witFriendshipRecovery > 0 ||
+      passives.eventRecovery > 0
+    ) {
+      statusKey = 'no_loss_recovery';
+      statusLabel = 'Sem Perda · Recupera Energia';
+      tone = 'emerald';
+    } else if (events.length > 0) {
+      statusKey = 'no_loss_safe';
+      statusLabel = 'Sem Perda de Energia';
+      tone = 'sky';
+    }
+
+    let score = 45;
+    score += Math.min(28, Math.max(0, totalBestEnergy) * 0.75);
+    score += safeRecoveryCount * 4;
+    score += Math.min(16, moodBoostEvents * 5);
+    score += Math.min(10, maxEnergyEvents * 5);
+    score += passives.eventRecovery * 0.55;
+    score += passives.eventEffectiveness * 0.35;
+    score += passives.energyCostReduction * 1.4;
+    score += passives.failureProtection * 0.7;
+    score += passives.witFriendshipRecovery * 3.5;
+
+    if (summary.hasGuaranteedLoss) {
+      score -= Math.min(26, Math.abs(worstEnergyLoss) * 1.05 + guaranteedLossCount * 4);
+    } else if (summary.hasOptionalLoss) {
+      score -= Math.min(9, Math.abs(worstEnergyLoss) * 0.35);
+    }
+
+    let goldSkillScoreDelta = 0;
+    if (goldSkillInfo.goldSkillStatus === 'guaranteed') {
+      goldSkillScoreDelta = goldSkillInfo.hintLevelVaries ? 12 : 14;
+    } else if (goldSkillInfo.goldSkillStatus === 'rng_skill') {
+      goldSkillScoreDelta = -14;
+    } else if (goldSkillInfo.goldSkillStatus === 'rng_chain_and_skill') {
+      goldSkillScoreDelta = -24;
+    }
+    score += goldSkillScoreDelta;
+
+    const eventEnergyScore = Math.max(5, Math.min(150, Math.round(score)));
+
+    const highlights = [];
+    if (goldSkillInfo.goldSkills.length > 0 && goldSkillInfo.summaryNote) {
+      highlights.push(goldSkillInfo.summaryNote);
+    }
+    if (events.length > 0 && !summary.hasGuaranteedLoss && !summary.hasOptionalLoss) {
+      highlights.push('Nenhuma escolha obrigatória dos eventos drena energia');
+    } else if (summary.hasGuaranteedLoss) {
+      highlights.push(`Evento obrigatório consome até ${worstEnergyLoss} Energia`);
+    } else if (summary.hasOptionalLoss) {
+      highlights.push(`Há opção que consome ${worstEnergyLoss} Energia (pode ser evitada)`);
+    }
+
+    if (totalBestEnergy > 0) {
+      highlights.push(`Recupera até +${totalBestEnergy} Energia somando eventos`);
+    }
+    if (moodBoostEvents > 0) {
+      highlights.push(`Eleva Humor em ${moodBoostEvents} evento(s)`);
+    }
+    if (maxEnergyEvents > 0) {
+      highlights.push(`Aumenta Energia Máxima em ${maxEnergyEvents} evento(s)`);
+    }
+    if (passives.energyCostReduction > 0) {
+      highlights.push(`Redução de custo de energia (-${passives.energyCostReduction}%)`);
+    }
+    if (passives.failureProtection > 0) {
+      highlights.push(`Proteção contra falha de treino (${passives.failureProtection}%)`);
+    }
+    if (passives.eventRecovery > 0) {
+      highlights.push(`Recuperação extra em eventos (+${passives.eventRecovery}%)`);
+    }
+    if (passives.witFriendshipRecovery > 0) {
+      highlights.push(`Treino de Wit Friendship recupera +${passives.witFriendshipRecovery} Energia`);
+    }
+
+    return {
+      eventEnergyScore,
+      goldSkillScoreDelta,
+      statusKey,
+      statusLabel,
+      tone,
+      hasGuaranteedLoss: summary.hasGuaranteedLoss,
+      hasOptionalLoss: summary.hasOptionalLoss,
+      losesEnergy: summary.hasGuaranteedLoss,
+      goldSkillInfo,
+      passives,
+      summary,
+      events,
+      highlights,
+    };
+  }
+
+  evaluateCardComplete(cardId, { distance = 'Mile', style = 'ALL', ownedCards = [] } = {}) {
+    const master = this.repo.getSupportCard(cardId);
+    if (!master) return null;
+
+    const owned = (ownedCards || []).find((c) => c.cardId === cardId) || null;
+    const effectiveUncap = owned ? owned.uncapLevel : 4;
+    const effectiveLevel = owned?.cardLevel;
+
+    const powerScore = this.calculateCardPowerScore(
+      { cardId, uncapLevel: effectiveUncap, cardLevel: effectiveLevel },
+      distance
+    );
+    const skillAnalysis = analyzeCardBestSkills(master, { distance, style });
+    const eventEval = this.evaluateCardEventsAndEnergy(master, effectiveUncap);
+
+    const bestSkillScore = skillAnalysis?.bestSkill?.metaScore || 0;
+    const avgSkillScore = skillAnalysis?.avgSkillScore || 0;
+    const isSupportUtility = master.cardType === 'Friend' || master.cardType === 'Group';
+    const skillContribution = isSupportUtility
+      ? Math.max(55, bestSkillScore * 1.35 + avgSkillScore * 0.45)
+      : bestSkillScore * 1.35 + avgSkillScore * 0.45;
+
+    const overallScore = Math.round(
+      powerScore * 0.55 + skillContribution + eventEval.eventEnergyScore * 1.25
+    );
+
+    return {
+      cardId,
+      master,
+      owned,
+      effectiveUncap,
+      effectiveLevel,
+      powerScore,
+      skillAnalysis,
+      bestSkillScore,
+      avgSkillScore,
+      eventEval,
+      overallScore,
+    };
+  }
+
+  rankCardsByEventsAndCondition({
+    distance = 'Mile',
+    style = 'ALL',
+    conditionFilter = 'overall',
+    rarityFilter = 'ALL',
+    typeFilter = 'ALL',
+    ownedCards = [],
+  } = {}) {
+    const allCards = this.repo.getAllSupportCards();
+
+    const evaluated = allCards
+      .filter((c) => (rarityFilter === 'ALL' ? true : c.rarity === rarityFilter))
+      .filter((c) => (typeFilter === 'ALL' ? true : c.cardType === typeFilter))
+      .map((c) => this.evaluateCardComplete(c.id, { distance, style, ownedCards }))
+      .filter(Boolean);
+
+    const filtered = evaluated.filter((item) => {
+      const ev = item.eventEval;
+      if (conditionFilter === 'no_loss') {
+        return ev.events.length > 0 && !ev.hasGuaranteedLoss && !ev.hasOptionalLoss;
+      }
+      if (conditionFilter === 'guaranteed_gold') {
+        return ev.goldSkillInfo?.isGoldGuaranteed === true;
+      }
+      if (conditionFilter === 'no_guaranteed_loss') {
+        return !ev.hasGuaranteedLoss;
+      }
+      if (conditionFilter === 'recovery') {
+        return (
+          ev.summary.bestEnergyGain > 0 ||
+          ev.passives.witFriendshipRecovery > 0 ||
+          ev.passives.eventRecovery > 0
+        );
+      }
+      if (conditionFilter === 'safe_cost') {
+        return (
+          ev.passives.energyCostReduction > 0 ||
+          ev.passives.failureProtection > 0 ||
+          ev.passives.witFriendshipRecovery > 0 ||
+          ev.passives.eventRecovery > 0 ||
+          ev.summary.moodBoostEvents > 0
+        );
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      if (conditionFilter === 'no_loss' || conditionFilter === 'guaranteed_gold') {
+        return (
+          b.overallScore +
+          b.eventEval.eventEnergyScore * 0.75 -
+          (a.overallScore + a.eventEval.eventEnergyScore * 0.75)
+        );
+      }
+      if (conditionFilter === 'recovery') {
+        const aVal = a.eventEval.eventEnergyScore * 1.9 + a.powerScore * 0.35 + a.bestSkillScore * 0.6;
+        const bVal = b.eventEval.eventEnergyScore * 1.9 + b.powerScore * 0.35 + b.bestSkillScore * 0.6;
+        return bVal - aVal;
+      }
+      if (conditionFilter === 'safe_cost') {
+        const scoreSafe = (item) => {
+          const p = item.eventEval.passives;
+          return (
+            p.energyCostReduction * 5 +
+            p.failureProtection * 3 +
+            p.eventRecovery * 1.8 +
+            p.witFriendshipRecovery * 6 +
+            item.eventEval.eventEnergyScore * 1.2 +
+            item.overallScore * 0.35
+          );
+        };
+        return scoreSafe(b) - scoreSafe(a);
+      }
+      return b.overallScore - a.overallScore;
+    });
+
+    return filtered;
+  }
+
   scoreCardForBuild(cardInstance, master, { distance, style, surface, uma, goalMode = 'career' }) {
     const trainingScore = this.calculateCardPowerScore(cardInstance, distance, uma);
     const { synergyScore, matchedHints } = scoreCardSkillSynergy(
@@ -71,13 +434,16 @@ export class RecommendationEngine {
       surface,
       goalMode
     );
+    const eventEval = this.evaluateCardEventsAndEnergy(master, cardInstance.uncapLevel);
+    const eventAdj = Math.round((eventEval.eventEnergyScore - 45) * 0.35);
     return {
       instance: cardInstance,
       master,
       trainingScore,
       synergyScore,
+      eventEnergyScore: eventEval.eventEnergyScore,
       matchedHints,
-      score: Math.round(trainingScore + synergyScore * 0.9),
+      score: Math.round(trainingScore + synergyScore * 0.9 + eventAdj),
     };
   }
 
@@ -326,6 +692,21 @@ export class RecommendationEngine {
       goalMode,
     });
 
+    const parentRecommendations = buildBuildParentRecommendations({
+      uma,
+      umaInstance,
+      scenario,
+      surface,
+      distance,
+      style,
+      recommendedDeck: selectedDeck,
+      prioritySkills,
+      allUmas: this.repo.getAllUmas(),
+      ownedUmas: inventory?.ownedUmas || [],
+      allCards: this.repo.getAllSupportCards(),
+      goalMode,
+    });
+
     const ratioSummary = Object.entries(ratio)
       .filter(([, count]) => count > 0)
       .map(([type, count]) => `${count} ${type === 'Wisdom' ? 'Wit' : type}`)
@@ -350,6 +731,7 @@ export class RecommendationEngine {
       targetStats,
       prioritySkills,
       inheritanceTips,
+      parentRecommendations,
     };
   }
 
@@ -554,9 +936,17 @@ export class RecommendationEngine {
     return Math.min(Math.round(baseSuitability), 100);
   }
 
-  optimizeTeamTrials(inventory, scenarioId = 'scenario_grandmasters') {
+  optimizeTeamTrials(
+    inventory,
+    scenarioId = 'scenario_grandmasters',
+    styleOverrides = {}
+  ) {
     const availableUmas = [...(inventory.ownedUmas || [])];
     const ownedCards = [...(inventory.ownedCards || [])];
+    const allUmas = this.repo.getAllUmas();
+    const allCards = this.repo.getAllSupportCards();
+    const scenario = this.repo.getScenario(scenarioId);
+    const validStyles = new Set(['FrontRunner', 'PaceChaser', 'LateBloomer', 'EndRunner']);
 
     const divisions = {
       turfShort: [],
@@ -567,11 +957,11 @@ export class RecommendationEngine {
     };
 
     const categories = [
-      { key: 'dirt', label: 'Dirt (Terra)', surface: 'Dirt', distance: 'Mile' },
-      { key: 'turfShort', label: 'Turf - Short (Sprint)', surface: 'Turf', distance: 'Sprint' },
-      { key: 'turfMile', label: 'Turf - Mile', surface: 'Turf', distance: 'Mile' },
-      { key: 'turfMedium', label: 'Turf - Medium', surface: 'Turf', distance: 'Medium' },
-      { key: 'turfLong', label: 'Turf - Long', surface: 'Turf', distance: 'Long' },
+      { key: 'dirt', label: 'Dirt · Mile (Terra)', surface: 'Dirt', distance: 'Mile' },
+      { key: 'turfShort', label: 'Turf · Sprint (Curta)', surface: 'Turf', distance: 'Sprint' },
+      { key: 'turfMile', label: 'Turf · Mile (Milha)', surface: 'Turf', distance: 'Mile' },
+      { key: 'turfMedium', label: 'Turf · Medium (Média)', surface: 'Turf', distance: 'Medium' },
+      { key: 'turfLong', label: 'Turf · Long (Longa)', surface: 'Turf', distance: 'Long' },
     ];
 
     // Order divisions by scarcity of qualified owned Umas (fewest A/S candidates pick first)
@@ -623,6 +1013,7 @@ export class RecommendationEngine {
       let score = sk.fitScore || 75;
       if (sk.sourceType === 'unique') score += 8;
       if (sk.isGold) score += 10;
+      if (sk.hasEvolution && sk.unlocked) score += 5;
       if (sk.role === 'Passiva (Verde)') score -= 18; // Green passives don't grant activation bonus pts in Team Trials
       if (sk.role === 'Tática / Debuff') score -= 14;
       return Math.round(score);
@@ -661,11 +1052,18 @@ export class RecommendationEngine {
           return (usedStylesInDivision.has(a[0]) ? 1 : 0) - (usedStylesInDivision.has(b[0]) ? 1 : 0);
         });
 
+        const overrideStyle = styleOverrides?.[best.umaInstance.umaId];
+        const validOverride =
+          overrideStyle && overrideStyle !== 'AUTO' && validStyles.has(overrideStyle)
+            ? overrideStyle
+            : null;
+
         // Prefer an A/S style not yet used in this division for Team Trials positioning points
         const diverseOptimal = styleEntries.find(
           ([stKey, rank]) => (RANK_SCORES[rank] || 0) >= 90 && !usedStylesInDivision.has(stKey)
         );
-        const preferredStyle = (diverseOptimal || styleEntries[0] || ['FrontRunner'])[0];
+        const preferredStyle =
+          validOverride || (diverseOptimal || styleEntries[0] || ['FrontRunner'])[0];
         usedStylesInDivision.add(preferredStyle);
 
         const buildBundle = this.generateBestDecks(
@@ -698,6 +1096,8 @@ export class RecommendationEngine {
               skillName: sk.skillName,
               role: sk.role,
               isGold: sk.isGold,
+              hasEvolution: Boolean(sk.hasEvolution),
+              evolvedSkill: sk.evolvedSkill || null,
               arenaScore: sk.arenaScore,
               reason: sk.reason,
               divisions: new Set(),
@@ -705,8 +1105,12 @@ export class RecommendationEngine {
               cardSources: new Set(),
             };
             skillUsageMap.set(sk.skillName, sRec);
-          } else if (sk.arenaScore > sRec.arenaScore) {
-            sRec.arenaScore = sk.arenaScore;
+          } else {
+            if (sk.arenaScore > sRec.arenaScore) sRec.arenaScore = sk.arenaScore;
+            if (sk.hasEvolution && !sRec.hasEvolution) {
+              sRec.hasEvolution = true;
+              sRec.evolvedSkill = sk.evolvedSkill;
+            }
           }
           sRec.divisions.add(cat.label);
           if (sk.sourceType === 'awakening' || sk.sourceType === 'innate') {
@@ -718,9 +1122,36 @@ export class RecommendationEngine {
 
         const goldCount = arenaSkills.filter((s) => s.isGold).length;
         const deckContrib = Math.round((primaryDeck.deckScore || 0) * 1.4);
+        const chosenStyleRank = master.styleAptitude?.[preferredStyle] || 'G';
+        const styleScoreWeight =
+          chosenStyleRank === 'S'
+            ? 1.03
+            : chosenStyleRank === 'A'
+              ? 1
+              : chosenStyleRank === 'B'
+                ? 0.94
+                : chosenStyleRank === 'C'
+                  ? 0.87
+                  : 0.78;
         const estimatedScore = Math.round(
-          best.suitability * 115 + deckContrib + goldCount * 350
+          (best.suitability * 115 + deckContrib + goldCount * 350) * styleScoreWeight
         );
+
+        const guide = buildTeamTrialsUmaGuide({
+          uma: master,
+          umaInstance: best.umaInstance,
+          scenario,
+          divisionLabel: cat.label,
+          surface: cat.surface,
+          distance: cat.distance,
+          style: preferredStyle,
+          recommendedDeck: primaryDeck.recommendedDeck,
+          targetStats: primaryDeck.targetStats,
+          prioritySkills: arenaSkills,
+          allUmas,
+          ownedUmas: availableUmas,
+          allCards,
+        });
 
         const slotAssignment = {
           slotIndex: slotsFilled + 1,
@@ -730,9 +1161,10 @@ export class RecommendationEngine {
           distance: cat.distance,
           umaInstance: best.umaInstance,
           assignedStyle: preferredStyle,
+          isStyleOverridden: Boolean(validOverride),
           surfaceRank: master.surfaceAptitude?.[cat.surface] || 'G',
           distanceRank: master.distanceAptitude?.[cat.distance] || 'G',
-          styleRank: master.styleAptitude?.[preferredStyle] || 'G',
+          styleRank: chosenStyleRank,
           estimatedScore,
           suitabilityScore: best.suitability,
           recommendedDeck: primaryDeck.recommendedDeck,
@@ -741,6 +1173,7 @@ export class RecommendationEngine {
           targetStats: primaryDeck.targetStats,
           inheritanceTips: primaryDeck.inheritanceTips,
           prioritySkills: arenaSkills,
+          guide,
         };
 
         divisions[cat.key].push(slotAssignment);
@@ -773,6 +1206,15 @@ export class RecommendationEngine {
           (a, b) => (RANK_SCORES[b[1]] || 0) - (RANK_SCORES[a[1]] || 0)
         )[0] || ['FrontRunner', 'A'];
 
+        const overrideStyle = styleOverrides?.[u.umaId];
+        const validOverride =
+          overrideStyle && overrideStyle !== 'AUTO' && validStyles.has(overrideStyle)
+            ? overrideStyle
+            : null;
+        const effectiveStyle = assignedSlot
+          ? assignedSlot.assignedStyle
+          : validOverride || bestStyleEntry[0];
+
         return {
           umaInstance: u,
           master,
@@ -780,6 +1222,9 @@ export class RecommendationEngine {
           bestDivision: bestCat,
           bestStyle: bestStyleEntry[0],
           bestStyleRank: bestStyleEntry[1],
+          effectiveStyle,
+          effectiveStyleRank: master.styleAptitude?.[effectiveStyle] || 'G',
+          isStyleOverridden: Boolean(validOverride),
           score: assignedSlot ? assignedSlot.estimatedScore : bestCat.suitability * 115,
           suitability: assignedSlot ? assignedSlot.suitabilityScore : bestCat.suitability,
         };
@@ -1217,6 +1662,675 @@ export class RecommendationEngine {
       tierProjection,
       divisionComparisons,
       metaCardsComparison,
+    };
+  }
+
+  buildArenaGuideSlotForUma(
+    inventory,
+    umaId,
+    { divisionKey = null, styleOverride = null, scenarioId = 'scenario_grandmasters' } = {}
+  ) {
+    const umaInstance = (inventory.ownedUmas || []).find((u) => u.umaId === umaId);
+    const master = this.repo.getUma(umaId);
+    if (!umaInstance || !master) return null;
+
+    const categories = [
+      { key: 'turfShort', label: 'Turf · Sprint (Curta)', surface: 'Turf', distance: 'Sprint' },
+      { key: 'turfMile', label: 'Turf · Mile (Milha)', surface: 'Turf', distance: 'Mile' },
+      { key: 'turfMedium', label: 'Turf · Medium (Média)', surface: 'Turf', distance: 'Medium' },
+      { key: 'turfLong', label: 'Turf · Long (Longa)', surface: 'Turf', distance: 'Long' },
+      { key: 'dirt', label: 'Dirt · Mile (Terra)', surface: 'Dirt', distance: 'Mile' },
+    ];
+
+    const bestCat =
+      categories.find((c) => c.key === divisionKey) ||
+      categories
+        .map((cat) => ({
+          ...cat,
+          suitability: this.calculateUmaSuitability(umaInstance, cat.surface, cat.distance),
+        }))
+        .sort((a, b) => b.suitability - a.suitability)[0];
+
+    const bestStyleEntry = Object.entries(master.styleAptitude || {}).sort(
+      (a, b) => (RANK_SCORES[b[1]] || 0) - (RANK_SCORES[a[1]] || 0)
+    )[0] || ['FrontRunner', 'A'];
+
+    const validStyles = new Set(['FrontRunner', 'PaceChaser', 'LateBloomer', 'EndRunner']);
+    const chosenStyle =
+      styleOverride && styleOverride !== 'AUTO' && validStyles.has(styleOverride)
+        ? styleOverride
+        : bestStyleEntry[0];
+
+    const buildBundle = this.generateBestDecks(
+      inventory,
+      umaId,
+      scenarioId,
+      bestCat.distance,
+      chosenStyle,
+      bestCat.surface,
+      'team_trials'
+    );
+    const primaryDeck = buildBundle.primaryDeck;
+
+    const scoreSkillForArena = (sk) => {
+      let score = sk.fitScore || 75;
+      if (sk.sourceType === 'unique') score += 8;
+      if (sk.isGold) score += 10;
+      if (sk.hasEvolution && sk.unlocked) score += 5;
+      if (sk.role === 'Passiva (Verde)') score -= 18;
+      if (sk.role === 'Tática / Debuff') score -= 14;
+      return Math.round(score);
+    };
+
+    const arenaSkills = [...(primaryDeck.prioritySkills || [])]
+      .map((sk) => ({ ...sk, arenaScore: scoreSkillForArena(sk) }))
+      .sort((a, b) => b.arenaScore - a.arenaScore);
+
+    const suitabilityScore = this.calculateUmaSuitability(
+      umaInstance,
+      bestCat.surface,
+      bestCat.distance
+    );
+    const goldCount = arenaSkills.filter((s) => s.isGold).length;
+    const deckContrib = Math.round((primaryDeck.deckScore || 0) * 1.4);
+    const estimatedScore = Math.round(suitabilityScore * 115 + deckContrib + goldCount * 350);
+
+    const guide = buildTeamTrialsUmaGuide({
+      uma: master,
+      umaInstance,
+      scenario: this.repo.getScenario(scenarioId),
+      divisionLabel: bestCat.label,
+      surface: bestCat.surface,
+      distance: bestCat.distance,
+      style: chosenStyle,
+      recommendedDeck: primaryDeck.recommendedDeck,
+      targetStats: primaryDeck.targetStats,
+      prioritySkills: arenaSkills,
+      allUmas: this.repo.getAllUmas(),
+      ownedUmas: inventory.ownedUmas || [],
+      allCards: this.repo.getAllSupportCards(),
+    });
+
+    return {
+      slotIndex: null,
+      isReservePreview: true,
+      divisionKey: bestCat.key,
+      divisionLabel: bestCat.label,
+      surface: bestCat.surface,
+      distance: bestCat.distance,
+      umaInstance,
+      assignedStyle: chosenStyle,
+      isStyleOverridden: Boolean(styleOverride && styleOverride !== 'AUTO'),
+      surfaceRank: master.surfaceAptitude?.[bestCat.surface] || 'G',
+      distanceRank: master.distanceAptitude?.[bestCat.distance] || 'G',
+      styleRank: master.styleAptitude?.[chosenStyle] || 'G',
+      estimatedScore,
+      suitabilityScore,
+      recommendedDeck: primaryDeck.recommendedDeck,
+      deckScore: primaryDeck.deckScore,
+      ratioSummary: primaryDeck.ratioSummary,
+      targetStats: primaryDeck.targetStats,
+      inheritanceTips: primaryDeck.inheritanceTips,
+      prioritySkills: arenaSkills,
+      metaComparison: null,
+      guide,
+    };
+  }
+
+  generateUpgradeGuide(inventory, arenaTeam = null, scenarioId = 'scenario_grandmasters') {
+    const ownedUmas = inventory?.ownedUmas || [];
+    const ownedCards = inventory?.ownedCards || [];
+    const allMasterCards = this.repo.getAllSupportCards();
+    const scenario = this.repo.getScenario(scenarioId);
+
+    const styleLabels = {
+      FrontRunner: 'Front Runner',
+      PaceChaser: 'Pace Chaser',
+      LateBloomer: 'Late Bloomer',
+      EndRunner: 'End Runner',
+    };
+
+    const ownedCardMap = new Map(ownedCards.map((c) => [c.cardId, c]));
+    const starterByUmaId = new Map();
+    (arenaTeam?.allAssignedSlots || []).forEach((slot) => {
+      const uid = slot?.umaInstance?.umaId;
+      if (uid && !starterByUmaId.has(uid)) {
+        starterByUmaId.set(uid, slot);
+      }
+    });
+
+    // Track card usage in Team Trials lineup
+    const cardTeamTrialsUsage = new Map();
+    (arenaTeam?.allAssignedSlots || []).forEach((slot) => {
+      (slot.recommendedDeck || []).forEach((dc) => {
+        if (!dc?.cardId || dc.isRental) return;
+        const entry = cardTeamTrialsUsage.get(dc.cardId) || { count: 0, umas: [] };
+        entry.count += 1;
+        const umaName = this.repo.getUma(slot.umaInstance?.umaId)?.name;
+        if (umaName && !entry.umas.includes(umaName)) entry.umas.push(umaName);
+        cardTeamTrialsUsage.set(dc.cardId, entry);
+      });
+    });
+
+    // Track Meta Team Trials card recommendations
+    const metaCardInfoMap = new Map();
+    (arenaTeam?.metaCardsComparison || []).forEach((mc) => {
+      metaCardInfoMap.set(mc.cardId, mc);
+    });
+
+    // 1. Analyze Owned Umas & Awakening Skill Priorities
+    const accountDistanceCounts = { Sprint: 0, Mile: 0, Medium: 0, Long: 0 };
+    const accountStyleCounts = { FrontRunner: 0, PaceChaser: 0, LateBloomer: 0, EndRunner: 0 };
+
+    const umaAwakeningUpgrades = ownedUmas
+      .map((u) => {
+        const master = this.repo.getUma(u.umaId);
+        if (!master) return null;
+
+        const starter = starterByUmaId.get(u.umaId) || null;
+        const bestSurface =
+          starter?.surface ||
+          ((RANK_SCORES[master.surfaceAptitude?.Dirt] || 0) >
+          (RANK_SCORES[master.surfaceAptitude?.Turf] || 0)
+            ? 'Dirt'
+            : 'Turf');
+
+        const bestDistance =
+          starter?.distance ||
+          Object.entries(master.distanceAptitude || {}).sort(
+            (a, b) => (RANK_SCORES[b[1]] || 0) - (RANK_SCORES[a[1]] || 0)
+          )[0]?.[0] ||
+          'Mile';
+
+        const bestStyle =
+          starter?.assignedStyle ||
+          Object.entries(master.styleAptitude || {}).sort(
+            (a, b) => (RANK_SCORES[b[1]] || 0) - (RANK_SCORES[a[1]] || 0)
+          )[0]?.[0] ||
+          'FrontRunner';
+
+        accountDistanceCounts[bestDistance] = (accountDistanceCounts[bestDistance] || 0) + 1;
+        accountStyleCounts[bestStyle] = (accountStyleCounts[bestStyle] || 0) + 1;
+
+        const currentPotential = Math.max(1, Math.min(5, Number(u.potentialLevel) || 1));
+        const currentStars = Math.max(
+          master.baseRarity || 1,
+          Math.min(5, Number(u.starUnlock) || master.baseRarity || 1)
+        );
+        const goalMode = starter ? 'team_trials' : 'career';
+
+        const umaEvolutions = getEvolvedSkillsForUma(master);
+        const analyzedSkills = (master.awakeningSkills || []).map((sk) => {
+          const matchedEvos =
+            sk.evolvedSkills?.length > 0
+              ? sk.evolvedSkills
+              : umaEvolutions.filter(
+                  (ev) => ev.potentialLevel === sk.potentialLevel || ev.baseSkillName === sk.skillName
+                );
+          const primaryEvolution = matchedEvos[0] || null;
+          const meta = classifySkill(sk.skillName, sk.isGold);
+          const fit = evaluateSkillFit(sk.skillName, {
+            distance: bestDistance,
+            style: bestStyle,
+            surface: bestSurface,
+            isGoldHint: sk.isGold,
+            goalMode,
+          });
+          const evoFit = primaryEvolution
+            ? evaluateSkillFit(primaryEvolution.name, {
+                distance: bestDistance,
+                style: bestStyle,
+                surface: bestSurface,
+                isGoldHint: true,
+                isEvolvedHint: true,
+                goalMode,
+              })
+            : null;
+          const activeFit = evoFit || fit;
+          const metaEval = evaluateSkillInMetaContext(
+            primaryEvolution ? primaryEvolution.name : sk.skillName,
+            {
+              distance: bestDistance,
+              style: bestStyle,
+            }
+          );
+          const unlocked = currentPotential >= sk.potentialLevel;
+          const skillScore = activeFit?.fitScore || metaEval?.metaScore || (sk.isGold ? 70 : 52);
+          const tier = getSkillTier(skillScore);
+          const matchesBestRace = Boolean(activeFit);
+
+          let focusNote = meta.reason;
+          if (!matchesBestRace && metaEval?.distancesLabel) {
+            focusNote = `Mais indicada para ${metaEval.distancesLabel} (${metaEval.stylesLabel || 'Geral'}).`;
+          } else if (sk.isGold && matchesBestRace) {
+            focusNote = `${meta.reason} — Gold chave para ${bestSurface} · ${bestDistance} (${styleLabels[bestStyle] || bestStyle}).`;
+          }
+          if (primaryEvolution) {
+            focusNote = `${focusNote} Evolui para ${primaryEvolution.name} (Aprimorada): ${primaryEvolution.desc}`;
+          }
+
+          return {
+            ...sk,
+            evolvedSkills: matchedEvos,
+            primaryEvolution,
+            hasEvolution: Boolean(primaryEvolution),
+            role: activeFit?.role || meta.role,
+            unlocked,
+            matchesBestRace,
+            skillScore,
+            tier,
+            focusNote,
+          };
+        });
+
+        const lockedSkills = analyzedSkills.filter((sk) => !sk.unlocked);
+        const unlockedSkills = analyzedSkills.filter((sk) => sk.unlocked);
+        const lockedGoldSkills = lockedSkills.filter((sk) => sk.isGold);
+        const matchingLockedGold = lockedGoldSkills.filter((sk) => sk.matchesBestRace);
+        const priorityLockedSkills = lockedSkills
+          .filter((sk) => sk.isGold || (sk.matchesBestRace && sk.skillScore >= 76))
+          .sort((a, b) => {
+            if (a.matchesBestRace !== b.matchesBestRace) return a.matchesBestRace ? -1 : 1;
+            if (a.isGold !== b.isGold) return a.isGold ? -1 : 1;
+            return b.skillScore - a.skillScore;
+          });
+
+        const bestLockedGold =
+          matchingLockedGold.sort((a, b) => b.skillScore - a.skillScore)[0] ||
+          lockedGoldSkills.sort((a, b) => b.skillScore - a.skillScore)[0] ||
+          null;
+
+        const targetPotentialLevel =
+          priorityLockedSkills.length > 0
+            ? Math.max(...priorityLockedSkills.map((s) => s.potentialLevel))
+            : currentPotential;
+
+        const nextMilestoneLv =
+          lockedSkills.length > 0
+            ? (priorityLockedSkills[0] || lockedSkills[0]).potentialLevel
+            : currentPotential;
+
+        const bestSuitability = this.calculateUmaSuitability(u, bestSurface, bestDistance);
+        const starTarget = currentStars < 3 ? 3 : null;
+
+        let priorityScore = 0;
+        if (lockedSkills.length > 0) {
+          priorityScore += Math.round(bestSuitability * 0.28);
+          if (starter) priorityScore += 24;
+          matchingLockedGold.forEach((sk) => {
+            priorityScore += sk.skillScore >= 90 ? 52 : sk.skillScore >= 80 ? 40 : 28;
+            if (sk.hasEvolution) priorityScore += 6;
+          });
+          if (matchingLockedGold.length === 0 && lockedGoldSkills.length > 0) {
+            priorityScore += 18;
+          }
+          priorityLockedSkills
+            .filter((sk) => !sk.isGold)
+            .forEach((sk) => {
+              priorityScore += Math.round(sk.skillScore * 0.16);
+            });
+          if (bestLockedGold && bestLockedGold.potentialLevel - currentPotential === 1) {
+            priorityScore += 10;
+          }
+          if (starTarget) priorityScore += 12;
+          if (bestSurface === 'Dirt' || bestDistance === 'Long' || bestDistance === 'Sprint') {
+            priorityScore += 8;
+          }
+        } else {
+          priorityScore = starTarget ? 35 : 5;
+        }
+
+        let priorityTier = 'B';
+        let recommendationLabel = 'Upgrade Opcional';
+        if (lockedSkills.length === 0 && !starTarget) {
+          priorityTier = 'MAX';
+          recommendationLabel = 'Despertar Completo (Lv 5)';
+        } else if (priorityScore >= 92 || (starter && matchingLockedGold.length > 0)) {
+          priorityTier = 'S';
+          recommendationLabel = `Foco Máximo · Subir até Lv ${targetPotentialLevel}`;
+        } else if (priorityScore >= 64 || lockedGoldSkills.length > 0) {
+          priorityTier = 'A';
+          recommendationLabel = `Alta Prioridade · Buscar Lv ${targetPotentialLevel}`;
+        } else if (starTarget && lockedSkills.length === 0) {
+          priorityTier = 'A';
+          recommendationLabel = 'Subir para 3★ (Ultimate Evoluída)';
+        } else if (lockedSkills.length > 0) {
+          recommendationLabel = `Melhorar quando sobrar recursos (Lv ${nextMilestoneLv})`;
+        }
+
+        return {
+          umaId: u.umaId,
+          master,
+          umaInstance: u,
+          currentPotential,
+          currentStars,
+          starTarget,
+          targetPotentialLevel,
+          nextMilestoneLv,
+          bestSurface,
+          bestDistance,
+          bestStyle,
+          bestStyleLabel: styleLabels[bestStyle] || bestStyle,
+          bestSuitability,
+          isTeamTrialsStarter: Boolean(starter),
+          teamTrialsDivision: starter?.divisionLabel || null,
+          analyzedSkills,
+          lockedSkills,
+          unlockedSkills,
+          priorityLockedSkills,
+          bestLockedGold,
+          priorityScore,
+          priorityTier,
+          recommendationLabel,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.priorityScore - a.priorityScore);
+
+    // 2. Analyze Card Type Coverage in User Inventory
+    const cardTypes = ['Speed', 'Stamina', 'Power', 'Guts', 'Wisdom', 'Friend', 'Group'];
+    const typeCoverage = {};
+    cardTypes.forEach((t) => {
+      typeCoverage[t] = { count: 0, mlbCount: 0, ssrCount: 0, bestPower: 0 };
+    });
+
+    ownedCards.forEach((c) => {
+      const m = this.repo.getSupportCard(c.cardId);
+      if (!m) return;
+      const pow = this.calculateCardPowerScore(c, 'Medium');
+      const bucket = typeCoverage[m.cardType] || (typeCoverage[m.cardType] = { count: 0, mlbCount: 0, ssrCount: 0, bestPower: 0 });
+      bucket.count += 1;
+      if (c.uncapLevel >= 4) bucket.mlbCount += 1;
+      if (m.rarity === 'SSR') bucket.ssrCount += 1;
+      if (pow > bucket.bestPower) bucket.bestPower = pow;
+    });
+
+    // 3. Analyze Owned Cards to Level Up / Uncap
+    const ownedCardUpgrades = ownedCards
+      .map((c) => {
+        const master = this.repo.getSupportCard(c.cardId);
+        if (!master) return null;
+
+        const rarity = master.rarity || 'SR';
+        const baseLv = rarity === 'SSR' ? 30 : rarity === 'SR' ? 25 : 20;
+        const lb = Math.max(0, Math.min(4, Number(c.uncapLevel) || 0));
+        const lbCap = baseLv + lb * 5;
+        const maxLevel = baseLv + 20;
+        const currentLevel = Math.max(1, Math.min(lbCap, Number(c.cardLevel) || lbCap));
+        const needsLeveling = currentLevel < lbCap;
+
+        const currentPower = this.calculateCardPowerScore(c, 'Medium');
+        const powerAtLbCap = this.calculateCardPowerScore(
+          { ...c, cardLevel: lbCap },
+          'Medium'
+        );
+        const levelGain = Math.max(0, powerAtLbCap - currentPower);
+
+        const nextTargetLb = lb < 3 ? 3 : lb < 4 ? 4 : 4;
+        const immediateNextLb = Math.min(4, lb + 1);
+        const powerAtImmediateLb = this.calculateCardPowerScore(
+          { cardId: c.cardId, uncapLevel: immediateNextLb, cardLevel: baseLv + immediateNextLb * 5 },
+          'Medium'
+        );
+        const powerAtTargetLb = this.calculateCardPowerScore(
+          { cardId: c.cardId, uncapLevel: nextTargetLb, cardLevel: baseLv + nextTargetLb * 5 },
+          'Medium'
+        );
+        const powerAtMlb = this.calculateCardPowerScore(
+          { cardId: c.cardId, uncapLevel: 4, cardLevel: maxLevel },
+          'Medium'
+        );
+
+        const curFx = master.effectsByLB?.[String(lb)] || master.effectsByLB?.['0'] || {};
+        const nextFx =
+          master.effectsByLB?.[String(nextTargetLb)] || master.effectsByLB?.[String(lb)] || {};
+        const statJumps = [];
+        const diffSpec = (nextFx.specialtyRate || 0) - (curFx.specialtyRate || 0);
+        const diffFriend = (nextFx.friendshipBonus || 0) - (curFx.friendshipBonus || 0);
+        const diffTrain = (nextFx.trainingBonus || 0) - (curFx.trainingBonus || 0);
+        const diffGauge = (nextFx.initialStatGauge || 0) - (curFx.initialStatGauge || 0);
+        if (diffSpec > 0) statJumps.push(`+${diffSpec} Specialty`);
+        if (diffFriend > 0) statJumps.push(`+${diffFriend}% Friendship`);
+        if (diffTrain > 0) statJumps.push(`+${diffTrain}% Training`);
+        if (diffGauge > 0) statJumps.push(`+${diffGauge} Gauge Inicial`);
+
+        const skillAnalysis = analyzeCardBestSkills(master, { distance: 'ALL', style: 'ALL' });
+        const usage = cardTeamTrialsUsage.get(c.cardId) || { count: 0, umas: [] };
+        const metaInfo = metaCardInfoMap.get(c.cardId);
+        const isScenarioLink = scenario?.linkCardId === c.cardId;
+        const isMaxed = lb >= 4 && !needsLeveling;
+
+        let actionType = 'maxed';
+        let actionLabel = 'Pronta (MLB Lv Max)';
+        if (needsLeveling && lb < 4) {
+          actionType = 'level_and_lb';
+          actionLabel = `Upar Lv ${currentLevel} → ${lbCap} e focar ${nextTargetLb === 4 ? 'MLB' : `${nextTargetLb}LB`}`;
+        } else if (needsLeveling) {
+          actionType = 'level_up';
+          actionLabel = `Subir Nível (${currentLevel} → ${lbCap})`;
+        } else if (lb < 4) {
+          actionType = 'uncap_focus';
+          actionLabel = `Buscar Uncap (${lb}LB → ${nextTargetLb === 4 ? 'MLB' : `${nextTargetLb}LB`})`;
+        }
+
+        const uncapDelta = Math.max(0, powerAtTargetLb - powerAtLbCap);
+        let priorityScore = 0;
+        if (!isMaxed) {
+          priorityScore += Math.round(powerAtMlb * 0.25);
+          priorityScore += Math.round((skillAnalysis?.avgSkillScore || 0) * 0.45);
+          priorityScore += Math.min(3, usage.count) * 18;
+          if (metaInfo) priorityScore += 22;
+          if (isScenarioLink) priorityScore += 18;
+          if (needsLeveling) priorityScore += Math.max(14, Math.round(levelGain * 0.85));
+          if (lb < 4) priorityScore += Math.round(uncapDelta * 0.42);
+          if (rarity === 'SSR') priorityScore += 12;
+          else if (rarity === 'SR') priorityScore += 6;
+          else priorityScore -= 25;
+        } else {
+          priorityScore = 5;
+        }
+
+        let priorityTier = 'B';
+        if (isMaxed) priorityTier = 'MAX';
+        else if (priorityScore >= 135) priorityTier = 'S';
+        else if (priorityScore >= 95) priorityTier = 'A';
+
+        const reasons = [];
+        if (usage.count > 0) {
+          reasons.push(
+            `Titular em ${usage.count} build(s) do seu Team Trials (${usage.umas.slice(0, 2).join(', ')}${usage.umas.length > 2 ? '...' : ''}).`
+          );
+        }
+        if (needsLeveling) {
+          reasons.push(
+            `Está abaixo do limite atual: subir para Lv ${lbCap} adiciona +${levelGain} pts de poder sem precisar de cópias.`
+          );
+        }
+        if (lb < 4 && statJumps.length > 0) {
+          reasons.push(
+            `No ${nextTargetLb === 4 ? 'MLB' : `${nextTargetLb}LB`} ganha ${statJumps.join(', ')}.`
+          );
+        }
+        if (skillAnalysis?.bestSkill) {
+          reasons.push(
+            `Melhor skill: ${skillAnalysis.bestSkill.skillName} (Tier ${skillAnalysis.bestSkill.tier}).`
+          );
+        }
+
+        return {
+          cardId: c.cardId,
+          master,
+          cardInstance: c,
+          rarity,
+          lb,
+          lbCap,
+          maxLevel,
+          currentLevel,
+          needsLeveling,
+          isMaxed,
+          currentPower,
+          powerAtLbCap,
+          levelGain,
+          nextTargetLb,
+          immediateNextLb,
+          powerAtImmediateLb,
+          powerAtTargetLb,
+          powerAtMlb,
+          statJumps,
+          bestSkill: skillAnalysis?.bestSkill || null,
+          avgSkillScore: skillAnalysis?.avgSkillScore || 0,
+          teamTrialsUsageCount: usage.count,
+          teamTrialsUmas: usage.umas,
+          isMetaCard: Boolean(metaInfo),
+          isScenarioLink,
+          actionType,
+          actionLabel,
+          reasons,
+          priorityScore,
+          priorityTier,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.priorityScore - a.priorityScore);
+
+    // 4. Recommend Unowned Cards to Pull / Target
+    const dominantDistances = Object.entries(accountDistanceCounts)
+      .filter(([, cnt]) => cnt > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([d]) => d);
+    const dominantStyles = Object.entries(accountStyleCounts)
+      .filter(([, cnt]) => cnt > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([s]) => s);
+
+    const primaryDist = dominantDistances[0] || 'Mile';
+    const primaryStyle = dominantStyles[0] || 'FrontRunner';
+
+    const targetCardsToAcquire = allMasterCards
+      .filter((c) => !ownedCardMap.has(c.id) && (c.rarity === 'SSR' || c.rarity === 'SR'))
+      .map((card) => {
+        const powerAt0LB = this.calculateCardPowerScore({ cardId: card.id, uncapLevel: 0 }, primaryDist);
+        const powerAt3LB = this.calculateCardPowerScore({ cardId: card.id, uncapLevel: 3 }, primaryDist);
+        const powerAtMLB = this.calculateCardPowerScore({ cardId: card.id, uncapLevel: 4 }, primaryDist);
+
+        const skillAnalysisAll = analyzeCardBestSkills(card, { distance: 'ALL', style: 'ALL' });
+        const skillAnalysisAccount = analyzeCardBestSkills(card, {
+          distance: ownedUmas.length > 0 ? primaryDist : 'ALL',
+          style: ownedUmas.length > 0 ? primaryStyle : 'ALL',
+        });
+
+        const cov = typeCoverage[card.cardType] || { count: 0, mlbCount: 0, ssrCount: 0, bestPower: 0 };
+        const metaInfo = metaCardInfoMap.get(card.id);
+        const metaDivisionsCount = metaInfo?.divisions?.length || 0;
+        const isScenarioLink = scenario?.linkCardId === card.id;
+
+        let gapBonus = 0;
+        if (cov.count === 0) gapBonus += 42;
+        else if (cov.count === 1) gapBonus += 24;
+        else if (powerAt3LB > cov.bestPower + 40) gapBonus += 20;
+        else if (powerAtMLB > cov.bestPower + 30) gapBonus += 12;
+
+        // Specific check if account runs Medium/Long and card is strong Stamina
+        const needsStamina =
+          (accountDistanceCounts.Medium || 0) + (accountDistanceCounts.Long || 0) > 0 &&
+          card.cardType === 'Stamina' &&
+          cov.bestPower < powerAt3LB;
+        if (needsStamina) gapBonus += 20;
+
+        let acquireScore =
+          Math.round(powerAtMLB * 0.26) +
+          Math.round(powerAt0LB * 0.14) +
+          Math.round((skillAnalysisAll?.avgSkillScore || 0) * 0.4) +
+          Math.round((skillAnalysisAccount?.avgSkillScore || 0) * 0.25) +
+          gapBonus +
+          metaDivisionsCount * 12 +
+          (isScenarioLink ? 24 : 0) +
+          (card.rarity === 'SSR' ? 14 : 6);
+
+        let recommendedLbTarget = '3LB (Ótimo Custo-Benefício)';
+        if (powerAt0LB >= powerAtMLB * 0.78 && card.rarity === 'SSR') {
+          recommendedLbTarget = 'Útil já em 0LB/1LB · Forte 3LB';
+        } else if (card.rarity === 'SR') {
+          recommendedLbTarget = 'Focar MLB (SR acessível em banners)';
+        } else if (powerAtMLB - powerAt3LB >= 45) {
+          recommendedLbTarget = '3LB Mínimo · Ideal MLB';
+        }
+
+        const reasons = [];
+        if (cov.count === 0) {
+          reasons.push(`Você ainda não tem nenhuma carta de ${card.cardType} no inventário.`);
+        } else if (powerAt3LB > cov.bestPower + 35) {
+          reasons.push(
+            `Supera sua melhor carta atual de ${card.cardType} já a partir do 3LB.`
+          );
+        }
+        if (metaDivisionsCount > 0) {
+          reasons.push(
+            `Peça do Meta em ${metaDivisionsCount} divisão(ões) do Team Trials (${metaInfo.divisions.slice(0, 2).join(', ')}).`
+          );
+        }
+        if (isScenarioLink) {
+          reasons.push(`Carta Link recomendada do cenário ${scenario.name}.`);
+        }
+        if (needsStamina) {
+          reasons.push(
+            'Reforça Stamina para suas cavalinhas de Medium/Long no inventário.'
+          );
+        }
+        if (skillAnalysisAll?.bestSkill) {
+          reasons.push(
+            `Entrega ${skillAnalysisAll.bestSkill.skillName} (Tier ${skillAnalysisAll.bestSkill.tier}).`
+          );
+        }
+
+        let priorityTier = 'B';
+        if (acquireScore >= 175) priorityTier = 'S+';
+        else if (acquireScore >= 150) priorityTier = 'S';
+        else if (acquireScore >= 125) priorityTier = 'A';
+
+        return {
+          cardId: card.id,
+          master: card,
+          rarity: card.rarity,
+          cardType: card.cardType,
+          powerAt0LB,
+          powerAt3LB,
+          powerAtMLB,
+          bestSkill: skillAnalysisAll?.bestSkill || null,
+          avgSkillScore: skillAnalysisAll?.avgSkillScore || 0,
+          metaDivisionsCount,
+          isScenarioLink,
+          gapBonus,
+          recommendedLbTarget,
+          reasons,
+          acquireScore,
+          priorityTier,
+        };
+      })
+      .sort((a, b) => b.acquireScore - a.acquireScore);
+
+    const weakTypes = cardTypes
+      .filter((t) => ['Speed', 'Stamina', 'Power', 'Wisdom'].includes(t))
+      .map((t) => ({ type: t, ...typeCoverage[t] }))
+      .sort((a, b) => a.bestPower - b.bestPower);
+
+    return {
+      summary: {
+        ownedUmasCount: ownedUmas.length,
+        ownedCardsCount: ownedCards.length,
+        pendingUmaUpgradesCount: umaAwakeningUpgrades.filter(
+          (u) => u.lockedSkills.length > 0 || u.starTarget
+        ).length,
+        pendingCardLevelCount: ownedCardUpgrades.filter((c) => c.needsLeveling).length,
+        pendingCardUncapCount: ownedCardUpgrades.filter((c) => c.lb < 4).length,
+        weakestType: weakTypes[0] || null,
+        dominantDistance: primaryDist,
+        dominantStyle: styleLabels[primaryStyle] || primaryStyle,
+      },
+      typeCoverage,
+      umaAwakeningUpgrades,
+      ownedCardUpgrades,
+      targetCardsToAcquire,
     };
   }
 }
