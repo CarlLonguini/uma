@@ -138,6 +138,41 @@ const GOLD_SKILLS = new Set([
   'Illusionist',
   'Master of Declines',
   'Master of the Sands',
+  'Top Runner',
+  'Divine Speed',
+  'Superb Gait',
+  'Solid Strike',
+  'Unstoppable',
+  'Daring Strike',
+  'Innate Experience',
+  'Firm Course Menace',
+  'Lightning Surge',
+  'Sturm und Drang',
+  'Razor-Sharp Steps',
+  'Plan X',
+  'Perfect Prep!',
+  'Perfect Spot!',
+  'Sharp Streak',
+  'Sharp Arc',
+  'Neck and Neck',
+  'Dauntless',
+  'Rushing Gale!',
+  'Adrenaline Rush',
+  'Unruffled',
+  'Keep Going!',
+  'Shatterproof',
+  'From the Brink',
+  'Lie in Wait',
+  'Burning Soul',
+  'Come What May',
+  'Hard Worker',
+  'Crusader',
+  'In High Spirits',
+  'Full of Vigor',
+  'Step on the Gas!',
+  'The Bigger Picture',
+  'Sixth Sense',
+  'Clairvoyance',
 ]);
 
 // Explicit overrides for important meta skills
@@ -831,6 +866,253 @@ const SKILL_OVERRIDES = {
     basePower: 92,
     reason: 'Velocidade Gold dedicada a pistas de Dirt.',
   },
+
+  // Additional Support Card Event Gold Skills (GameTora / Game8)
+  'Top Runner': {
+    role: 'Velocidade',
+    distances: null,
+    styles: ['FrontRunner'],
+    basePower: 98,
+    reason: 'Velocidade Gold de meio de prova referência do meta para Front Runners.',
+  },
+  'Divine Speed': {
+    role: 'Velocidade',
+    distances: null,
+    styles: null,
+    basePower: 95,
+    reason: 'Velocidade Gold universal da carta Três Deusas (Grandmasters); ativa com consistência.',
+  },
+  'Superb Gait': {
+    role: 'Velocidade',
+    distances: ['Mile', 'Medium'],
+    styles: null,
+    basePower: 96,
+    reason: 'Velocidade Gold de altíssimo impacto em Mile e Medium (Mejiro Ramonu SSR).',
+  },
+  'Solid Strike': {
+    role: 'Velocidade',
+    distances: null,
+    styles: ['PaceChaser'],
+    basePower: 94,
+    reason: 'Velocidade Gold confiável para Pace Chaser manter o ritmo antes da reta final.',
+  },
+  Unstoppable: {
+    role: 'Velocidade',
+    distances: ['Medium'],
+    styles: ['PaceChaser'],
+    basePower: 95,
+    reason: 'Versão Gold de Up-Tempo/On the Attack para Pace Chaser dominar provas Medium.',
+  },
+  'Daring Strike': {
+    role: 'Velocidade',
+    distances: null,
+    styles: ['EndRunner'],
+    basePower: 95,
+    reason: 'Velocidade Gold central para End Closers no meio/final da corrida.',
+  },
+  'Innate Experience': {
+    role: 'Velocidade',
+    distances: ['Long'],
+    styles: ['EndRunner', 'LateBloomer'],
+    basePower: 93,
+    reason: 'Velocidade Gold exclusiva de Long para corredoras de fundo avançarem na curva final.',
+  },
+  'Firm Course Menace': {
+    role: 'Passiva (Verde)',
+    distances: null,
+    styles: null,
+    basePower: 86,
+    reason: 'Passiva Gold de pista firme (Speed + Power) que também ativa Groundwork.',
+  },
+  'Lightning Surge': {
+    role: 'Aceleração',
+    distances: ['Sprint', 'Mile'],
+    styles: ['LateBloomer'],
+    basePower: 94,
+    reason: 'Aceleração Gold explosiva para Late Surgers em corridas curtas (Sprint/Mile).',
+  },
+  'Sturm und Drang': {
+    role: 'Velocidade',
+    distances: ['Mile', 'Medium', 'Long'],
+    styles: ['EndRunner'],
+    basePower: 92,
+    reason: 'Velocidade Gold forte na reta final para End Closers.',
+  },
+  'Razor-Sharp Steps': {
+    role: 'Velocidade',
+    distances: null,
+    styles: ['EndRunner'],
+    basePower: 91,
+    reason: 'Velocidade Gold focada em End Closers para ganhar posição antes do sprint final.',
+  },
+  'Plan X': {
+    role: 'Aceleração',
+    distances: ['Sprint'],
+    styles: ['FrontRunner', 'PaceChaser'],
+    basePower: 93,
+    reason: 'Aceleração Gold dedicada a provas de Sprint na ponta/pelotão dianteiro.',
+  },
+  'Perfect Prep!': {
+    role: 'Velocidade',
+    distances: ['Sprint'],
+    styles: null,
+    basePower: 89,
+    reason: 'Skill Gold de Sprint para ganhar impulso no meio da prova.',
+  },
+  'Perfect Spot!': {
+    role: 'Velocidade',
+    distances: ['Mile'],
+    styles: ['FrontRunner', 'PaceChaser'],
+    basePower: 90,
+    reason: 'Velocidade Gold de meio de corrida para provas de Mile.',
+  },
+  'Sharp Streak': {
+    role: 'Velocidade',
+    distances: null,
+    styles: ['LateBloomer'],
+    basePower: 89,
+    reason: 'Velocidade Gold consistente para Late Surgers.',
+  },
+  'Sharp Arc': {
+    role: 'Aceleração',
+    distances: ['Sprint', 'Mile'],
+    styles: ['LateBloomer'],
+    basePower: 89,
+    reason: 'Aceleração Gold na curva/entrada final para Late Surgers em Sprint e Mile.',
+  },
+  'Neck and Neck': {
+    role: 'Velocidade',
+    distances: ['Sprint', 'Mile'],
+    styles: ['PaceChaser'],
+    basePower: 89,
+    reason: 'Velocidade Gold de disputa próxima para Pace Chasers em Sprint e Mile.',
+  },
+  Dauntless: {
+    role: 'Velocidade',
+    distances: null,
+    styles: ['PaceChaser', 'LateBloomer'],
+    basePower: 89,
+    reason: 'Velocidade Gold de meio/fim de prova para Pace Chaser e Late Surger.',
+  },
+  'Rushing Gale!': {
+    role: 'Aceleração',
+    distances: null,
+    styles: null,
+    basePower: 84,
+    reason: 'Aceleração Gold em reta (universal, dependente da posição da reta final).',
+  },
+  'Adrenaline Rush': {
+    role: 'Recuperação',
+    distances: ['Medium', 'Long'],
+    styles: null,
+    basePower: 84,
+    reason: 'Recuperação Gold tardia útil como apoio de Stamina em Medium e Long.',
+  },
+  Unruffled: {
+    role: 'Recuperação',
+    distances: ['Medium', 'Long'],
+    styles: ['LateBloomer', 'EndRunner'],
+    basePower: 85,
+    reason: 'Recuperação Gold para corredoras de pelotão em provas Medium e Long.',
+  },
+  'Keep Going!': {
+    role: 'Recuperação',
+    distances: ['Medium', 'Long'],
+    styles: ['LateBloomer'],
+    basePower: 85,
+    reason: 'Recuperação Gold voltada para Late Surgers em provas mais longas.',
+  },
+  Shatterproof: {
+    role: 'Recuperação',
+    distances: ['Long'],
+    styles: ['PaceChaser'],
+    basePower: 86,
+    reason: 'Recuperação Gold dedicada a Pace Chasers em provas Long.',
+  },
+  'From the Brink': {
+    role: 'Recuperação',
+    distances: ['Medium', 'Long'],
+    styles: ['LateBloomer'],
+    basePower: 86,
+    reason: 'Recuperação Gold situacional para Late Surgers em Medium e Long.',
+  },
+  'Lie in Wait': {
+    role: 'Recuperação',
+    distances: ['Medium', 'Long'],
+    styles: ['LateBloomer', 'EndRunner'],
+    basePower: 88,
+    reason: 'Recuperação Gold confiável para corredoras de fundo em Medium e Long.',
+  },
+  'Burning Soul': {
+    role: 'Velocidade',
+    distances: ['Medium'],
+    styles: ['LateBloomer', 'EndRunner'],
+    basePower: 90,
+    reason: 'Velocidade Gold forte em provas Medium para estilos de chegada.',
+  },
+  'Come What May': {
+    role: 'Velocidade',
+    distances: null,
+    styles: ['LateBloomer', 'EndRunner'],
+    basePower: 88,
+    reason: 'Velocidade Gold de meio de prova para arrancadas vindas de trás.',
+  },
+  'Hard Worker': {
+    role: 'Velocidade',
+    distances: null,
+    styles: ['PaceChaser', 'LateBloomer'],
+    basePower: 86,
+    reason: 'Velocidade Gold para manter ritmo forte nas ultrapassagens.',
+  },
+  Crusader: {
+    role: 'Velocidade',
+    distances: null,
+    styles: ['EndRunner'],
+    basePower: 88,
+    reason: 'Velocidade Gold para End Closers avançarem na curva final.',
+  },
+  'In High Spirits': {
+    role: 'Velocidade',
+    distances: ['Sprint'],
+    styles: ['FrontRunner'],
+    basePower: 87,
+    reason: 'Velocidade Gold para Front Runners em provas de Sprint.',
+  },
+  'Full of Vigor': {
+    role: 'Velocidade',
+    distances: ['Mile'],
+    styles: ['LateBloomer'],
+    basePower: 89,
+    reason: 'Velocidade Gold de reta final para Late Surgers em Mile.',
+  },
+  'Step on the Gas!': {
+    role: 'Aceleração',
+    distances: ['Mile', 'Medium'],
+    styles: ['FrontRunner', 'PaceChaser'],
+    basePower: 88,
+    reason: 'Aceleração Gold no meio/fim de prova para corredoras da dianteira.',
+  },
+  'The Bigger Picture': {
+    role: 'Largada / Posição',
+    distances: null,
+    styles: null,
+    basePower: 76,
+    reason: 'Skill Gold de visão e posicionamento (útil para pontuação Gold em Team Trials).',
+  },
+  'Sixth Sense': {
+    role: 'Largada / Posição',
+    distances: null,
+    styles: ['FrontRunner', 'PaceChaser'],
+    basePower: 82,
+    reason: 'Posicionamento Gold para evitar bloqueios na largada e primeira curva.',
+  },
+  Clairvoyance: {
+    role: 'Largada / Posição',
+    distances: null,
+    styles: null,
+    basePower: 72,
+    reason: 'Skill Gold de campo de visão (mais útil para pontuação extra no Team Trials).',
+  },
 };
 
 function detectDistanceFromName(name) {
@@ -1073,6 +1355,64 @@ export function evaluateSkillFit(
   };
 }
 
+export function evaluateCardGoldSkillsForBuild(
+  card,
+  { distance, style, surface = 'Turf', goalMode = 'career' } = {}
+) {
+  const goldSkills = Array.from(new Set(card?.goldSkillInfo?.goldSkills || [])).filter(
+    (g) => g && !isNonSkillStatHint(g)
+  );
+  const goldSkillStatus = card?.goldSkillInfo?.goldSkillStatus || 'none';
+  const isGuaranteed = goldSkillStatus === 'guaranteed';
+  const isRng =
+    goldSkillStatus === 'rng_skill' || goldSkillStatus === 'rng_chain_and_skill';
+
+  const evaluatedGolds = goldSkills
+    .map((skillName) => {
+      const fit = evaluateSkillFit(skillName, {
+        distance,
+        style,
+        surface,
+        isGoldHint: true,
+        goalMode,
+      });
+      const metaCtx = evaluateSkillInMetaContext(skillName, {
+        distance: 'ALL',
+        style: 'ALL',
+        isGoldHint: true,
+      });
+      const compatible = Boolean(fit);
+      const fitScore = fit?.fitScore || 0;
+      const tier = compatible ? getSkillTier(fitScore) : metaCtx?.tier || 'B';
+      return {
+        skillName,
+        compatible,
+        fitScore,
+        tier,
+        role: fit?.role || metaCtx?.role || 'Velocidade',
+        reason: fit?.reason || metaCtx?.reason || '',
+        distancesLabel: metaCtx?.distancesLabel || 'Todas',
+        stylesLabel: metaCtx?.stylesLabel || 'Todas',
+        goldSkillStatus,
+        isGuaranteed,
+        isRng,
+      };
+    })
+    .sort((a, b) => {
+      if (a.compatible !== b.compatible) return a.compatible ? -1 : 1;
+      return b.fitScore - a.fitScore;
+    });
+
+  return {
+    goldSkillStatus,
+    isGuaranteed,
+    isRng,
+    allGolds: evaluatedGolds,
+    bestCompatibleGold: evaluatedGolds.find((g) => g.compatible) || null,
+    primaryGold: evaluatedGolds[0] || null,
+  };
+}
+
 export function scoreCardSkillSynergy(
   card,
   distance,
@@ -1103,6 +1443,13 @@ export function scoreCardSkillSynergy(
     }
   });
 
+  const goldEval = evaluateCardGoldSkillsForBuild(card, {
+    distance,
+    style,
+    surface,
+    goalMode,
+  });
+
   goldSkills.forEach((goldName) => {
     if (!goldName || hintSet.has(goldName)) return;
     const evaluated = evaluateSkillFit(goldName, {
@@ -1114,18 +1461,18 @@ export function scoreCardSkillSynergy(
     });
     if (!evaluated) return;
 
-    let baseContrib = 10;
-    if (evaluated.fitScore >= 96) baseContrib = 28;
-    else if (evaluated.fitScore >= 88) baseContrib = 22;
-    else if (evaluated.fitScore >= 78) baseContrib = 16;
+    let baseContrib = 14;
+    if (evaluated.fitScore >= 96) baseContrib = 38;
+    else if (evaluated.fitScore >= 88) baseContrib = 30;
+    else if (evaluated.fitScore >= 78) baseContrib = 22;
 
     let reliability = 1.0;
     if (goldStatus === 'guaranteed') {
-      reliability = 1.15;
+      reliability = 1.2;
     } else if (goldStatus === 'rng_skill') {
-      reliability = evaluated.fitScore >= 94 ? 0.85 : 0.68;
+      reliability = evaluated.fitScore >= 94 ? 0.88 : 0.72;
     } else if (goldStatus === 'rng_chain_and_skill') {
-      reliability = evaluated.fitScore >= 94 ? 0.72 : 0.55;
+      reliability = evaluated.fitScore >= 94 ? 0.74 : 0.58;
     }
 
     synergy += baseContrib * reliability;
@@ -1138,11 +1485,15 @@ export function scoreCardSkillSynergy(
     }
   });
 
-  matchedHints.sort((a, b) => b.fitScore - a.fitScore);
+  matchedHints.sort((a, b) => {
+    if (Boolean(a.isEventGold) !== Boolean(b.isEventGold)) return a.isEventGold ? -1 : 1;
+    return b.fitScore - a.fitScore;
+  });
 
   return {
-    synergyScore: Math.min(Math.round(synergy), 145),
+    synergyScore: Math.min(Math.round(synergy), 185),
     matchedHints: matchedHints.slice(0, 5),
+    goldSummary: goldEval,
   };
 }
 

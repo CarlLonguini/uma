@@ -130,8 +130,8 @@ export default function InventoryTab({
     <div className="space-y-6">
       <div className="space-y-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#24302A] dark:text-[#F1F5F2]">Meu Inventário (Global)</h2>
-          <p className="text-[#5D6B62] dark:text-[#96A99D] text-sm">
+          <h2 className="text-2xl font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">Meu Inventário (Global)</h2>
+          <p className="text-[#48584E] dark:text-[#D4D4D8] text-sm">
             Gerencie as Umas, Cartas e Parentes (Legados) cadastrados no seu perfil de Treinador.
           </p>
         </div>
@@ -158,49 +158,66 @@ export default function InventoryTab({
               onClick={openClearInventoryModal}
               className={`px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors ${
                 ownedUmas.length === 0 && ownedCards.length === 0 && ownedParents.length === 0
-                  ? 'bg-[#ECEEE7] dark:bg-[#1A2620] border-[#DCE4D7] dark:border-[#2A3C33] text-[#9AA69E] dark:text-[#6D8275] cursor-not-allowed'
-                  : 'bg-white dark:bg-[#15201B] hover:bg-rose-50 dark:hover:bg-rose-950/60 border-[#D4DDD0] dark:border-[#33483D] hover:border-rose-300 text-[#47554D] dark:text-[#CBD7CE] hover:text-rose-700 dark:hover:text-rose-300'
+                  ? 'bg-[#ECEAE0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#819087] dark:text-[#9CA3AF] cursor-not-allowed'
+                  : 'bg-white dark:bg-[#18181B] hover:bg-rose-50 dark:hover:bg-rose-950/60 border-[#C7CEBE] dark:border-[#3B3B44] hover:border-rose-300 text-[#48584E] dark:text-[#D4D4D8] hover:text-rose-700 dark:hover:text-rose-300'
               }`}
             >
               <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400" /> Limpar Inventário
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => openAddModal('uma')}
-              className="uma-btn-sakura px-4 py-2 text-xs sm:text-sm flex items-center gap-2"
+              className="group relative overflow-hidden bg-gradient-to-b from-[#EC3B85] to-[#D8246F] hover:from-[#F44B92] hover:to-[#E02E78] text-white font-extrabold rounded-xl border border-[#B91C5C] shadow-[0_3px_0_#9D174D] hover:shadow-[0_5px_0_#9D174D] active:shadow-[0_1px_0_#9D174D] dark:shadow-[0_3px_0_#6B1035] dark:hover:shadow-[0_5px_0_#6B1035] dark:active:shadow-[0_1px_0_#6B1035] hover:-translate-y-0.5 active:translate-y-[2px] transition-all duration-200 px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#141417]"
             >
-              <Plus className="w-4 h-4" /> Add Cavalinha
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent -skew-x-12 transition-transform duration-500 ease-out group-hover:translate-x-[320%]"
+              />
+              <Plus className="relative z-10 w-4 h-4 stroke-[2.75] transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+              <span className="relative z-10">Umas</span>
             </button>
+
             <button
               type="button"
               onClick={() => openAddModal('card')}
-              className="uma-btn-sky px-4 py-2 text-xs sm:text-sm flex items-center gap-2"
+              className="group relative overflow-hidden bg-gradient-to-b from-[#0EA5E9] to-[#0284C7] hover:from-[#38BDF8] hover:to-[#0369A1] text-white font-extrabold rounded-xl border border-[#075985] shadow-[0_3px_0_#0C4A6E] hover:shadow-[0_5px_0_#0C4A6E] active:shadow-[0_1px_0_#0C4A6E] dark:shadow-[0_3px_0_#082F49] dark:hover:shadow-[0_5px_0_#082F49] dark:active:shadow-[0_1px_0_#082F49] hover:-translate-y-0.5 active:translate-y-[2px] transition-all duration-200 px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#141417]"
             >
-              <Plus className="w-4 h-4" /> Add Carta
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent -skew-x-12 transition-transform duration-500 ease-out group-hover:translate-x-[320%]"
+              />
+              <Plus className="relative z-10 w-4 h-4 stroke-[2.75] transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+              <span className="relative z-10">Cartas</span>
             </button>
+
             <button
               type="button"
               onClick={openAddParentModal}
-              className="bg-[#7C3AED] hover:bg-[#6D28D9] active:translate-y-[1px] text-white font-bold rounded-xl border border-[#5B21B6] shadow-[0_3px_0_#4C1D95] dark:shadow-[0_3px_0_#2E1065] transition-all px-4 py-2 text-xs sm:text-sm flex items-center gap-2"
+              className="group relative overflow-hidden bg-gradient-to-b from-[#8B5CF6] to-[#7C3AED] hover:from-[#9F7AEA] hover:to-[#6D28D9] text-white font-extrabold rounded-xl border border-[#5B21B6] shadow-[0_3px_0_#4C1D95] hover:shadow-[0_5px_0_#4C1D95] active:shadow-[0_1px_0_#4C1D95] dark:shadow-[0_3px_0_#2E1065] dark:hover:shadow-[0_5px_0_#2E1065] dark:active:shadow-[0_1px_0_#2E1065] hover:-translate-y-0.5 active:translate-y-[2px] transition-all duration-200 px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#141417]"
             >
-              <Plus className="w-4 h-4" /> Add Parente
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent -skew-x-12 transition-transform duration-500 ease-out group-hover:translate-x-[320%]"
+              />
+              <Plus className="relative z-10 w-4 h-4 stroke-[2.75] transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+              <span className="relative z-10">Parentes</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* BANDEJA DE CAVALINHAS */}
-      <div className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-pink-50/70 via-white to-white dark:from-pink-950/35 dark:via-[#15201B] dark:to-[#15201B]">
+      <div className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-2xl overflow-hidden">
+        <div className="px-5 py-4 flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-pink-50/70 via-white to-white dark:from-pink-950/35 dark:via-[#18181B] dark:to-[#18181B]">
           <button
             type="button"
             onClick={() => setIsUmasTrayOpen((prev) => !prev)}
             className="flex items-center gap-2.5 text-left group"
           >
-            <span className="p-1.5 rounded-xl bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] text-[#E02E78] dark:text-pink-400 group-hover:border-[#E02E78] transition-colors shadow-sm">
+            <span className="p-1.5 rounded-xl bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] text-[#E02E78] dark:text-pink-400 group-hover:border-[#E02E78] transition-colors shadow-sm">
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-200 ${
                   isUmasTrayOpen ? '' : '-rotate-90'
@@ -230,7 +247,7 @@ export default function InventoryTab({
                 className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors ${
                   umasTrayCompact
                     ? 'bg-pink-50 dark:bg-pink-950/45 border-[#E02E78] text-[#B91C5C] dark:text-pink-300'
-                    : 'bg-white dark:bg-[#15201B] border-[#D4DDD0] dark:border-[#33483D] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                    : 'bg-white dark:bg-[#18181B] border-[#C7CEBE] dark:border-[#3B3B44] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 {umasTrayCompact ? (
@@ -247,7 +264,7 @@ export default function InventoryTab({
             <button
               type="button"
               onClick={() => setIsUmasTrayOpen((prev) => !prev)}
-              className="uma-btn-soft px-3 py-1.5 text-xs text-[#47554D] dark:text-[#CBD7CE]"
+              className="uma-btn-soft px-3 py-1.5 text-xs text-[#48584E] dark:text-[#D4D4D8]"
             >
               {isUmasTrayOpen ? 'Recolher bandeja' : 'Abrir bandeja'}
             </button>
@@ -258,7 +275,7 @@ export default function InventoryTab({
           <button
             type="button"
             onClick={() => setIsUmasTrayOpen(true)}
-            className="w-full px-5 pb-4 pt-2 border-t border-[#E8EDE4] dark:border-[#26362E] flex items-center justify-between gap-3 text-left hover:bg-[#FAF9F4] dark:hover:bg-[#1E2E26] transition-colors"
+            className="w-full px-5 pb-4 pt-2 border-t border-[#E4E6DA] dark:border-[#28282E] flex items-center justify-between gap-3 text-left hover:bg-[#F8F6F0] dark:hover:bg-[#24242A] transition-colors"
           >
             <div className="flex items-center gap-2 overflow-hidden">
               {ownedUmas.slice(0, 10).map((u) => {
@@ -278,30 +295,30 @@ export default function InventoryTab({
                 </span>
               )}
               {ownedUmas.length === 0 && (
-                <span className="text-xs text-[#6E7C73] dark:text-[#8BA093]">Nenhuma cavalinha cadastrada.</span>
+                <span className="text-xs text-[#66776C] dark:text-[#A1A1AA]">Nenhuma cavalinha cadastrada.</span>
               )}
             </div>
-            <span className="text-xs font-semibold text-[#5D6B62] dark:text-[#96A99D] shrink-0">
+            <span className="text-xs font-semibold text-[#48584E] dark:text-[#D4D4D8] shrink-0">
               Clique para expandir
             </span>
           </button>
         ) : (
-          <div className="px-5 pb-5 pt-3 border-t border-[#E8EDE4] dark:border-[#26362E] space-y-4">
+          <div className="px-5 pb-5 pt-3 border-t border-[#E4E6DA] dark:border-[#28282E] space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 min-w-[200px]">
-                <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2.5" />
+                <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-3 top-2.5" />
                 <input
                   type="text"
                   value={inventoryUmaSearch}
                   onChange={(e) => setInventoryUmaSearch(e.target.value)}
                   placeholder="Buscar cavalinha, título ou skill..."
-                  className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-7 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-[#E02E78]"
+                  className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl pl-8 pr-7 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6] placeholder:text-[#738379] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#E02E78]"
                 />
                 {inventoryUmaSearch && (
                   <button
                     type="button"
                     onClick={() => setInventoryUmaSearch('')}
-                    className="absolute right-2 top-2 text-[#7A8880] dark:text-[#8BA093] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                    className="absolute right-2 top-2 text-[#66776C] dark:text-[#A1A1AA] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -311,7 +328,7 @@ export default function InventoryTab({
               <select
                 value={inventoryUmaStarFilter}
                 onChange={(e) => setInventoryUmaStarFilter(e.target.value)}
-                className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#E02E78]"
+                className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#E02E78]"
               >
                 <option value="ALL">Todas ★</option>
                 {[1, 2, 3, 4, 5].map((s) => (
@@ -346,7 +363,7 @@ export default function InventoryTab({
                       className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
                         allVisibleSelected
                           ? 'bg-pink-50 dark:bg-pink-950/45 border-[#E02E78] text-[#B91C5C] dark:text-pink-300'
-                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#D4DDD0] dark:border-[#33483D] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#E02E78]'
+                          : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#C7CEBE] dark:border-[#3B3B44] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#E02E78]'
                       }`}
                     >
                       {allVisibleSelected
@@ -386,7 +403,7 @@ export default function InventoryTab({
 
             {filteredOwnedUmas.length === 0 ? (
               <div className="uma-subpanel py-8 px-4 text-center space-y-2">
-                <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                   Nenhuma cavalinha encontrada para este filtro.
                 </p>
                 {(inventoryUmaSearch || inventoryUmaStarFilter !== 'ALL') && (
@@ -415,7 +432,7 @@ export default function InventoryTab({
                           className={`border p-2.5 rounded-xl flex flex-col gap-2 transition-colors ${
                             isSelected
                               ? 'border-rose-400 dark:border-rose-500/60 ring-1 ring-rose-300 bg-rose-50/70 dark:bg-rose-950/50'
-                              : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#B7C7B0] dark:hover:border-[#4B6859]'
+                              : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#B7C7B0] dark:hover:border-[#52525E]'
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
@@ -426,7 +443,7 @@ export default function InventoryTab({
                               className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
                                 isSelected
                                   ? 'bg-rose-600 border-rose-700 text-white'
-                                  : 'bg-white dark:bg-[#15201B] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-[#E02E78]'
+                                  : 'bg-white dark:bg-[#18181B] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-[#E02E78]'
                               }`}
                             >
                               <Check className="w-3 h-3" />
@@ -438,7 +455,7 @@ export default function InventoryTab({
                               potentialLevel={u.potentialLevel}
                             />
                             <div className="min-w-0 flex-1">
-                              <div className="font-bold text-[#24302A] dark:text-[#F1F5F2] text-xs truncate">
+                              <div className="font-bold text-[#1C261F] dark:text-[#F4F4F6] text-xs truncate">
                                 {master?.name || u.umaId}
                               </div>
                               {master?.title && (
@@ -446,7 +463,7 @@ export default function InventoryTab({
                                   [{master.title}]
                                 </div>
                               )}
-                              <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5 flex items-center gap-1.5">
+                              <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] mt-0.5 flex items-center gap-1.5">
                                 <span className="text-amber-700 dark:text-amber-300 font-extrabold">
                                   {u.starUnlock}★
                                 </span>
@@ -456,14 +473,14 @@ export default function InventoryTab({
                               </div>
                             </div>
                           </div>
-                          <div className="flex justify-end gap-1 pt-1.5 border-t border-[#E6ECE2] dark:border-[#26362E]">
+                          <div className="flex justify-end gap-1 pt-1.5 border-t border-[#E6ECE2] dark:border-[#28282E]">
                             <button
                               type="button"
                               onClick={() => {
                                 handleSelectBuildUma(u.umaId, 'owned');
                                 setActiveTab('build');
                               }}
-                              className="p-1.5 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#22A85B] text-[#22A85B] dark:text-emerald-400 rounded-lg"
+                              className="p-1.5 bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#22A85B] text-[#22A85B] dark:text-emerald-400 rounded-lg"
                               title="Analisar Uma & Gerar Build"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -471,7 +488,7 @@ export default function InventoryTab({
                             <button
                               type="button"
                               onClick={() => setEditingUma({ ...u })}
-                              className="p-1.5 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859] rounded-lg text-[#47554D] dark:text-[#CBD7CE]"
+                              className="p-1.5 bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E] rounded-lg text-[#48584E] dark:text-[#D4D4D8]"
                               title="Editar"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -479,7 +496,7 @@ export default function InventoryTab({
                             <button
                               type="button"
                               onClick={() => handleRemoveUma(u.umaId)}
-                              className="p-1.5 bg-white dark:bg-[#15201B] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-lg"
+                              className="p-1.5 bg-white dark:bg-[#18181B] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-lg"
                               title="Remover"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -500,7 +517,7 @@ export default function InventoryTab({
                           className={`border p-4 rounded-2xl space-y-3 transition-colors ${
                             isSelected
                               ? 'border-rose-400 dark:border-rose-500/60 ring-1 ring-rose-300 bg-rose-50/50 dark:bg-rose-950/40'
-                              : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33]'
+                              : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31]'
                           }`}
                         >
                           <div className="flex justify-between items-center gap-3">
@@ -512,7 +529,7 @@ export default function InventoryTab({
                                 className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 transition-colors ${
                                   isSelected
                                     ? 'bg-rose-600 border-rose-700 text-white'
-                                    : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-[#E02E78]'
+                                    : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-[#E02E78]'
                                 }`}
                               >
                                 <Check className="w-3.5 h-3.5" />
@@ -524,7 +541,7 @@ export default function InventoryTab({
                                 potentialLevel={u.potentialLevel}
                               />
                               <div className="min-w-0">
-                                <h4 className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] text-base truncate">
+                                <h4 className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] text-base truncate">
                                   {master?.name || u.umaId}
                                 </h4>
                                 {master?.title && (
@@ -532,7 +549,7 @@ export default function InventoryTab({
                                     [{master.title}]
                                   </div>
                                 )}
-                                <div className="flex flex-wrap gap-2 text-xs text-[#5D6B62] dark:text-[#96A99D] mt-1 font-semibold">
+                                <div className="flex flex-wrap gap-2 text-xs text-[#48584E] dark:text-[#D4D4D8] mt-1 font-semibold">
                                   <span className="text-amber-700 dark:text-amber-300 font-extrabold">
                                     {u.starUnlock}★
                                   </span>
@@ -560,7 +577,7 @@ export default function InventoryTab({
                                 type="button"
                                 onClick={() => setEditingUma({ ...u })}
                                 title="Editar Estrelas e Potential"
-                                className="p-2 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] hover:border-[#9EB096] dark:hover:border-[#4B6859] rounded-xl text-[#47554D] dark:text-[#CBD7CE]"
+                                className="p-2 bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] hover:border-[#9EB096] dark:hover:border-[#52525E] rounded-xl text-[#48584E] dark:text-[#D4D4D8]"
                               >
                                 <Edit3 className="w-4 h-4" />
                               </button>
@@ -568,7 +585,7 @@ export default function InventoryTab({
                                 type="button"
                                 onClick={() => handleRemoveUma(u.umaId)}
                                 title="Remover"
-                                className="p-2 bg-[#FAF9F4] dark:bg-[#1B2922] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-xl"
+                                className="p-2 bg-[#F8F6F0] dark:bg-[#202025] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-xl"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -594,14 +611,14 @@ export default function InventoryTab({
       </div>
 
       {/* BANDEJA DE CARTAS DE SUPORTE */}
-      <div className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-sky-50/80 via-white to-white dark:from-sky-950/35 dark:via-[#15201B] dark:to-[#15201B]">
+      <div className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-2xl overflow-hidden">
+        <div className="px-5 py-4 flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-sky-50/80 via-white to-white dark:from-sky-950/35 dark:via-[#18181B] dark:to-[#18181B]">
           <button
             type="button"
             onClick={() => setIsCardsTrayOpen((prev) => !prev)}
             className="flex items-center gap-2.5 text-left group"
           >
-            <span className="p-1.5 rounded-xl bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] text-[#0284C7] dark:text-sky-400 group-hover:border-[#0284C7] transition-colors shadow-sm">
+            <span className="p-1.5 rounded-xl bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] text-[#0284C7] dark:text-sky-400 group-hover:border-[#0284C7] transition-colors shadow-sm">
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-200 ${
                   isCardsTrayOpen ? '' : '-rotate-90'
@@ -648,7 +665,7 @@ export default function InventoryTab({
                 className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors ${
                   cardsTrayCompact
                     ? 'bg-sky-50 dark:bg-sky-950/45 border-[#0284C7] text-[#0369A1] dark:text-sky-300'
-                    : 'bg-white dark:bg-[#15201B] border-[#D4DDD0] dark:border-[#33483D] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                    : 'bg-white dark:bg-[#18181B] border-[#C7CEBE] dark:border-[#3B3B44] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 {cardsTrayCompact ? (
@@ -665,7 +682,7 @@ export default function InventoryTab({
             <button
               type="button"
               onClick={() => setIsCardsTrayOpen((prev) => !prev)}
-              className="uma-btn-soft px-3 py-1.5 text-xs text-[#47554D] dark:text-[#CBD7CE]"
+              className="uma-btn-soft px-3 py-1.5 text-xs text-[#48584E] dark:text-[#D4D4D8]"
             >
               {isCardsTrayOpen ? 'Recolher bandeja' : 'Abrir bandeja'}
             </button>
@@ -676,7 +693,7 @@ export default function InventoryTab({
           <button
             type="button"
             onClick={() => setIsCardsTrayOpen(true)}
-            className="w-full px-5 pb-4 pt-2 border-t border-[#E8EDE4] dark:border-[#26362E] flex items-center justify-between gap-3 text-left hover:bg-[#FAF9F4] dark:hover:bg-[#1E2E26] transition-colors"
+            className="w-full px-5 pb-4 pt-2 border-t border-[#E4E6DA] dark:border-[#28282E] flex items-center justify-between gap-3 text-left hover:bg-[#F8F6F0] dark:hover:bg-[#24242A] transition-colors"
           >
             <div className="flex items-center gap-2 overflow-hidden">
               {ownedCards.slice(0, 10).map((c) => {
@@ -697,30 +714,30 @@ export default function InventoryTab({
                 </span>
               )}
               {ownedCards.length === 0 && (
-                <span className="text-xs text-[#6E7C73] dark:text-[#8BA093]">Nenhuma carta cadastrada.</span>
+                <span className="text-xs text-[#66776C] dark:text-[#A1A1AA]">Nenhuma carta cadastrada.</span>
               )}
             </div>
-            <span className="text-xs font-semibold text-[#5D6B62] dark:text-[#96A99D] shrink-0">
+            <span className="text-xs font-semibold text-[#48584E] dark:text-[#D4D4D8] shrink-0">
               Clique para expandir
             </span>
           </button>
         ) : (
-          <div className="px-5 pb-5 pt-3 border-t border-[#E8EDE4] dark:border-[#26362E] space-y-4">
+          <div className="px-5 pb-5 pt-3 border-t border-[#E4E6DA] dark:border-[#28282E] space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 min-w-[200px]">
-                <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2.5" />
+                <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-3 top-2.5" />
                 <input
                   type="text"
                   value={inventoryCardSearch}
                   onChange={(e) => setInventoryCardSearch(e.target.value)}
                   placeholder="Buscar carta ou título..."
-                  className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-7 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-[#0284C7]"
+                  className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl pl-8 pr-7 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6] placeholder:text-[#738379] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#0284C7]"
                 />
                 {inventoryCardSearch && (
                   <button
                     type="button"
                     onClick={() => setInventoryCardSearch('')}
-                    className="absolute right-2 top-2 text-[#7A8880] dark:text-[#8BA093] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                    className="absolute right-2 top-2 text-[#66776C] dark:text-[#A1A1AA] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -730,7 +747,7 @@ export default function InventoryTab({
               <select
                 value={inventoryCardRarityFilter}
                 onChange={(e) => setInventoryCardRarityFilter(e.target.value)}
-                className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#0284C7]"
+                className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#0284C7]"
               >
                 <option value="ALL">Raridade</option>
                 <option value="SSR">SSR</option>
@@ -741,7 +758,7 @@ export default function InventoryTab({
               <select
                 value={inventoryCardTypeFilter}
                 onChange={(e) => setInventoryCardTypeFilter(e.target.value)}
-                className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#0284C7]"
+                className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#0284C7]"
               >
                 <option value="ALL">Todos Tipos</option>
                 {['Speed', 'Stamina', 'Power', 'Guts', 'Wisdom', 'Friend', 'Group'].map((t) => (
@@ -770,8 +787,8 @@ export default function InventoryTab({
                         }}
                         className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
                           filteredOwnedCards.length === 0 || allVisibleSelected
-                            ? 'bg-[#F3F4EF] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#9AA69E] dark:text-[#6D8275] cursor-not-allowed'
-                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#D4DDD0] dark:border-[#33483D] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#0284C7]'
+                            ? 'bg-[#F1EFE6] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#819087] dark:text-[#9CA3AF] cursor-not-allowed'
+                            : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#C7CEBE] dark:border-[#3B3B44] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#0284C7]'
                         }`}
                       >
                         Selecionar todas ({filteredOwnedCards.length})
@@ -782,8 +799,8 @@ export default function InventoryTab({
                         onClick={() => setSelectedDeleteCardIds([])}
                         className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
                           selectedDeleteCardIds.length === 0
-                            ? 'bg-[#F3F4EF] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#9AA69E] dark:text-[#6D8275] cursor-not-allowed'
-                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#D4DDD0] dark:border-[#33483D] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                            ? 'bg-[#F1EFE6] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#819087] dark:text-[#9CA3AF] cursor-not-allowed'
+                            : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#C7CEBE] dark:border-[#3B3B44] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                         }`}
                       >
                         Deselecionar todas
@@ -829,7 +846,7 @@ export default function InventoryTab({
 
             {filteredOwnedCards.length === 0 ? (
               <div className="uma-subpanel py-8 px-4 text-center space-y-2">
-                <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                   Nenhuma carta de suporte encontrada para este filtro.
                 </p>
                 {(inventoryCardSearch ||
@@ -866,7 +883,7 @@ export default function InventoryTab({
                           className={`border p-2.5 rounded-xl flex flex-col gap-2 transition-colors ${
                             isSelected
                               ? 'border-sky-400 dark:border-sky-500/60 ring-1 ring-sky-300 bg-sky-50/70 dark:bg-sky-950/50'
-                              : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#B7C7B0] dark:hover:border-[#4B6859]'
+                              : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#B7C7B0] dark:hover:border-[#52525E]'
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
@@ -877,7 +894,7 @@ export default function InventoryTab({
                               className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
                                 isSelected
                                   ? 'bg-[#0284C7] border-[#075985] text-white'
-                                  : 'bg-white dark:bg-[#15201B] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-[#0284C7]'
+                                  : 'bg-white dark:bg-[#18181B] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-[#0284C7]'
                               }`}
                             >
                               <Check className="w-3 h-3" />
@@ -893,11 +910,11 @@ export default function InventoryTab({
                                 {master?.cardType && (
                                   <SupportTypeIcon type={master.cardType} size="2xs" />
                                 )}
-                                <span className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D]">
+                                <span className="text-[10px] font-bold text-[#48584E] dark:text-[#D4D4D8]">
                                   {master?.rarity}
                                 </span>
                               </div>
-                              <div className="font-bold text-[#24302A] dark:text-[#F1F5F2] text-xs truncate">
+                              <div className="font-bold text-[#1C261F] dark:text-[#F4F4F6] text-xs truncate">
                                 {master?.name || c.cardId}
                               </div>
                               <span className="text-[10px] text-[#0369A1] dark:text-sky-300 font-black block tabular-nums">
@@ -931,11 +948,11 @@ export default function InventoryTab({
                               </div>
                             );
                           })()}
-                          <div className="flex justify-end gap-1 pt-1.5 border-t border-[#E6ECE2] dark:border-[#26362E]">
+                          <div className="flex justify-end gap-1 pt-1.5 border-t border-[#E6ECE2] dark:border-[#28282E]">
                             <button
                               type="button"
                               onClick={() => openEditCardModal(c)}
-                              className="p-1.5 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#0284C7] rounded-lg text-[#47554D] dark:text-[#CBD7CE]"
+                              className="p-1.5 bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#0284C7] rounded-lg text-[#48584E] dark:text-[#D4D4D8]"
                               title="Editar Uncap e Nível"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -943,7 +960,7 @@ export default function InventoryTab({
                             <button
                               type="button"
                               onClick={() => handleRemoveCard(c.cardId)}
-                              className="p-1.5 bg-white dark:bg-[#15201B] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-lg"
+                              className="p-1.5 bg-white dark:bg-[#18181B] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-lg"
                               title="Remover"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -973,7 +990,7 @@ export default function InventoryTab({
                           className={`border p-4 rounded-2xl flex gap-3 items-start transition-colors ${
                             isSelected
                               ? 'border-sky-400 dark:border-sky-500/60 ring-1 ring-sky-300 bg-sky-50/50 dark:bg-sky-950/40'
-                              : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33]'
+                              : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31]'
                           }`}
                         >
                           <div className="flex flex-col items-center gap-2 shrink-0">
@@ -984,7 +1001,7 @@ export default function InventoryTab({
                               className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors ${
                                 isSelected
                                   ? 'bg-[#0284C7] border-[#075985] text-white'
-                                  : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-[#0284C7]'
+                                  : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-[#0284C7]'
                               }`}
                             >
                               <Check className="w-3.5 h-3.5" />
@@ -1006,7 +1023,7 @@ export default function InventoryTab({
                               >
                                 {master?.rarity || 'SR'}
                               </span>
-                              <span className="inline-flex items-center gap-1.5 text-xs text-[#47554D] dark:text-[#CBD7CE] font-bold">
+                              <span className="inline-flex items-center gap-1.5 text-xs text-[#48584E] dark:text-[#D4D4D8] font-bold">
                                 {master?.cardType && (
                                   <SupportTypeIcon type={master.cardType} size="xs" />
                                 )}
@@ -1020,7 +1037,7 @@ export default function InventoryTab({
                                   [{master.title}]
                                 </div>
                               )}
-                              <h4 className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] text-sm truncate">
+                              <h4 className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] text-sm truncate">
                                 {master?.name || c.cardId}
                               </h4>
                             </div>
@@ -1069,7 +1086,7 @@ export default function InventoryTab({
                               );
                             })()}
 
-                            <div className="flex justify-between items-center pt-2 border-t border-[#E8EDE4] dark:border-[#26362E] gap-2">
+                            <div className="flex justify-between items-center pt-2 border-t border-[#E4E6DA] dark:border-[#28282E] gap-2">
                               <span className="text-xs text-[#0369A1] dark:text-sky-300 font-black truncate tabular-nums">
                                 Lv {level}/{lbCap} ·{' '}
                                 {c.uncapLevel === 4 ? 'MLB' : `${c.uncapLevel}LB`}
@@ -1079,7 +1096,7 @@ export default function InventoryTab({
                                   type="button"
                                   onClick={() => openEditCardModal(c)}
                                   title="Editar Uncap e Nível da Carta"
-                                  className="p-1.5 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] hover:border-[#0284C7] text-[#47554D] dark:text-[#CBD7CE] hover:text-[#0284C7] rounded-lg"
+                                  className="p-1.5 bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] hover:border-[#0284C7] text-[#48584E] dark:text-[#D4D4D8] hover:text-[#0284C7] rounded-lg"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                 </button>
@@ -1087,7 +1104,7 @@ export default function InventoryTab({
                                   type="button"
                                   onClick={() => handleRemoveCard(c.cardId)}
                                   title="Remover"
-                                  className="p-1.5 bg-[#FAF9F4] dark:bg-[#1B2922] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-lg"
+                                  className="p-1.5 bg-[#F8F6F0] dark:bg-[#202025] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-lg"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1106,14 +1123,14 @@ export default function InventoryTab({
       </div>
 
       {/* BANDEJA DE CAVALINHAS DE PARENTES (LEGADOS) */}
-      <div className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-purple-50/80 via-white to-white dark:from-purple-950/35 dark:via-[#15201B] dark:to-[#15201B]">
+      <div className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-2xl overflow-hidden">
+        <div className="px-5 py-4 flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-purple-50/80 via-white to-white dark:from-purple-950/35 dark:via-[#18181B] dark:to-[#18181B]">
           <button
             type="button"
             onClick={() => setIsParentsTrayOpen((prev) => !prev)}
             className="flex items-center gap-2.5 text-left group"
           >
-            <span className="p-1.5 rounded-xl bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] text-purple-600 dark:text-purple-400 group-hover:border-purple-500 transition-colors shadow-sm">
+            <span className="p-1.5 rounded-xl bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] text-purple-600 dark:text-purple-400 group-hover:border-purple-500 transition-colors shadow-sm">
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-200 ${
                   isParentsTrayOpen ? '' : '-rotate-90'
@@ -1152,7 +1169,7 @@ export default function InventoryTab({
                 className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors ${
                   parentsTrayCompact
                     ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-500 text-purple-800 dark:text-purple-200'
-                    : 'bg-white dark:bg-[#15201B] border-[#D4DDD0] dark:border-[#33483D] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                    : 'bg-white dark:bg-[#18181B] border-[#C7CEBE] dark:border-[#3B3B44] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 {parentsTrayCompact ? (
@@ -1169,7 +1186,7 @@ export default function InventoryTab({
             <button
               type="button"
               onClick={() => setIsParentsTrayOpen((prev) => !prev)}
-              className="uma-btn-soft px-3 py-1.5 text-xs text-[#47554D] dark:text-[#CBD7CE]"
+              className="uma-btn-soft px-3 py-1.5 text-xs text-[#48584E] dark:text-[#D4D4D8]"
             >
               {isParentsTrayOpen ? 'Recolher bandeja' : 'Abrir bandeja'}
             </button>
@@ -1180,7 +1197,7 @@ export default function InventoryTab({
           <button
             type="button"
             onClick={() => setIsParentsTrayOpen(true)}
-            className="w-full px-5 pb-4 pt-2 border-t border-[#E8EDE4] dark:border-[#26362E] flex items-center justify-between gap-3 text-left hover:bg-[#FAF9F4] dark:hover:bg-[#1E2E26] transition-colors"
+            className="w-full px-5 pb-4 pt-2 border-t border-[#E4E6DA] dark:border-[#28282E] flex items-center justify-between gap-3 text-left hover:bg-[#F8F6F0] dark:hover:bg-[#24242A] transition-colors"
           >
             <div className="flex items-center gap-2 overflow-hidden">
               {ownedParents.slice(0, 10).map((p) => {
@@ -1193,32 +1210,32 @@ export default function InventoryTab({
                 </span>
               )}
               {ownedParents.length === 0 && (
-                <span className="text-xs text-[#6E7C73] dark:text-[#8BA093]">
+                <span className="text-xs text-[#66776C] dark:text-[#A1A1AA]">
                   Nenhuma cavalinha de parente cadastrada.
                 </span>
               )}
             </div>
-            <span className="text-xs font-semibold text-[#5D6B62] dark:text-[#96A99D] shrink-0">
+            <span className="text-xs font-semibold text-[#48584E] dark:text-[#D4D4D8] shrink-0">
               Clique para expandir
             </span>
           </button>
         ) : (
-          <div className="px-5 pb-5 pt-3 border-t border-[#E8EDE4] dark:border-[#26362E] space-y-4">
+          <div className="px-5 pb-5 pt-3 border-t border-[#E4E6DA] dark:border-[#28282E] space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 min-w-[200px]">
-                <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2.5" />
+                <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-3 top-2.5" />
                 <input
                   type="text"
                   value={inventoryParentSearch}
                   onChange={(e) => setInventoryParentSearch(e.target.value)}
                   placeholder="Buscar parente, spark azul, pink, white ou nota..."
-                  className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-7 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-purple-500"
+                  className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl pl-8 pr-7 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6] placeholder:text-[#738379] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-purple-500"
                 />
                 {inventoryParentSearch && (
                   <button
                     type="button"
                     onClick={() => setInventoryParentSearch('')}
-                    className="absolute right-2 top-2 text-[#7A8880] dark:text-[#8BA093] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                    className="absolute right-2 top-2 text-[#66776C] dark:text-[#A1A1AA] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -1228,7 +1245,7 @@ export default function InventoryTab({
               <select
                 value={inventoryParentBlueFilter}
                 onChange={(e) => setInventoryParentBlueFilter(e.target.value)}
-                className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-purple-500"
               >
                 <option value="ALL">Todos Blue Sparks</option>
                 {['Speed', 'Stamina', 'Power', 'Guts', 'Wisdom'].map((stat) => (
@@ -1241,7 +1258,7 @@ export default function InventoryTab({
               <select
                 value={inventoryParentSourceFilter}
                 onChange={(e) => setInventoryParentSourceFilter(e.target.value)}
-                className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-purple-500"
               >
                 <option value="ALL">Todas Origens</option>
                 <option value="owned">Meu Legado</option>
@@ -1273,7 +1290,7 @@ export default function InventoryTab({
                       className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
                         allVisibleSelected
                           ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-500 text-purple-800 dark:text-purple-200'
-                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#D4DDD0] dark:border-[#33483D] text-[#47554D] dark:text-[#CBD7CE] hover:border-purple-500'
+                          : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#C7CEBE] dark:border-[#3B3B44] text-[#48584E] dark:text-[#D4D4D8] hover:border-purple-500'
                       }`}
                     >
                       {allVisibleSelected
@@ -1313,7 +1330,7 @@ export default function InventoryTab({
 
             {filteredOwnedParents.length === 0 ? (
               <div className="uma-subpanel py-8 px-4 text-center space-y-3">
-                <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                   {ownedParents.length === 0
                     ? 'Cadastre seus Parentes (próprios ou de empréstimo) com Blue, Pink e White Sparks para priorizá-los nas recomendações de Build e Team Trials.'
                     : 'Nenhum parente encontrado para este filtro.'}
@@ -1366,7 +1383,7 @@ export default function InventoryTab({
                           className={`border p-2.5 rounded-xl flex flex-col gap-2 transition-colors ${
                             isSelected
                               ? 'border-rose-400 dark:border-rose-500/60 ring-1 ring-rose-300 bg-rose-50/70 dark:bg-rose-950/50'
-                              : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-purple-400 dark:hover:border-purple-500/50'
+                              : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-purple-400 dark:hover:border-purple-500/50'
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
@@ -1377,7 +1394,7 @@ export default function InventoryTab({
                               className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
                                 isSelected
                                   ? 'bg-rose-600 border-rose-700 text-white'
-                                  : 'bg-white dark:bg-[#15201B] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-purple-500'
+                                  : 'bg-white dark:bg-[#18181B] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-purple-500'
                               }`}
                             >
                               <Check className="w-3 h-3" />
@@ -1385,7 +1402,7 @@ export default function InventoryTab({
                             <UmaAvatar master={master} size="sm" />
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-1">
-                                <div className="font-bold text-[#24302A] dark:text-[#F1F5F2] text-xs truncate">
+                                <div className="font-bold text-[#1C261F] dark:text-[#F4F4F6] text-xs truncate">
                                   {master?.name || p.umaId}
                                 </div>
                                 <span
@@ -1419,14 +1436,14 @@ export default function InventoryTab({
                               {p.uniqueStars || 3}★ Única
                             </span>
                             {whiteCount > 0 && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded border bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2F4338] text-[#47554D] dark:text-[#CBD7CE] font-bold">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded border bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] font-bold">
                                 {whiteCount} White
                               </span>
                             )}
                           </div>
 
                           {lineage.activeGrandparents.length > 0 && (
-                            <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] bg-white/80 dark:bg-[#15201B] border border-[#E5EBE1] dark:border-[#2A3C33] rounded-lg px-2 py-1 truncate">
+                            <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] bg-white/80 dark:bg-[#18181B] border border-[#E5EBE1] dark:border-[#2B2B31] rounded-lg px-2 py-1 truncate">
                               Avós:{' '}
                               {lineage.activeGrandparents
                                 .map((gp) => {
@@ -1437,11 +1454,11 @@ export default function InventoryTab({
                             </div>
                           )}
 
-                          <div className="flex justify-end gap-1 pt-1.5 border-t border-[#E6ECE2] dark:border-[#26362E]">
+                          <div className="flex justify-end gap-1 pt-1.5 border-t border-[#E6ECE2] dark:border-[#28282E]">
                             <button
                               type="button"
                               onClick={() => openEditParentModal(p)}
-                              className="p-1.5 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] hover:border-purple-500 rounded-lg text-[#47554D] dark:text-[#CBD7CE]"
+                              className="p-1.5 bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] hover:border-purple-500 rounded-lg text-[#48584E] dark:text-[#D4D4D8]"
                               title="Editar Parente"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -1449,7 +1466,7 @@ export default function InventoryTab({
                             <button
                               type="button"
                               onClick={() => handleRemoveParent(p.id)}
-                              className="p-1.5 bg-white dark:bg-[#15201B] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-lg"
+                              className="p-1.5 bg-white dark:bg-[#18181B] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-lg"
                               title="Remover"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1479,7 +1496,7 @@ export default function InventoryTab({
                           className={`border p-4 rounded-2xl space-y-3 transition-colors ${
                             isSelected
                               ? 'border-rose-400 dark:border-rose-500/60 ring-1 ring-rose-300 bg-rose-50/50 dark:bg-rose-950/40'
-                              : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33]'
+                              : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31]'
                           }`}
                         >
                           <div className="flex justify-between items-start gap-2.5">
@@ -1491,7 +1508,7 @@ export default function InventoryTab({
                                 className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 transition-colors ${
                                   isSelected
                                     ? 'bg-rose-600 border-rose-700 text-white'
-                                    : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-purple-500'
+                                    : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#C4D0BE] dark:border-[#3B5246] text-transparent hover:border-purple-500'
                                 }`}
                               >
                                 <Check className="w-3.5 h-3.5" />
@@ -1499,7 +1516,7 @@ export default function InventoryTab({
                               <UmaAvatar master={master} size="md" />
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <h4 className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] text-sm truncate">
+                                  <h4 className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] text-sm truncate">
                                     {master?.name || p.umaId}
                                   </h4>
                                   <span
@@ -1518,8 +1535,8 @@ export default function InventoryTab({
                                   </div>
                                 )}
                                 {master?.uniqueSkillName && (
-                                  <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] truncate mt-0.5">
-                                    Ult: <strong className="text-[#24302A] dark:text-[#EAF2ED]">{master.uniqueSkillName}</strong>
+                                  <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] truncate mt-0.5">
+                                    Ult: <strong className="text-[#1C261F] dark:text-[#F4F4F6]">{master.uniqueSkillName}</strong>
                                   </div>
                                 )}
                               </div>
@@ -1530,7 +1547,7 @@ export default function InventoryTab({
                                 type="button"
                                 onClick={() => openEditParentModal(p)}
                                 title="Editar Sparks, Legacy Origin e Nota"
-                                className="p-2 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] hover:border-purple-500 rounded-xl text-[#47554D] dark:text-[#CBD7CE]"
+                                className="p-2 bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] hover:border-purple-500 rounded-xl text-[#48584E] dark:text-[#D4D4D8]"
                               >
                                 <Edit3 className="w-4 h-4" />
                               </button>
@@ -1538,7 +1555,7 @@ export default function InventoryTab({
                                 type="button"
                                 onClick={() => handleRemoveParent(p.id)}
                                 title="Remover"
-                                className="p-2 bg-[#FAF9F4] dark:bg-[#1B2922] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-xl"
+                                className="p-2 bg-[#F8F6F0] dark:bg-[#202025] border border-rose-200 dark:border-rose-500/35 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-xl"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -1560,10 +1577,10 @@ export default function InventoryTab({
                           </div>
 
                           {lineage.activeGrandparents.length > 0 && (
-                            <div className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#E3E9DE] dark:border-[#2D4036] rounded-xl p-2.5 space-y-1.5">
+                            <div className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl p-2.5 space-y-1.5">
                               <div className="flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wide text-purple-800 dark:text-purple-300">
                                 <span>Legacy Origin (Avós)</span>
-                                <span className="normal-case font-bold text-[#5D6B62] dark:text-[#96A99D]">
+                                <span className="normal-case font-bold text-[#48584E] dark:text-[#D4D4D8]">
                                   Parente: {lineage.ownBlueStars}★ {lineage.ownBlueStat} · {lineage.ownPinkStars}★{' '}
                                   {PINK_APTITUDE_LABELS[lineage.ownPinkAptitude] || lineage.ownPinkAptitude}
                                 </span>
@@ -1576,15 +1593,15 @@ export default function InventoryTab({
                                   return (
                                     <div
                                       key={`${gp.umaId}-${gpIdx}`}
-                                      className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-lg px-2 py-1.5 space-y-1 min-w-0"
+                                      className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-lg px-2 py-1.5 space-y-1 min-w-0"
                                     >
                                       <div className="flex items-center gap-2 min-w-0">
                                         <UmaAvatar master={gpMaster} size="xs" />
                                         <div className="min-w-0 flex-1">
-                                          <div className="text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                          <div className="text-[11px] font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                             {gpMaster?.name || gp.umaId}
                                           </div>
-                                          <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                                          <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                                             {gp.blueStars}★ {gp.blueStat} · {gp.pinkStars}★ {gpPink} ·{' '}
                                             {gp.uniqueStars || 3}★ Ún.
                                           </div>
@@ -1599,7 +1616,7 @@ export default function InventoryTab({
                                             return (
                                               <span
                                                 key={gName}
-                                                className="text-[9px] px-1.5 py-0.5 rounded bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#47554D] dark:text-[#CBD7CE] font-semibold"
+                                                className="text-[9px] px-1.5 py-0.5 rounded bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] font-semibold"
                                               >
                                                 <strong className="text-amber-600 dark:text-amber-300">
                                                   {gStars}★
@@ -1620,7 +1637,7 @@ export default function InventoryTab({
                           {(lineage.whiteBreakdown.length > 0 || whiteList.length > 0) && (
                             <div className="space-y-1 pt-0.5">
                               {lineage.activeGrandparents.length > 0 && (
-                                <div className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D]">
+                                <div className="text-[10px] font-bold text-[#48584E] dark:text-[#D4D4D8]">
                                   Sparks Cinzas da Linhagem (Pai + Avós):
                                 </div>
                               )}
@@ -1644,14 +1661,14 @@ export default function InventoryTab({
                                     <span
                                       key={wb.name}
                                       title={parts.length > 0 ? parts.join(' + ') : undefined}
-                                      className="text-[10px] px-2 py-0.5 rounded-md bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#47554D] dark:text-[#CBD7CE] font-semibold"
+                                      className="text-[10px] px-2 py-0.5 rounded-md bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] font-semibold"
                                     >
                                       <strong className="text-amber-600 dark:text-amber-300">
                                         {wb.totalStars}★
                                       </strong>{' '}
                                       {wb.name}
                                       {parts.length > 1 && (
-                                        <span className="text-[9px] text-[#6E7C73] dark:text-[#8BA093] ml-1">
+                                        <span className="text-[9px] text-[#66776C] dark:text-[#A1A1AA] ml-1">
                                           ({parts.join('+')})
                                         </span>
                                       )}
@@ -1663,7 +1680,7 @@ export default function InventoryTab({
                           )}
 
                           {p.note && (
-                            <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#E5EBE1] dark:border-[#2A3C33] rounded-xl px-2.5 py-1.5 truncate">
+                            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] bg-[#F8F6F0] dark:bg-[#202025] border border-[#E5EBE1] dark:border-[#2B2B31] rounded-xl px-2.5 py-1.5 truncate">
                               {p.note}
                             </div>
                           )}

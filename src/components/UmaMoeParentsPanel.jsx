@@ -1,9 +1,8 @@
 import React from 'react';
-import { Layers, Search, ExternalLink, Copy, Check, X } from 'lucide-react';
+import { Layers, Search, ExternalLink } from 'lucide-react';
 import { UmaAvatar } from './GameVisuals';
 import SectionDrawer from './SectionDrawer';
 import {
-  buildUmaMoeTrainerUrl,
   getWhiteSparkName,
   getWhiteSparkStars,
 } from '../engine/UmaMoeParentHelper';
@@ -11,15 +10,6 @@ import {
 export default function UmaMoeParentsPanel({
   parentRec,
   targetMaster,
-  copiedKey,
-  onCopyId,
-  savedTrainers,
-  trainerIdDraft,
-  trainerNoteDraft,
-  onChangeTrainerIdDraft,
-  onChangeTrainerNoteDraft,
-  onSaveTrainerId,
-  onRemoveTrainerId,
 }) {
   if (!parentRec || !targetMaster) return null;
 
@@ -45,19 +35,17 @@ export default function UmaMoeParentsPanel({
         ? 'bg-sky-50 text-sky-800 border-sky-300 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-500/40'
         : 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-500/40';
 
-  const cleanDraftId = String(trainerIdDraft || '').replace(/\s+/g, '');
-
   return (
-    <div className="space-y-4 pt-4 border-t border-[#E4EAE0] dark:border-[#26362E]">
+    <div className="space-y-4 pt-4 border-t border-[#E0E2D6] dark:border-[#28282E]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h4 className="text-base font-extrabold text-[#24302A] dark:text-[#F1F5F2] flex items-center gap-2">
+            <h4 className="text-base font-extrabold text-[#1C261F] dark:text-[#F4F4F6] flex items-center gap-2">
               <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400" />
               Recomendação de Parents &amp; Linhagem
             </h4>
           </div>
-          <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+          <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
             Pais recomendados, sparks e afinidade base com filtros prontos para encontrar Trainer IDs no jogo.
           </p>
         </div>
@@ -91,7 +79,7 @@ export default function UmaMoeParentsPanel({
             href={lineagePlannerUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="uma-btn-soft inline-flex items-center gap-1.5 px-3 py-2 text-xs text-[#47554D] dark:text-[#CBD7CE]"
+            className="uma-btn-soft inline-flex items-center gap-1.5 px-3 py-2 text-xs text-[#48584E] dark:text-[#D4D4D8]"
           >
             <span>Lineage Planner</span>
             <ExternalLink className="w-3 h-3" />
@@ -100,17 +88,17 @@ export default function UmaMoeParentsPanel({
       </div>
 
       {pairAffinity && parents.length >= 2 && (
-        <div className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2D4036] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-lg border ${affinityToneClass}`}>
               {pairAffinity.tier.symbol} {pairAffinity.tier.label}
             </span>
-            <span className="text-[#47554D] dark:text-[#CBD7CE] font-semibold">
+            <span className="text-[#48584E] dark:text-[#D4D4D8] font-semibold">
               Afinidade Base dos Pais:{' '}
-              <strong className="text-[#24302A] dark:text-[#F1F5F2] font-black">{pairAffinity.baseSum} pts</strong>
+              <strong className="text-[#1C261F] dark:text-[#F4F4F6] font-black">{pairAffinity.baseSum} pts</strong>
             </span>
           </div>
-          <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] font-medium tabular-nums">
+          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] font-medium tabular-nums">
             Alvo×P1 <strong className="text-emerald-700 dark:text-emerald-400">+{pairAffinity.targetToP1}</strong> · Alvo×P2{' '}
             <strong className="text-emerald-700 dark:text-emerald-400">+{pairAffinity.targetToP2}</strong> · P1×P2{' '}
             <strong className="text-sky-700 dark:text-sky-300">+{pairAffinity.p1ToP2}</strong>
@@ -124,8 +112,8 @@ export default function UmaMoeParentsPanel({
             key={`${par.slotLabel}-${par.umaId}`}
             className={`p-4 rounded-2xl border space-y-3 transition-colors ${
               par.owned
-                ? 'bg-[#F1F9F4] border-emerald-300 shadow-[0_2px_0_#D8EFE0] dark:bg-emerald-950/35 dark:border-emerald-500/40 dark:shadow-[0_2px_0_#090F0C]'
-                : 'bg-[#F8F5FF] border-purple-200 shadow-[0_2px_0_#EAE0FB] dark:bg-purple-950/30 dark:border-purple-500/40 dark:shadow-[0_2px_0_#090F0C]'
+                ? 'bg-[#F1F9F4] border-emerald-300 shadow-sm dark:bg-emerald-950/35 dark:border-emerald-500/40 dark:shadow-sm'
+                : 'bg-[#F8F5FF] border-purple-200 shadow-sm dark:bg-purple-950/30 dark:border-purple-500/40 dark:shadow-sm'
             }`}
           >
             <div className="flex items-start justify-between gap-2">
@@ -139,7 +127,7 @@ export default function UmaMoeParentsPanel({
                   <div className="text-[11px] font-extrabold uppercase tracking-wide text-purple-700 dark:text-purple-300">
                     {par.slotLabel} · {par.owned ? 'No Inventário' : 'Via Empréstimo'}
                   </div>
-                  <div className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                  <div className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                     {par.uma.name}
                     {par.uma.title ? (
                       <span className="text-xs text-[#E02E78] dark:text-pink-400 font-semibold ml-1.5">
@@ -176,7 +164,7 @@ export default function UmaMoeParentsPanel({
               </div>
             )}
 
-            <div className="text-xs text-[#47554D] dark:text-[#CBD7CE] leading-relaxed">{par.reason}</div>
+            <div className="text-xs text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">{par.reason}</div>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <a
@@ -193,7 +181,7 @@ export default function UmaMoeParentsPanel({
                 href={par.umaMoeBroadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="uma-btn-soft inline-flex items-center gap-1 px-2.5 py-1.5 text-xs text-[#47554D] dark:text-[#CBD7CE]"
+                className="uma-btn-soft inline-flex items-center gap-1 px-2.5 py-1.5 text-xs text-[#48584E] dark:text-[#D4D4D8]"
               >
                 <span>Todos Sparks</span>
                 <ExternalLink className="w-3 h-3" />
@@ -216,15 +204,15 @@ export default function UmaMoeParentsPanel({
             {alternativeParents.map((alt) => (
               <div
                 key={alt.umaId}
-                className="flex items-center justify-between gap-2 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-xl px-3 py-2"
+                className="flex items-center justify-between gap-2 bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl px-3 py-2"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <UmaAvatar master={alt.umaMaster} size="xs" starLevel={alt.umaMaster.baseRarity || 3} />
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                    <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                       {alt.umaName}
                     </div>
-                    <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                    <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                       {alt.uniqueSkillName}
                     </div>
                   </div>
@@ -270,7 +258,7 @@ export default function UmaMoeParentsPanel({
                     <UmaAvatar master={sp.uma} size="xs" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                        <span className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                           {sp.uma.name}
                         </span>
                         <span
@@ -283,7 +271,7 @@ export default function UmaMoeParentsPanel({
                           {sp.source === 'friend' ? 'Empréstimo' : 'Meu Legado'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                      <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                         Ult: {sp.uniqueSkillName} · Afinidade +{sp.aff2ToTarget}
                         {sp.lineageAffinity?.grandparentBonus > 0
                           ? ` (+${sp.lineageAffinity.grandparentBonus} Avós)`
@@ -291,7 +279,7 @@ export default function UmaMoeParentsPanel({
                       </div>
                     </div>
                   </div>
-                  <span className="text-[10px] font-black px-2 py-0.5 rounded-lg bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] text-purple-700 dark:text-purple-300 shrink-0">
+                  <span className="text-[10px] font-black px-2 py-0.5 rounded-lg bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] text-purple-700 dark:text-purple-300 shrink-0">
                     Score {sp.matchScore}
                   </span>
                 </div>
@@ -301,7 +289,7 @@ export default function UmaMoeParentsPanel({
                     className={`text-[10px] px-2 py-0.5 rounded-md border font-extrabold ${
                       sp.blueMatchType === 'primary'
                         ? 'bg-sky-100 dark:bg-sky-900/60 border-sky-400 text-sky-900 dark:text-sky-100'
-                        : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-sky-800 dark:text-sky-300'
+                        : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31] text-sky-800 dark:text-sky-300'
                     }`}
                   >
                     {sp.blueSummaryLabel || `${sp.blueStars}★ ${sp.blueStat}`}
@@ -310,7 +298,7 @@ export default function UmaMoeParentsPanel({
                     className={`text-[10px] px-2 py-0.5 rounded-md border font-extrabold ${
                       sp.pinkMatchType !== 'neutral'
                         ? 'bg-pink-100 dark:bg-pink-900/60 border-pink-400 text-pink-900 dark:text-pink-100'
-                        : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-pink-800 dark:text-pink-300'
+                        : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31] text-pink-800 dark:text-pink-300'
                     }`}
                   >
                     {sp.pinkSummaryLabel || `${sp.pinkStars}★ ${sp.pinkAptitude}`}
@@ -321,7 +309,7 @@ export default function UmaMoeParentsPanel({
                 </div>
 
                 {Array.isArray(sp.legacyOrigin) && sp.legacyOrigin.length > 0 && (
-                  <div className="bg-white/80 dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-lg px-2 py-1.5 space-y-1">
+                  <div className="bg-white/80 dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-lg px-2 py-1.5 space-y-1">
                     <div className="text-[9px] font-black uppercase tracking-wide text-purple-700 dark:text-purple-300">
                       Legacy Origin (Avós)
                     </div>
@@ -329,13 +317,13 @@ export default function UmaMoeParentsPanel({
                       {sp.legacyOrigin.map((gp, idx) => (
                         <div
                           key={`${gp.umaId}-${idx}`}
-                          className="inline-flex items-center gap-1.5 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#E3E9DE] dark:border-[#2D4036] rounded-md px-1.5 py-0.5 text-[10px]"
+                          className="inline-flex items-center gap-1.5 bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-md px-1.5 py-0.5 text-[10px]"
                         >
                           <UmaAvatar master={gp.uma} size="xs" />
-                          <span className="font-bold text-[#24302A] dark:text-[#F1F5F2] truncate max-w-[110px]">
+                          <span className="font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate max-w-[110px]">
                             {gp.uma?.name || gp.umaId}
                           </span>
-                          <span className="text-[#5D6B62] dark:text-[#96A99D] font-semibold">
+                          <span className="text-[#48584E] dark:text-[#D4D4D8] font-semibold">
                             {gp.blueStars}★ {gp.blueStat} · {gp.pinkStars}★ {gp.pinkAptitude}
                             {Array.isArray(gp.whiteSparks) && gp.whiteSparks.length > 0
                               ? ` · ${gp.whiteSparks.length} cinzas`
@@ -365,7 +353,7 @@ export default function UmaMoeParentsPanel({
                           className={`text-[10px] px-1.5 py-0.5 rounded border font-semibold ${
                             matched
                               ? 'bg-emerald-100 dark:bg-emerald-900/50 border-emerald-400 dark:border-emerald-500/50 text-emerald-900 dark:text-emerald-100'
-                              : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D]'
+                              : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                           }`}
                         >
                           <strong className="text-amber-600 dark:text-amber-300">{wsStars}★</strong> {wsName}
@@ -376,7 +364,7 @@ export default function UmaMoeParentsPanel({
                 )}
 
                 {sp.note && (
-                  <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                  <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                     {sp.note}
                   </div>
                 )}
@@ -399,14 +387,14 @@ export default function UmaMoeParentsPanel({
             {ownedBackupParents.map((bp) => (
               <div
                 key={bp.umaId}
-                className="flex items-center gap-2.5 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-xl px-3 py-1.5 text-xs"
+                className="flex items-center gap-2.5 bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl px-3 py-1.5 text-xs"
               >
                 <UmaAvatar master={bp.uma} size="xs" starLevel={bp.instance.starUnlock} />
                 <div className="min-w-0">
-                  <div className="font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                  <div className="font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                     {bp.uma.name}
                   </div>
-                  <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                  <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                     Apt {bp.affinityScore}% · {bp.uniqueSkillName}
                   </div>
                 </div>
@@ -425,8 +413,8 @@ export default function UmaMoeParentsPanel({
               </span>
               <span className="font-black text-sky-700 dark:text-sky-200">{blueSparkPlan.starsLayout}</span>
             </div>
-            <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]">{blueSparkPlan.summary}</div>
-            <div className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] leading-snug">{blueSparkPlan.reason}</div>
+            <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]">{blueSparkPlan.summary}</div>
+            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-snug">{blueSparkPlan.reason}</div>
           </div>
         )}
 
@@ -440,7 +428,7 @@ export default function UmaMoeParentsPanel({
                 {pinkSparkPlan.hasUrgentFix ? 'Corrigir' : 'Busca S'}
               </span>
             </div>
-            <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]">{pinkSparkPlan.priorityTarget}</div>
+            <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]">{pinkSparkPlan.priorityTarget}</div>
             <div className="text-[11px] text-pink-800 dark:text-pink-300 font-semibold">
               {pinkSparkPlan.starsNeeded}
             </div>
@@ -448,115 +436,21 @@ export default function UmaMoeParentsPanel({
         )}
 
         {whiteSparkPlan && (
-          <div className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2D4036] rounded-xl p-3.5 space-y-1.5">
+          <div className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl p-3.5 space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-black uppercase text-[#24302A] dark:text-[#F1F5F2]">Sparks Brancos</span>
+              <span className="font-black uppercase text-[#1C261F] dark:text-[#F4F4F6]">Sparks Brancos</span>
               {whiteSparkPlan.scenarioFactor && (
                 <span className="font-bold text-emerald-700 dark:text-emerald-400">
                   Cenário: {whiteSparkPlan.scenarioFactor.label}
                 </span>
               )}
             </div>
-            <div className="text-xs text-[#47554D] dark:text-[#CBD7CE] leading-relaxed">
+            <div className="text-xs text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
               {whiteSparkPlan.skills.map((ws) => ws.name).join(' · ')}
             </div>
           </div>
         )}
       </div>
-
-      <SectionDrawer
-        variant="subpanel"
-        defaultOpen={true}
-        title="Meus Trainer IDs Salvos"
-        subtitle="Salve Trainer IDs de 9 dígitos para Follow rápido no jogo"
-        summary={
-          savedTrainers.length > 0
-            ? `${savedTrainers.length} salvo${savedTrainers.length > 1 ? 's' : ''}`
-            : null
-        }
-        accentClass="text-purple-600 dark:text-purple-400"
-      >
-        <div className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            <input
-              type="text"
-              value={trainerIdDraft}
-              onChange={(e) => onChangeTrainerIdDraft(e.target.value)}
-              placeholder="Trainer ID (ex: 123456789)"
-              className="bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-2 text-xs font-mono text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-purple-500 w-44"
-            />
-            <input
-              type="text"
-              value={trainerNoteDraft}
-              onChange={(e) => onChangeTrainerNoteDraft(e.target.value)}
-              placeholder="Nota (ex: Seiun Sky 9★ Power)"
-              className="bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-2 text-xs text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-purple-500 flex-1 min-w-[180px]"
-            />
-            <button
-              type="button"
-              onClick={onSaveTrainerId}
-              disabled={!cleanDraftId}
-              className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-40 text-white text-xs font-bold transition-colors"
-            >
-              Salvar Trainer ID
-            </button>
-            {cleanDraftId && (
-              <a
-                href={buildUmaMoeTrainerUrl(cleanDraftId)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="uma-btn-soft inline-flex items-center gap-1.5 px-3 py-2 text-xs text-purple-700 dark:text-purple-300"
-              >
-                <span>Abrir ID</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-          </div>
-
-          {savedTrainers.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {savedTrainers.map((tr) => (
-                <div
-                  key={tr.trainerId}
-                  className="inline-flex items-center gap-2 bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-1.5 text-xs"
-                >
-                  <span className="font-mono font-bold text-purple-700 dark:text-purple-300">{tr.trainerId}</span>
-                  {tr.note && <span className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">· {tr.note}</span>}
-                  <button
-                    type="button"
-                    onClick={() => onCopyId(tr.trainerId, `tr-${tr.trainerId}`)}
-                    className="p-1 rounded hover:bg-[#F3F6F0] dark:hover:bg-[#24362D] text-[#47554D] dark:text-[#CBD7CE]"
-                    title="Copiar Trainer ID"
-                  >
-                    {copiedKey === `tr-${tr.trainerId}` ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                  <a
-                    href={buildUmaMoeTrainerUrl(tr.trainerId)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-1 rounded hover:bg-[#F3F6F0] dark:hover:bg-[#24362D] text-purple-700 dark:text-purple-300"
-                    title="Abrir perfil de Trainer"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => onRemoveTrainerId(tr.trainerId)}
-                    className="p-1 rounded hover:bg-red-50 dark:hover:bg-rose-950/50 text-[#7D8981] hover:text-red-600 dark:hover:text-rose-400"
-                    title="Remover"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </SectionDrawer>
     </div>
   );
 }

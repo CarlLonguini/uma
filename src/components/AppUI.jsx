@@ -27,6 +27,7 @@ import {
   TeamTrialsTabIcon,
   CompareMetaTabIcon,
   ScenarioGuideTabIcon,
+  CarotLabsLogo,
 } from './GameVisuals';
 import InventoryTab from './InventoryTab';
 import BuildTab from './BuildTab';
@@ -35,7 +36,6 @@ import { CompareTab } from './ComparePriorityTabs';
 import ScenarioGuideTab from './ScenarioGuideTab';
 import InfoTab from './InfoTab';
 import InventoryModals from './InventoryModals';
-import appIconImg from '../assets/images/umaoptima_app_icon_1796548495431.jpg';
 
 const repo = new GameRepository();
 const engine = new RecommendationEngine(repo);
@@ -517,17 +517,6 @@ export default function AppUI() {
   const [buildDetailTab, setBuildDetailTab] = useState('deck');
   const [selectedDeckIndex, setSelectedDeckIndex] = useState(0);
   const [skillRoleFilter, setSkillRoleFilter] = useState('ALL');
-  const [copiedUmaMoeKey, setCopiedUmaMoeKey] = useState('');
-  const [trainerIdDraft, setTrainerIdDraft] = useState('');
-  const [trainerNoteDraft, setTrainerNoteDraft] = useState('');
-  const [savedTrainerIds, setSavedTrainerIds] = useState(() => {
-    try {
-      const raw = localStorage.getItem('umaoptima_saved_trainer_ids');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
 
   const [compareCard1, setCompareCard1] = useState(ownedCards[0]?.cardId || 'card_30028');
   const [compareCard2, setCompareCard2] = useState(ownedCards[2]?.cardId || 'card_20013');
@@ -573,10 +562,6 @@ export default function AppUI() {
   }, [arenaStyleOverrides]);
 
   useEffect(() => {
-    localStorage.setItem('umaoptima_saved_trainer_ids', JSON.stringify(savedTrainerIds));
-  }, [savedTrainerIds]);
-
-  useEffect(() => {
     const root = document.documentElement;
     if (isDarkMode) {
       root.classList.add('dark');
@@ -586,34 +571,6 @@ export default function AppUI() {
       localStorage.setItem('umaoptima_theme', 'light');
     }
   }, [isDarkMode]);
-
-  const handleCopyUmaMoeId = async (value, key) => {
-    try {
-      await navigator.clipboard.writeText(String(value));
-      setCopiedUmaMoeKey(key);
-      setTimeout(() => {
-        setCopiedUmaMoeKey((prev) => (prev === key ? '' : prev));
-      }, 1800);
-    } catch {
-      // Clipboard blocked in restricted context
-    }
-  };
-
-  const handleSaveTrainerId = (targetUmaName = '') => {
-    const cleanId = String(trainerIdDraft || '').replace(/\s+/g, '');
-    if (!cleanId) return;
-    const note = trainerNoteDraft.trim() || (targetUmaName ? `Para ${targetUmaName}` : '');
-    setSavedTrainerIds((prev) => {
-      const filtered = prev.filter((item) => item.trainerId !== cleanId);
-      return [{ trainerId: cleanId, note }, ...filtered];
-    });
-    setTrainerIdDraft('');
-    setTrainerNoteDraft('');
-  };
-
-  const handleRemoveTrainerId = (trainerId) => {
-    setSavedTrainerIds((prev) => prev.filter((item) => item.trainerId !== trainerId));
-  };
 
   const arenaTeam = useMemo(
     () =>
@@ -994,7 +951,7 @@ export default function AppUI() {
 
   const inventoryExportJson = useMemo(() => {
     const payload = {
-      app: 'UmaOptima',
+      app: 'CarotLabs',
       version: 1,
       exportedAt: exportTimestamp || undefined,
       umas: ownedUmas.map((u) => ({
@@ -1039,7 +996,7 @@ export default function AppUI() {
       const dateStr = new Date().toISOString().slice(0, 10);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `umaoptima-inventario-${dateStr}.json`;
+      link.download = `carotlabs-inventario-${dateStr}.json`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -1682,42 +1639,35 @@ export default function AppUI() {
   const selectedParentSet = new Set(selectedDeleteParentIds);
 
   const navItems = [
-    { id: 'inventory', label: 'Meu Inventário', icon: InventoryTabIcon },
-    { id: 'build', label: 'Simulador de Build', icon: BuildSimTabIcon },
+    { id: 'inventory', label: 'Inventário', icon: InventoryTabIcon },
+    { id: 'build', label: 'Simulador', icon: BuildSimTabIcon },
     { id: 'arena', label: 'Team Trials', icon: TeamTrialsTabIcon },
-    { id: 'compare', label: 'Cartas, Meta & Upgrades', icon: CompareMetaTabIcon },
-    { id: 'scenarios', label: 'Guia de Cenários', icon: ScenarioGuideTabIcon },
+    { id: 'compare', label: 'Cartas & Meta', icon: CompareMetaTabIcon },
+    { id: 'scenarios', label: 'Cenários', icon: ScenarioGuideTabIcon },
   ];
 
   return (
-    <div className="min-h-screen text-[#24302A] dark:text-[#F1F5F2] flex flex-col font-sans">
+    <div className="min-h-screen text-[#1C261F] dark:text-[#F4F4F6] flex flex-col font-sans">
       {/* HEADER TRACEN ACADEMY (1 LINHA, 3 ZONAS) */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#131E19]/95 backdrop-blur-md border-b border-[#DCE4D7] dark:border-[#26362E] shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 bg-[#FFFEFA]/92 dark:bg-[#141417]/92 backdrop-blur-xl border-b border-[#DCE0D2] dark:border-[#2B2B31]">
+        <div
+          aria-hidden="true"
+          className="h-[3px] w-full bg-gradient-to-r from-[#20A85B] via-[#EAB308] to-[#E4327A]"
+        />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 lg:gap-8">
           {/* ZONA 1: IDENTIDADE */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="w-11 h-11 rounded-xl overflow-hidden border-2 border-[#B91C5C]/70 dark:border-amber-400/60 bg-[#FAF6EC] shrink-0 shadow-sm">
-              <img
-                src={appIconImg}
-                alt="UmaOptima Icon"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
-            <div className="leading-tight">
-              <h1 className="font-display font-extrabold text-lg sm:text-xl text-[#24302A] dark:text-[#F1F5F2] tracking-tight">
-                UmaOptima
-              </h1>
-              <span className="hidden sm:block text-[11px] font-semibold text-[#5D6B62] dark:text-[#96A99D]">
-                Assistente de Treino · Tracen
-              </span>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('inventory')}
+            className="flex items-center shrink-0 text-left group"
+          >
+            <CarotLabsLogo size="md" />
+          </button>
 
           {/* ZONA 2: NAVEGAÇÃO PRINCIPAL */}
           <nav
             aria-label="Navegação principal"
-            className="hidden lg:flex items-center gap-1 h-full"
+            className="hidden lg:flex items-center gap-1.5 h-full"
           >
             {navItems.map((tab) => {
               const Icon = tab.icon;
@@ -1727,22 +1677,22 @@ export default function AppUI() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative h-full px-3.5 flex items-center gap-2 text-xs font-extrabold whitespace-nowrap transition-colors ${
+                  className={`relative h-full px-3.5 flex items-center gap-2 text-[13px] font-bold whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'text-[#157A3F] dark:text-emerald-400'
-                      : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                      ? 'text-[#168446] dark:text-emerald-400'
+                      : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                   }`}
                 >
                   <Icon
-                    className={`w-4 h-4 ${
+                    className={`w-4 h-4 shrink-0 ${
                       active
-                        ? 'text-[#22A85B] dark:text-emerald-400'
-                        : 'text-[#7D8981] dark:text-[#7C9084]'
+                        ? 'text-[#20A85B] dark:text-emerald-400'
+                        : 'text-[#66776C] dark:text-[#8E8E98]'
                     }`}
                   />
                   <span>{tab.label}</span>
                   {active && (
-                    <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[#22A85B] dark:bg-emerald-400" />
+                    <span className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-t-full bg-gradient-to-r from-[#20A85B] via-[#34D399] to-[#E4327A]" />
                   )}
                 </button>
               );
@@ -1754,14 +1704,20 @@ export default function AppUI() {
             <button
               type="button"
               onClick={() => setIsDarkMode((prev) => !prev)}
-              aria-label={isDarkMode ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
-              title={isDarkMode ? 'Modo Claro (Tracen Day)' : 'Modo Escuro (Tracen Night)'}
-              className="uma-btn-soft w-9 h-9 flex items-center justify-center shrink-0"
+              aria-label={isDarkMode ? 'Mudar para Tema Claro (Tracen Dia)' : 'Mudar para Tema Escuro (Tracen Noite)'}
+              title={isDarkMode ? 'Tracen Dia (Tema Claro)' : 'Tracen Noite (Tema Escuro)'}
+              className="uma-btn-soft h-9 px-2.5 sm:px-3 flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0"
             >
               {isDarkMode ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <>
+                  <Sun className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span className="hidden sm:inline text-[#F4F4F6]">Dia</span>
+                </>
               ) : (
-                <Moon className="w-4 h-4 text-[#47554D]" />
+                <>
+                  <Moon className="w-4 h-4 text-[#48584E] shrink-0" />
+                  <span className="hidden sm:inline text-[#1C261F]">Noite</span>
+                </>
               )}
             </button>
 
@@ -1777,8 +1733,8 @@ export default function AppUI() {
               title="Informações, Banco e Fontes"
               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all ${
                 activeTab === 'info'
-                  ? 'bg-[#22A85B] text-white border border-[#1B8A4A] shadow-sm'
-                  : 'uma-btn-soft text-[#47554D] dark:text-[#CBD7CE]'
+                  ? 'uma-btn-turf'
+                  : 'uma-btn-soft text-[#48584E] dark:text-[#D4D4D8]'
               }`}
             >
               <Info className="w-4 h-4" />
@@ -1789,7 +1745,7 @@ export default function AppUI() {
         {/* NAVEGAÇÃO RESPONSIVA PARA TELAS MENORES */}
         <nav
           aria-label="Navegação mobile"
-          className="lg:hidden border-t border-[#E8EDE4] dark:border-[#24342C] px-3 py-1.5 flex items-center gap-1 overflow-x-auto bg-[#FAF9F4] dark:bg-[#101A15]"
+          className="lg:hidden border-t border-[#E4E6DA] dark:border-[#26262C] px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto bg-[#F8F6F0]/92 dark:bg-[#111113]/95"
         >
           {navItems.map((tab) => {
             const Icon = tab.icon;
@@ -1799,10 +1755,10 @@ export default function AppUI() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors shrink-0 ${
                   active
-                    ? 'bg-[#22A85B] text-white shadow-sm'
-                    : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2] hover:bg-white dark:hover:bg-[#1C2A23]'
+                    ? 'bg-[#20A85B] text-white shadow-sm'
+                    : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6] hover:bg-white dark:hover:bg-[#202025]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1829,7 +1785,7 @@ export default function AppUI() {
                 <button
                   type="button"
                   onClick={handleUndoDelete}
-                  className="px-3 py-1 rounded-xl bg-white dark:bg-[#1B2922] border border-emerald-400 dark:border-emerald-500/50 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 font-bold"
+                  className="px-3 py-1 rounded-xl bg-white dark:bg-[#202025] border border-emerald-400 dark:border-emerald-500/50 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 font-bold"
                 >
                   Desfazer
                 </button>
@@ -1837,7 +1793,7 @@ export default function AppUI() {
               <button
                 type="button"
                 onClick={() => setStatusBanner(null)}
-                className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1940,15 +1896,6 @@ export default function AppUI() {
             skillRoleFilter={skillRoleFilter}
             setSkillRoleFilter={setSkillRoleFilter}
             handleSelectBuildUma={handleSelectBuildUma}
-            copiedUmaMoeKey={copiedUmaMoeKey}
-            handleCopyUmaMoeId={handleCopyUmaMoeId}
-            savedTrainerIds={savedTrainerIds}
-            trainerIdDraft={trainerIdDraft}
-            setTrainerIdDraft={setTrainerIdDraft}
-            trainerNoteDraft={trainerNoteDraft}
-            setTrainerNoteDraft={setTrainerNoteDraft}
-            handleSaveTrainerId={handleSaveTrainerId}
-            handleRemoveTrainerId={handleRemoveTrainerId}
           />
         )}
 
@@ -2064,6 +2011,45 @@ export default function AppUI() {
           />
         )}
       </main>
+
+      <footer className="mt-auto border-t border-[#DCE0D2] dark:border-[#28282E] bg-[#FAF8F2]/85 dark:bg-[#121215]/90">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#66776C] dark:text-[#A1A1AA]">
+          <span className="inline-flex items-center gap-2 font-semibold">
+            <CarotLabsLogo size="sm" />
+            <span>· Academia Tracen · Otimizador Global</span>
+          </span>
+          <div className="flex flex-wrap items-center gap-4 font-semibold">
+            <button
+              type="button"
+              onClick={() => setActiveTab('inventory')}
+              className="hover:text-[#1C261F] dark:hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+            >
+              Inventário
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('build')}
+              className="hover:text-[#1C261F] dark:hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+            >
+              Simulador
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('scenarios')}
+              className="hover:text-[#1C261F] dark:hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+            >
+              Cenários
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('info')}
+              className="hover:text-[#1C261F] dark:hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+            >
+              Fontes &amp; Banco
+            </button>
+          </div>
+        </div>
+      </footer>
 
       <InventoryModals
         repo={repo}

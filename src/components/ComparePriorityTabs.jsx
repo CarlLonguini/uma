@@ -80,7 +80,7 @@ export function CompareTab({
       return 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-500/40';
     if (tier === 'B')
       return 'bg-sky-50 text-sky-800 border-sky-300 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-500/40';
-    return 'bg-[#F3F4EF] text-[#5D6B62] border-[#DCE4D7] dark:bg-[#19261F] dark:text-[#96A99D] dark:border-[#2F4338]';
+    return 'bg-[#F1EFE6] text-[#48584E] border-[#DCE0D2] dark:bg-[#202025] dark:text-[#D4D4D8] dark:border-[#303038]';
   };
 
   const eventToneClass = (tone) => {
@@ -92,7 +92,7 @@ export function CompareTab({
       return 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-500/40';
     if (tone === 'rose')
       return 'bg-rose-50 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-500/40';
-    return 'bg-[#F3F4EF] text-[#5D6B62] border-[#DCE4D7] dark:bg-[#19261F] dark:text-[#96A99D] dark:border-[#2F4338]';
+    return 'bg-[#F1EFE6] text-[#48584E] border-[#DCE0D2] dark:bg-[#202025] dark:text-[#D4D4D8] dark:border-[#303038]';
   };
 
   const goldBadgeFor = (ev) => {
@@ -231,23 +231,23 @@ export function CompareTab({
     <div className="space-y-6">
       <div className="flex flex-wrap justify-between items-start gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+          <h2 className="text-2xl font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
             Cartas, Meta &amp; Guia de Upgrades
           </h2>
-          <p className="text-[#5D6B62] dark:text-[#96A99D] text-sm">
+          <p className="text-[#48584E] dark:text-[#D4D4D8] text-sm">
             Compare cartas SSR/SR/R, explore a tier list do meta e veja o que despertar, upar e
             buscar com base no seu inventário.
           </p>
         </div>
 
-        <div className="flex flex-wrap bg-white dark:bg-[#15201B] p-1.5 rounded-2xl border border-[#DCE4D7] dark:border-[#2A3C33] gap-1 shadow-sm">
+        <div className="flex flex-wrap bg-white dark:bg-[#18181B] p-1.5 rounded-2xl border border-[#DCE0D2] dark:border-[#2B2B31] gap-1 shadow-sm">
           <button
             type="button"
             onClick={() => setCompareMode('cards')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
               compareMode === 'cards'
                 ? 'bg-[#0284C7] text-white shadow-sm'
-                : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
             }`}
           >
             Analisar &amp; Comparar Cartas
@@ -258,7 +258,7 @@ export function CompareTab({
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
               compareMode === 'meta'
                 ? 'bg-[#0284C7] text-white shadow-sm'
-                : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
             }`}
           >
             Tier List &amp; Duelo de Skills
@@ -269,7 +269,7 @@ export function CompareTab({
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
               compareMode === 'upgrades'
                 ? 'bg-[#E02E78] text-white shadow-sm'
-                : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
             }`}
           >
             Guia de Upgrades{pendingUpgradesCount > 0 ? ` (${pendingUpgradesCount})` : ''}
@@ -279,13 +279,13 @@ export function CompareTab({
 
       {compareMode !== 'upgrades' && (
         <div className="uma-panel p-4 flex flex-wrap items-center gap-3">
-          <div className="text-xs font-extrabold text-[#5D6B62] dark:text-[#96A99D] uppercase mr-1">
+          <div className="text-xs font-extrabold text-[#48584E] dark:text-[#D4D4D8] uppercase mr-1">
             Filtro de Corrida (Meta):
           </div>
           <select
             value={compareDistance}
             onChange={(e) => setCompareDistance(e.target.value)}
-            className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-2 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#0284C7]"
+            className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-3 py-2 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#0284C7]"
           >
             <option value="ALL">Todas Distâncias</option>
             <option value="Sprint">Sprint (~1200m)</option>
@@ -296,7 +296,7 @@ export function CompareTab({
           <select
             value={compareStyle}
             onChange={(e) => setCompareStyle(e.target.value)}
-            className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-2 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#0284C7]"
+            className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-3 py-2 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#0284C7]"
           >
             <option value="ALL">Todas Estratégias</option>
             <option value="FrontRunner">Front Runner</option>
@@ -304,7 +304,7 @@ export function CompareTab({
             <option value="LateBloomer">Late Bloomer</option>
             <option value="EndRunner">End Runner</option>
           </select>
-          <span className="text-xs text-[#5D6B62] dark:text-[#96A99D] ml-auto">
+          <span className="text-xs text-[#48584E] dark:text-[#D4D4D8] ml-auto">
             As notas das skills se ajustam automaticamente à distância e estratégia selecionadas.
           </span>
         </div>
@@ -324,7 +324,7 @@ export function CompareTab({
           {evalA && evalB && (
             <div className="uma-panel p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] uppercase">
+                <div className="flex items-center gap-2 text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6] uppercase">
                   <Scale className="w-4 h-4 text-[#0284C7] dark:text-sky-400" />
                   <span>Veredito Completo: Atributos + Skills + Eventos &amp; Energia</span>
                 </div>
@@ -347,10 +347,10 @@ export function CompareTab({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
                 <div className="uma-subpanel p-3 space-y-1">
-                  <div className="text-[10px] font-bold uppercase text-[#5D6B62] dark:text-[#96A99D]">
+                  <div className="text-[10px] font-bold uppercase text-[#48584E] dark:text-[#D4D4D8]">
                     Treino / Atributos ({distanceForPower})
                   </div>
-                  <div className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                  <div className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                     <span className="text-[#B91C5C] dark:text-pink-300">{evalA.powerScore}</span>
                     {' vs '}
                     <span className="text-[#0369A1] dark:text-sky-300">{evalB.powerScore}</span>
@@ -365,10 +365,10 @@ export function CompareTab({
                 </div>
 
                 <div className="uma-subpanel p-3 space-y-1">
-                  <div className="text-[10px] font-bold uppercase text-[#5D6B62] dark:text-[#96A99D]">
+                  <div className="text-[10px] font-bold uppercase text-[#48584E] dark:text-[#D4D4D8]">
                     Melhor Skill
                   </div>
-                  <div className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                  <div className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                     <span className="text-[#B91C5C] dark:text-pink-300">{bestSkillScoreA}</span>
                     {' vs '}
                     <span className="text-[#0369A1] dark:text-sky-300">{bestSkillScoreB}</span>
@@ -383,10 +383,10 @@ export function CompareTab({
                 </div>
 
                 <div className="uma-subpanel p-3 space-y-1">
-                  <div className="text-[10px] font-bold uppercase text-[#5D6B62] dark:text-[#96A99D]">
+                  <div className="text-[10px] font-bold uppercase text-[#48584E] dark:text-[#D4D4D8]">
                     Eventos &amp; Energia
                   </div>
-                  <div className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                  <div className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                     <span className="text-[#B91C5C] dark:text-pink-300">
                       {evalA.eventEval.eventEnergyScore}
                     </span>
@@ -405,10 +405,10 @@ export function CompareTab({
                 </div>
 
                 <div className="uma-subpanel p-3 space-y-1">
-                  <div className="text-[10px] font-bold uppercase text-[#5D6B62] dark:text-[#96A99D]">
+                  <div className="text-[10px] font-bold uppercase text-[#48584E] dark:text-[#D4D4D8]">
                     Energia &amp; RNG da Gold Skill
                   </div>
-                  <div className="text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2]">
+                  <div className="text-[11px] font-bold text-[#1C261F] dark:text-[#F4F4F6]">
                     A:{' '}
                     <span
                       className={
@@ -431,7 +431,7 @@ export function CompareTab({
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2]">
+                  <div className="text-[11px] font-bold text-[#1C261F] dark:text-[#F4F4F6]">
                     B:{' '}
                     <span
                       className={
@@ -486,8 +486,8 @@ export function CompareTab({
                 ];
 
                 return (
-                  <div className="pt-2.5 border-t border-[#E3E9DE] dark:border-[#2D4036] space-y-2">
-                    <div className="text-[10px] font-extrabold uppercase text-[#5D6B62] dark:text-[#96A99D]">
+                  <div className="pt-2.5 border-t border-[#DCE0D2] dark:border-[#2B2B31] space-y-2">
+                    <div className="text-[10px] font-extrabold uppercase text-[#48584E] dark:text-[#D4D4D8]">
                       Comparativo Direto de Status da Carta (A vs B)
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
@@ -501,7 +501,7 @@ export function CompareTab({
                             key={row.label}
                             className="uma-subpanel px-2.5 py-2 flex flex-col gap-0.5"
                           >
-                            <span className="text-[10px] font-bold text-[#6E7C73] dark:text-[#8BA093] truncate">
+                            <span className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] truncate">
                               {row.label}
                             </span>
                             <div className="font-extrabold tabular-nums flex items-center gap-1 flex-wrap">
@@ -509,17 +509,17 @@ export function CompareTab({
                                 className={
                                   aWins
                                     ? 'text-[#B91C5C] dark:text-pink-300 underline decoration-pink-400/60'
-                                    : 'text-[#47554D] dark:text-[#CBD7CE]'
+                                    : 'text-[#48584E] dark:text-[#D4D4D8]'
                                 }
                               >
                                 {valA}
                               </span>
-                              <span className="text-[#9AA69E] dark:text-[#6D8275] text-[10px]">vs</span>
+                              <span className="text-[#819087] dark:text-[#9CA3AF] text-[10px]">vs</span>
                               <span
                                 className={
                                   bWins
                                     ? 'text-[#0369A1] dark:text-sky-300 underline decoration-sky-400/60'
-                                    : 'text-[#47554D] dark:text-[#CBD7CE]'
+                                    : 'text-[#48584E] dark:text-[#D4D4D8]'
                                 }
                               >
                                 {valB}
@@ -576,7 +576,7 @@ export function CompareTab({
 
               return (
                 <div key={slot.label} className="uma-panel p-5 space-y-4">
-                  <label className="text-xs font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block">
+                  <label className="text-xs font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase block">
                     {slot.label}
                   </label>
                   <SupportCardDropdown
@@ -603,7 +603,7 @@ export function CompareTab({
                         <div className={`text-lg font-extrabold truncate ${slot.accent}`}>
                           {master?.name}
                         </div>
-                        <div className="text-xs text-[#5D6B62] dark:text-[#96A99D] flex items-center gap-1.5 flex-wrap mt-0.5">
+                        <div className="text-xs text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1.5 flex-wrap mt-0.5">
                           {master?.cardType && <SupportTypeIcon type={master.cardType} size="xs" />}
                           <span
                             className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${getRarityBadgeClass(
@@ -640,60 +640,60 @@ export function CompareTab({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs pt-2.5 border-t border-[#E3E9DE] dark:border-[#2D4036]">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs pt-2.5 border-t border-[#DCE0D2] dark:border-[#2B2B31]">
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Friendship</span>
-                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Friendship</span>
+                        <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                           {lbStats.friendshipBonus || 0}%
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Special Prio</span>
-                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Special Prio</span>
+                        <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                           {lbStats.specialtyRate || 0}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Training Eff</span>
-                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Training Eff</span>
+                        <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                           {lbStats.trainingBonus || 0}%
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Mood Effect</span>
-                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Mood Effect</span>
+                        <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                           {lbStats.moodEffect || 0}%
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Gauge Inicial</span>
-                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Gauge Inicial</span>
+                        <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                           {lbStats.initialStatGauge || 0}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Hint Lv</span>
-                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Hint Lv</span>
+                        <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                           +{lbStats.hintLevelBonus || 0}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Race Bonus</span>
-                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Race Bonus</span>
+                        <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                           {lbStats.raceBonus || 0}%
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Fan Bonus</span>
-                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Fan Bonus</span>
+                        <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                           {lbStats.fanBonus || 0}%
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">
                           Stat / SP Bonus
                         </span>
-                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                        <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                           {(() => {
                             const entries = Object.entries(lbStats.statBonus || {}).filter(
                               ([, val]) => (Number(val) || 0) > 0
@@ -708,7 +708,7 @@ export function CompareTab({
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">
                           Power ({distanceForPower})
                         </span>
                         <span className="font-black text-amber-700 dark:text-amber-300 tabular-nums">{score} pts</span>
@@ -719,7 +719,7 @@ export function CompareTab({
                   {slot.cardEval?.eventEval && (
                     <div className="uma-subpanel p-3.5 space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                           <BatteryCharging className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                           <span>Eventos, Energia &amp; RNG da Gold</span>
                         </div>
@@ -759,9 +759,9 @@ export function CompareTab({
                         </div>
                       )}
 
-                      <div className="grid grid-cols-3 gap-2 text-[11px] pt-2 border-t border-[#E3E9DE] dark:border-[#2D4036]">
+                      <div className="grid grid-cols-3 gap-2 text-[11px] pt-2 border-t border-[#DCE0D2] dark:border-[#2B2B31]">
                         <div>
-                          <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">
+                          <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">
                             Pior Perda
                           </span>
                           <span
@@ -779,7 +779,7 @@ export function CompareTab({
                           </span>
                         </div>
                         <div>
-                          <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">
+                          <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">
                             Ganho em Eventos
                           </span>
                           <span className="font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">
@@ -787,10 +787,10 @@ export function CompareTab({
                           </span>
                         </div>
                         <div>
-                          <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">
+                          <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">
                             Humor / Max
                           </span>
-                          <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                          <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                             {slot.cardEval.eventEval.summary.moodBoostEvents} Humor ·{' '}
                             {slot.cardEval.eventEval.summary.maxEnergyEvents} Max
                           </span>
@@ -832,7 +832,7 @@ export function CompareTab({
                       )}
 
                       {slot.cardEval.eventEval.highlights.length > 0 && (
-                        <ul className="space-y-0.5 text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                        <ul className="space-y-0.5 text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
                           {slot.cardEval.eventEval.highlights.slice(0, 3).map((hl) => (
                             <li key={hl} className="flex items-start gap-1.5">
                               <span className="text-emerald-600 dark:text-emerald-400 font-bold">•</span>
@@ -849,7 +849,7 @@ export function CompareTab({
                       {sa.bestSkill ? (
                         <div className="uma-skill-gold rounded-2xl p-3.5 space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/90 dark:bg-[#15201B]/90 text-[#157A3F] dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40">
+                            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/90 dark:bg-[#18181B]/90 text-[#157A3F] dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40">
                               Melhor Skill desta Carta ({master?.rarity})
                             </span>
                             <span
@@ -876,7 +876,7 @@ export function CompareTab({
                           </div>
                         </div>
                       ) : (
-                        <div className="uma-subpanel p-3 text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                        <div className="uma-subpanel p-3 text-xs text-[#48584E] dark:text-[#D4D4D8]">
                           Esta carta (Friend/Group) não possui hints de skills de corrida — seu
                           valor vem dos eventos de cenário, energia e bônus de treino.
                         </div>
@@ -898,20 +898,20 @@ export function CompareTab({
                                   sk.rank === 1
                                     ? 'bg-[#EEF8F2] border-emerald-300 dark:bg-emerald-950/45 dark:border-emerald-500/40'
                                     : sk.compatible
-                                      ? 'bg-[#FAF9F4] border-[#DCE4D7] dark:bg-[#1B2922] dark:border-[#2D4036]'
-                                      : 'bg-[#F3F4EF] border-[#E3E7DF] dark:bg-[#16211B] dark:border-[#24342C] opacity-65'
+                                      ? 'bg-[#F8F6F0] border-[#DCE0D2] dark:bg-[#202025] dark:border-[#2B2B31]'
+                                      : 'bg-[#F1EFE6] border-[#E3E7DF] dark:bg-[#1C261F] dark:border-[#24342C] opacity-65'
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-2">
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="text-[10px] font-black text-[#6E7C73] dark:text-[#8BA093] w-5 shrink-0">
+                                    <span className="text-[10px] font-black text-[#66776C] dark:text-[#A1A1AA] w-5 shrink-0">
                                       #{sk.rank}
                                     </span>
                                     <span
                                       className={`font-bold truncate ${
                                         sk.isGold
                                           ? 'text-amber-800 dark:text-amber-300'
-                                          : 'text-[#24302A] dark:text-[#F1F5F2]'
+                                          : 'text-[#1C261F] dark:text-[#F4F4F6]'
                                       }`}
                                     >
                                       {sk.skillName}
@@ -925,7 +925,7 @@ export function CompareTab({
                                     >
                                       {sk.tier}
                                     </span>
-                                    <span className="text-[11px] font-black text-[#24302A] dark:text-[#F1F5F2] w-12 text-right tabular-nums">
+                                    <span className="text-[11px] font-black text-[#1C261F] dark:text-[#F4F4F6] w-12 text-right tabular-nums">
                                       {sk.metaScore} pts
                                     </span>
                                   </div>
@@ -944,7 +944,7 @@ export function CompareTab({
                                   />
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2 text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+                                <div className="flex items-center justify-between gap-2 text-[10px] text-[#48584E] dark:text-[#D4D4D8]">
                                   <span>
                                     {sk.role} ·{' '}
                                     {sk.compatible
@@ -984,17 +984,17 @@ export function CompareTab({
                         {slot.cardEval.eventEval.events.map((ev, evIdx) => (
                           <div
                             key={`${ev.title}_${evIdx}`}
-                            className="p-2.5 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2D4036] space-y-1.5 text-xs"
+                            className="p-2.5 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2B2B31] space-y-1.5 text-xs"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                              <span className="font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                 {ev.title.replace(/\\n/g, ' ')}
                               </span>
                               <span
                                 className={`text-[10px] font-black px-1.5 py-0.5 rounded-md border shrink-0 ${
                                   ev.kind === 'chain'
                                     ? 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-500/40'
-                                    : 'bg-[#F3F4EF] text-[#5D6B62] border-[#DCE4D7] dark:bg-[#15201B] dark:text-[#96A99D] dark:border-[#2F4338]'
+                                    : 'bg-[#F1EFE6] text-[#48584E] border-[#DCE0D2] dark:bg-[#18181B] dark:text-[#D4D4D8] dark:border-[#303038]'
                                 }`}
                               >
                                 {ev.kind === 'chain' ? 'Chain' : 'Comum'}
@@ -1005,10 +1005,10 @@ export function CompareTab({
                               {(ev.choices || []).map((ch, chIdx) => (
                                 <div
                                   key={`${ev.title}_${chIdx}`}
-                                  className="flex flex-wrap items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-white dark:bg-[#15201B] border border-[#E5EBE1] dark:border-[#2A3C33] text-[11px]"
+                                  className="flex flex-wrap items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-white dark:bg-[#18181B] border border-[#E5EBE1] dark:border-[#2B2B31] text-[11px]"
                                 >
-                                  <span className="font-semibold text-[#5D6B62] dark:text-[#96A99D]">
-                                    <span className="font-bold text-[#24302A] dark:text-[#F1F5F2]">
+                                  <span className="font-semibold text-[#48584E] dark:text-[#D4D4D8]">
+                                    <span className="font-bold text-[#1C261F] dark:text-[#F4F4F6]">
                                       {ch.option}
                                     </span>
                                     {ch.endsChain && (
@@ -1052,7 +1052,7 @@ export function CompareTab({
                                       </span>
                                     )}
                                     {ch.energy === 0 && ch.maxEnergy === 0 && ch.mood === 0 && (
-                                      <span className="text-[#6E7C73] dark:text-[#8BA093]">
+                                      <span className="text-[#66776C] dark:text-[#A1A1AA]">
                                         Energia neutra
                                       </span>
                                     )}
@@ -1096,7 +1096,7 @@ export function CompareTab({
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                         eventConditionFilter === tab.id
                           ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2F4338] hover:border-emerald-400'
+                          : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#303038] hover:border-emerald-400'
                       }`}
                     >
                       {tab.label}
@@ -1108,7 +1108,7 @@ export function CompareTab({
                   <select
                     value={eventRarityFilter}
                     onChange={(e) => setEventRarityFilter(e.target.value)}
-                    className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                    className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                   >
                     <option value="ALL">Todas Raridades</option>
                     <option value="SSR">Apenas SSR</option>
@@ -1118,7 +1118,7 @@ export function CompareTab({
                   <select
                     value={eventTypeFilter}
                     onChange={(e) => setEventTypeFilter(e.target.value)}
-                    className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                    className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                   >
                     <option value="ALL">Todos Tipos</option>
                     <option value="Speed">Speed</option>
@@ -1141,7 +1141,7 @@ export function CompareTab({
                       className="uma-subpanel p-3 flex flex-wrap items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <span className="text-xs font-black text-[#6E7C73] dark:text-[#8BA093] w-7 shrink-0 tabular-nums">
+                        <span className="text-xs font-black text-[#66776C] dark:text-[#A1A1AA] w-7 shrink-0 tabular-nums">
                           #{idx + 1}
                         </span>
                         <SupportCardThumb
@@ -1152,7 +1152,7 @@ export function CompareTab({
                         />
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-extrabold text-sm text-[#24302A] dark:text-[#F1F5F2] truncate">
+                            <span className="font-extrabold text-sm text-[#1C261F] dark:text-[#F4F4F6] truncate">
                               {item.master.name}
                             </span>
                             <span
@@ -1162,7 +1162,7 @@ export function CompareTab({
                             >
                               {item.master.rarity}
                             </span>
-                            <span className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D] flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1">
                               <SupportTypeIcon type={item.master.cardType} size="xs" />
                               {item.master.cardType}
                             </span>
@@ -1170,7 +1170,7 @@ export function CompareTab({
                               className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${
                                 item.owned
                                   ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-500/30'
-                                  : 'bg-[#F3F4EF] text-[#5D6B62] border-[#DCE4D7] dark:bg-[#15201B] dark:text-[#96A99D] dark:border-[#2F4338]'
+                                  : 'bg-[#F1EFE6] text-[#48584E] border-[#DCE0D2] dark:bg-[#18181B] dark:text-[#D4D4D8] dark:border-[#303038]'
                               }`}
                             >
                               {item.owned ? `No Inventário (${item.effectiveUncap}LB)` : 'Simulação MLB'}
@@ -1223,7 +1223,7 @@ export function CompareTab({
                               </span>
                             )}
                             {item.skillAnalysis?.bestSkill && (
-                              <span className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                              <span className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                                 · Skill: {item.skillAnalysis.bestSkill.skillName} (
                                 {item.skillAnalysis.bestSkill.tier})
                               </span>
@@ -1251,20 +1251,20 @@ export function CompareTab({
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="grid grid-cols-3 gap-2.5 text-center text-[10px] tabular-nums">
                           <div>
-                            <div className="text-[#6E7C73] dark:text-[#8BA093] font-bold">Treino</div>
+                            <div className="text-[#66776C] dark:text-[#A1A1AA] font-bold">Treino</div>
                             <div className="font-black text-amber-700 dark:text-amber-300">
                               {item.powerScore}
                             </div>
                           </div>
                           <div>
-                            <div className="text-[#6E7C73] dark:text-[#8BA093] font-bold">Eventos</div>
+                            <div className="text-[#66776C] dark:text-[#A1A1AA] font-bold">Eventos</div>
                             <div className="font-black text-emerald-700 dark:text-emerald-300">
                               {ev.eventEnergyScore}
                             </div>
                           </div>
                           <div>
-                            <div className="text-[#6E7C73] dark:text-[#8BA093] font-bold">Geral</div>
-                            <div className="font-black text-[#24302A] dark:text-[#F1F5F2]">
+                            <div className="text-[#66776C] dark:text-[#A1A1AA] font-bold">Geral</div>
+                            <div className="font-black text-[#1C261F] dark:text-[#F4F4F6]">
                               {item.overallScore}
                             </div>
                           </div>
@@ -1330,11 +1330,11 @@ export function CompareTab({
                     className={`p-4 rounded-2xl border space-y-3 ${
                       side.isWinner
                         ? 'bg-[#EEF8F2] border-[#22A85B] dark:bg-emerald-950/45 dark:border-emerald-500'
-                        : 'bg-[#FAF9F4] border-[#DCE4D7] dark:bg-[#1B2922] dark:border-[#2D4036]'
+                        : 'bg-[#F8F6F0] border-[#DCE0D2] dark:bg-[#202025] dark:border-[#2B2B31]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                      <span className="text-xs font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                         {side.label}
                       </span>
                       {side.isWinner && (
@@ -1347,7 +1347,7 @@ export function CompareTab({
                     <select
                       value={side.value}
                       onChange={(e) => side.onChange(e.target.value)}
-                      className="w-full bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-2 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#0284C7]"
+                      className="w-full bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-3 py-2 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#0284C7]"
                     >
                       {allMetaSkillNames.map((name) => (
                         <option key={name} value={name}>
@@ -1369,27 +1369,27 @@ export function CompareTab({
                       </span>
                     </div>
 
-                    <p className="text-xs text-[#47554D] dark:text-[#CBD7CE] leading-snug">{side.data.reason}</p>
+                    <p className="text-xs text-[#48584E] dark:text-[#D4D4D8] leading-snug">{side.data.reason}</p>
 
                     <div className="grid grid-cols-3 gap-2 text-[11px] pt-2 border-t border-black/5 dark:border-white/10">
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Categoria</span>
-                        <span className="font-bold text-[#24302A] dark:text-[#F1F5F2]">{side.data.role}</span>
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Categoria</span>
+                        <span className="font-bold text-[#1C261F] dark:text-[#F4F4F6]">{side.data.role}</span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Distâncias</span>
-                        <span className="font-bold text-[#24302A] dark:text-[#F1F5F2]">
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Distâncias</span>
+                        <span className="font-bold text-[#1C261F] dark:text-[#F4F4F6]">
                           {side.data.distancesLabel}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Estratégias</span>
-                        <span className="font-bold text-[#24302A] dark:text-[#F1F5F2]">{side.data.stylesLabel}</span>
+                        <span className="text-[#66776C] dark:text-[#A1A1AA] font-bold block">Estratégias</span>
+                        <span className="font-bold text-[#1C261F] dark:text-[#F4F4F6]">{side.data.stylesLabel}</span>
                       </div>
                     </div>
 
                     <div className="space-y-1 pt-2 border-t border-black/5 dark:border-white/10">
-                      <div className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                      <div className="text-[10px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                         {side.data.isEvolved
                           ? 'Skill Aprimorada (Global) · Origem'
                           : `Cartas que fornecem esta skill (${side.data.sources.length})`}
@@ -1401,7 +1401,7 @@ export function CompareTab({
                             {(side.data.evoUmas || []).join(', ')}
                           </div>
                           {side.data.evoConditions && (
-                            <div className="text-[#47554D] dark:text-[#CBD7CE]">
+                            <div className="text-[#48584E] dark:text-[#D4D4D8]">
                               Requisito: {side.data.evoConditions}
                             </div>
                           )}
@@ -1419,7 +1419,7 @@ export function CompareTab({
                             </span>
                           ))}
                           {side.data.sources.length > 8 && (
-                            <span className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] px-1 py-0.5">
+                            <span className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] px-1 py-0.5">
                               +{side.data.sources.length - 8} cartas
                             </span>
                           )}
@@ -1449,13 +1449,13 @@ export function CompareTab({
 
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-2.5 top-2" />
+                  <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-2.5 top-2" />
                   <input
                     type="text"
                     value={metaSkillSearch}
                     onChange={(e) => setMetaSkillSearch(e.target.value)}
                     placeholder="Buscar skill, Uma ou carta..."
-                    className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-[#0284C7]"
+                    className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6] placeholder:text-[#738379] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#0284C7]"
                   />
                 </div>
 
@@ -1469,7 +1469,7 @@ export function CompareTab({
                         ? rar === 'EVOLVED'
                           ? 'bg-[#E02E78] text-white border-[#B91C5C]'
                           : 'bg-[#0284C7] text-white border-[#075985]'
-                        : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2F4338] hover:border-[#A8B6A2] dark:hover:border-[#496557]'
+                        : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#303038] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                     }`}
                   >
                     {rar === 'ALL'
@@ -1483,7 +1483,7 @@ export function CompareTab({
                 <select
                   value={metaRoleFilter}
                   onChange={(e) => setMetaRoleFilter(e.target.value)}
-                  className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                  className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                 >
                   <option value="ALL">Todas as Categorias</option>
                   <option value="Velocidade">Velocidade (Speed)</option>
@@ -1536,7 +1536,7 @@ export function CompareTab({
                   <div className="text-[11px] opacity-85 leading-snug">{sk.reason}</div>
 
                   <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                    <span className="px-2 py-0.5 rounded-md bg-white/80 dark:bg-[#15201B]/80 text-[#47554D] dark:text-[#CBD7CE] border border-black/10 dark:border-white/10 font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-white/80 dark:bg-[#18181B]/80 text-[#48584E] dark:text-[#D4D4D8] border border-black/10 dark:border-white/10 font-bold">
                       {sk.role}
                     </span>
                     {sk.isEvolved && (
@@ -1555,7 +1555,7 @@ export function CompareTab({
                       </span>
                     )}
                     {sk.rarityCounts.R > 0 && (
-                      <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#15201B] text-[#5D6B62] dark:text-[#96A99D] border border-[#DCE4D7] dark:border-[#2F4338] font-bold">
+                      <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#18181B] text-[#48584E] dark:text-[#D4D4D8] border border-[#DCE0D2] dark:border-[#303038] font-bold">
                         R: {sk.rarityCounts.R}
                       </span>
                     )}
@@ -1584,7 +1584,7 @@ export function CompareTab({
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
                           compareSkillA === sk.skillName
                             ? 'bg-[#E02E78] text-white border-[#B91C5C]'
-                            : 'bg-white dark:bg-[#15201B] text-[#47554D] dark:text-[#CBD7CE] border-[#D4DDD0] dark:border-[#33483D] hover:border-[#E02E78]'
+                            : 'bg-white dark:bg-[#18181B] text-[#48584E] dark:text-[#D4D4D8] border-[#C7CEBE] dark:border-[#3B3B44] hover:border-[#E02E78]'
                         }`}
                       >
                         Skill A
@@ -1595,7 +1595,7 @@ export function CompareTab({
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
                           compareSkillB === sk.skillName
                             ? 'bg-[#0284C7] text-white border-[#075985]'
-                            : 'bg-white dark:bg-[#15201B] text-[#47554D] dark:text-[#CBD7CE] border-[#D4DDD0] dark:border-[#33483D] hover:border-[#0284C7]'
+                            : 'bg-white dark:bg-[#18181B] text-[#48584E] dark:text-[#D4D4D8] border-[#C7CEBE] dark:border-[#3B3B44] hover:border-[#0284C7]'
                         }`}
                       >
                         Skill B
@@ -1683,7 +1683,7 @@ export function PriorityTab({
     if (tier === 'MAX') {
       return 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-500/40';
     }
-    return 'bg-[#FAF9F4] text-[#47554D] border-[#D4DDD0] dark:bg-[#1B2922] dark:text-[#CBD7CE] dark:border-[#33483D]';
+    return 'bg-[#F8F6F0] text-[#48584E] border-[#C7CEBE] dark:bg-[#202025] dark:text-[#D4D4D8] dark:border-[#3B3B44]';
   };
 
   const coverageTypes = ['Speed', 'Stamina', 'Power', 'Guts', 'Wisdom', 'Friend', 'Group'];
@@ -1693,10 +1693,10 @@ export function PriorityTab({
       {!embedded && (
         <div className="flex flex-wrap justify-between items-start gap-4">
           <div>
-            <h2 className="text-2xl font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+            <h2 className="text-2xl font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
               Guia de Upgrades &amp; Prioridades (Baseado no Seu Inventário)
             </h2>
-            <p className="text-[#5D6B62] dark:text-[#96A99D] text-sm">
+            <p className="text-[#48584E] dark:text-[#D4D4D8] text-sm">
               Análise automática de todas as suas {summary.ownedUmasCount || 0} cavalinhas e{' '}
               {summary.ownedCardsCount || 0} cartas: o que despertar, quais cartas upar e quais
               buscar no meta.
@@ -1708,55 +1708,55 @@ export function PriorityTab({
       {/* RESUMO DO INVENTÁRIO */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="uma-panel p-4 space-y-1">
-          <div className="text-[11px] font-bold text-[#6E7C73] dark:text-[#8BA093] uppercase">
+          <div className="text-[11px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase">
             Despertar Pendente
           </div>
           <div className="text-2xl font-black text-[#B91C5C] dark:text-pink-300 tabular-nums">
             {summary.pendingUmaUpgradesCount || 0}
-            <span className="text-xs font-bold text-[#6E7C73] dark:text-[#8BA093] ml-1.5">
+            <span className="text-xs font-bold text-[#66776C] dark:text-[#A1A1AA] ml-1.5">
               / {summary.ownedUmasCount || 0} Umas
             </span>
           </div>
-          <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
             Foco da conta: {summary.dominantDistance || 'Mile'} · {summary.dominantStyle || 'Front Runner'}
           </div>
         </div>
 
         <div className="uma-panel p-4 space-y-1">
-          <div className="text-[11px] font-bold text-[#6E7C73] dark:text-[#8BA093] uppercase">
+          <div className="text-[11px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase">
             Cartas Abaixo do Nível Cap
           </div>
           <div className="text-2xl font-black text-[#0284C7] dark:text-sky-300 tabular-nums">
             {summary.pendingCardLevelCount || 0}
-            <span className="text-xs font-bold text-[#6E7C73] dark:text-[#8BA093] ml-1.5">
+            <span className="text-xs font-bold text-[#66776C] dark:text-[#A1A1AA] ml-1.5">
               para upar já
             </span>
           </div>
-          <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
             Ganho imediato sem precisar de cópias
           </div>
         </div>
 
         <div className="uma-panel p-4 space-y-1">
-          <div className="text-[11px] font-bold text-[#6E7C73] dark:text-[#8BA093] uppercase">
+          <div className="text-[11px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase">
             Cartas para Uncap (LB)
           </div>
           <div className="text-2xl font-black text-amber-700 dark:text-amber-300 tabular-nums">
             {summary.pendingCardUncapCount || 0}
-            <span className="text-xs font-bold text-[#6E7C73] dark:text-[#8BA093] ml-1.5">
+            <span className="text-xs font-bold text-[#66776C] dark:text-[#A1A1AA] ml-1.5">
               abaixo de MLB
             </span>
           </div>
-          <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
             Priorize 3LB/MLB nas titulares do deck
           </div>
         </div>
 
         <div className="uma-panel p-4 space-y-1">
-          <div className="text-[11px] font-bold text-[#6E7C73] dark:text-[#8BA093] uppercase">
+          <div className="text-[11px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase">
             Tipo Mais Carente
           </div>
-          <div className="text-xl font-black text-[#24302A] dark:text-[#F1F5F2] flex items-center gap-2">
+          <div className="text-xl font-black text-[#1C261F] dark:text-[#F4F4F6] flex items-center gap-2">
             {summary.weakestType ? (
               <>
                 <SupportTypeIcon type={summary.weakestType.type} size="xs" />
@@ -1766,7 +1766,7 @@ export function PriorityTab({
               <span>Balanceado</span>
             )}
           </div>
-          <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
             {summary.weakestType
               ? `${summary.weakestType.count} carta(s) · ${summary.weakestType.mlbCount} MLB`
               : 'Adicione cartas para analisar'}
@@ -1798,7 +1798,7 @@ export function PriorityTab({
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                     umaFilter === tab.id
                       ? 'bg-[#E02E78] text-white border-[#B91C5C]'
-                      : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2A3C33]'
+                      : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31]'
                   }`}
                 >
                   {tab.label}
@@ -1807,20 +1807,20 @@ export function PriorityTab({
             </div>
 
             <div className="relative min-w-[200px]">
-              <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-2.5 top-2" />
+              <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-2.5 top-2" />
               <input
                 type="text"
                 value={umaSearch}
                 onChange={(e) => setUmaSearch(e.target.value)}
                 placeholder="Buscar cavalinha ou skill..."
-                className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-[#E02E78]"
+                className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6] placeholder:text-[#738379] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#E02E78]"
               />
             </div>
           </div>
 
           {umaList.length === 0 ? (
             <div className="uma-subpanel p-6 text-center space-y-3">
-              <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+              <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                 Nenhuma cavalinha cadastrada no inventário ainda.
               </p>
               {onOpenAddModal && (
@@ -1834,7 +1834,7 @@ export function PriorityTab({
               )}
             </div>
           ) : filteredUmas.length === 0 ? (
-            <div className="uma-subpanel p-6 text-center text-xs text-[#5D6B62] dark:text-[#96A99D]">
+            <div className="uma-subpanel p-6 text-center text-xs text-[#48584E] dark:text-[#D4D4D8]">
               Todas as suas cavalinhas filtradas já estão com o Despertar completo ou não batem com
               a busca.
             </div>
@@ -1856,10 +1856,10 @@ export function PriorityTab({
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[11px] font-black text-[#6E7C73] dark:text-[#8BA093]">
+                            <span className="text-[11px] font-black text-[#66776C] dark:text-[#A1A1AA]">
                               #{idx + 1}
                             </span>
-                            <h4 className="font-extrabold text-sm text-[#24302A] dark:text-[#F1F5F2] truncate">
+                            <h4 className="font-extrabold text-sm text-[#1C261F] dark:text-[#F4F4F6] truncate">
                               {item.master?.name}
                             </h4>
                             {item.isTeamTrialsStarter && (
@@ -1873,7 +1873,7 @@ export function PriorityTab({
                               [{item.master.title}]
                             </div>
                           )}
-                          <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] mt-0.5 flex flex-wrap items-center gap-1.5">
                             <span className="font-bold text-amber-700 dark:text-amber-300">
                               {item.currentStars}★
                             </span>
@@ -1899,8 +1899,8 @@ export function PriorityTab({
                       </span>
                     </div>
 
-                    <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] flex flex-wrap items-center justify-between gap-2">
-                      <div className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] flex items-center gap-1.5">
+                    <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6] flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-[#E02E78] dark:text-pink-400 shrink-0" />
                         <span>{item.recommendationLabel}</span>
                       </div>
@@ -1914,7 +1914,7 @@ export function PriorityTab({
                     {/* HABILIDADES FOCO PARA LIBERAR */}
                     {item.lockedSkills.length > 0 ? (
                       <div className="space-y-1.5">
-                        <div className="text-[10px] font-bold text-[#6E7C73] dark:text-[#8BA093] uppercase tracking-wider">
+                        <div className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase tracking-wider">
                           Habilidades para focar liberar no Despertar
                         </div>
                         <div className="space-y-1.5">
@@ -1926,7 +1926,7 @@ export function PriorityTab({
                                   ? 'uma-skill-evolved'
                                   : sk.isGold
                                     ? 'uma-skill-gold'
-                                    : 'bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33]'
+                                    : 'bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31]'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
@@ -1945,7 +1945,7 @@ export function PriorityTab({
                                       Ideal p/ Build
                                     </span>
                                   )}
-                                  <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-white/80 dark:bg-[#15201B]/80 border border-black/10 dark:border-white/10">
+                                  <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-white/80 dark:bg-[#18181B]/80 border border-black/10 dark:border-white/10">
                                     {sk.tier}
                                   </span>
                                 </div>
@@ -1974,7 +1974,7 @@ export function PriorityTab({
 
                     {item.unlockedSkills.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1 pt-1">
-                        <span className="text-[10px] font-bold text-[#6E7C73] dark:text-[#8BA093] mr-1">
+                        <span className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] mr-1">
                           Já liberadas:
                         </span>
                         {item.unlockedSkills.map((sk) => (
@@ -1990,7 +1990,7 @@ export function PriorityTab({
                                 ? 'bg-pink-50 dark:bg-fuchsia-950/50 text-[#B91C5C] dark:text-fuchsia-200 border-pink-300 dark:border-fuchsia-500/40'
                                 : sk.isGold
                                   ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-500/40'
-                                  : 'bg-white dark:bg-[#15201B] text-[#47554D] dark:text-[#CBD7CE] border-[#DCE4D7] dark:border-[#2A3C33]'
+                                  : 'bg-white dark:bg-[#18181B] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31]'
                             }`}
                           >
                             Lv{sk.potentialLevel} {sk.skillName}
@@ -2002,7 +2002,7 @@ export function PriorityTab({
                   </div>
 
                   {onInspectUma && (
-                    <div className="pt-2 border-t border-[#E4EAE0] dark:border-[#26362E] flex justify-end">
+                    <div className="pt-2 border-t border-[#E0E2D6] dark:border-[#28282E] flex justify-end">
                       <button
                         type="button"
                         onClick={() => onInspectUma(item.umaId)}
@@ -2045,7 +2045,7 @@ export function PriorityTab({
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                     ownedCardFilter === tab.id
                       ? 'bg-[#0284C7] text-white border-[#075985]'
-                      : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2A3C33]'
+                      : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31]'
                   }`}
                 >
                   {tab.label}
@@ -2056,7 +2056,7 @@ export function PriorityTab({
             <select
               value={ownedCardTypeFilter}
               onChange={(e) => setOwnedCardTypeFilter(e.target.value)}
-              className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+              className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]"
             >
               <option value="ALL">Todos os Tipos</option>
               {coverageTypes.map((t) => (
@@ -2069,7 +2069,7 @@ export function PriorityTab({
 
           {ownedCardList.length === 0 ? (
             <div className="uma-subpanel p-6 text-center space-y-3">
-              <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+              <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                 Nenhuma carta cadastrada no seu inventário ainda.
               </p>
               {onOpenAddModal && (
@@ -2083,7 +2083,7 @@ export function PriorityTab({
               )}
             </div>
           ) : filteredOwnedCards.length === 0 ? (
-            <div className="uma-subpanel p-6 text-center text-xs text-[#5D6B62] dark:text-[#96A99D]">
+            <div className="uma-subpanel p-6 text-center text-xs text-[#48584E] dark:text-[#D4D4D8]">
               Nenhuma carta encontrada neste filtro.
             </div>
           ) : (
@@ -2104,7 +2104,7 @@ export function PriorityTab({
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[11px] font-black text-[#6E7C73] dark:text-[#8BA093]">
+                            <span className="text-[11px] font-black text-[#66776C] dark:text-[#A1A1AA]">
                               #{idx + 1}
                             </span>
                             <span
@@ -2115,7 +2115,7 @@ export function PriorityTab({
                               {item.rarity}
                             </span>
                             <SupportTypeIcon type={item.master?.cardType} size="2xs" />
-                            <h4 className="font-extrabold text-sm text-[#24302A] dark:text-[#F1F5F2] truncate">
+                            <h4 className="font-extrabold text-sm text-[#1C261F] dark:text-[#F4F4F6] truncate">
                               {item.master?.name}
                             </h4>
                           </div>
@@ -2124,7 +2124,7 @@ export function PriorityTab({
                               [{item.master.title}]
                             </div>
                           )}
-                          <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] mt-0.5 flex flex-wrap items-center gap-1.5">
                             <span className="font-black text-[#0369A1] dark:text-sky-300 tabular-nums">
                               Lv {item.currentLevel}/{item.lbCap} ·{' '}
                               {item.lb === 4 ? 'MLB' : `${item.lb}LB`}
@@ -2152,11 +2152,11 @@ export function PriorityTab({
                       </span>
                     </div>
 
-                    <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] flex flex-wrap items-center justify-between gap-2">
+                    <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-extrabold text-[#0369A1] dark:text-sky-300">
                         {item.actionLabel}
                       </span>
-                      <span className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D] tabular-nums">
+                      <span className="text-[10px] font-bold text-[#48584E] dark:text-[#D4D4D8] tabular-nums">
                         Poder atual {item.currentPower} → MLB {item.powerAtMlb}
                       </span>
                     </div>
@@ -2171,7 +2171,7 @@ export function PriorityTab({
                       {item.reasons.slice(0, 4).map((reason, rIdx) => (
                         <div
                           key={rIdx}
-                          className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] flex items-start gap-1.5"
+                          className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] flex items-start gap-1.5"
                         >
                           <Zap className="w-3 h-3 text-amber-500 shrink-0 mt-0.5" />
                           <span>{reason}</span>
@@ -2180,7 +2180,7 @@ export function PriorityTab({
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-[#E4EAE0] dark:border-[#26362E] flex flex-wrap items-center justify-between gap-2">
+                  <div className="pt-2 border-t border-[#E0E2D6] dark:border-[#28282E] flex flex-wrap items-center justify-between gap-2">
                     {item.isScenarioLink ? (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-950/50 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-500/40">
                         Link de Cenário
@@ -2246,13 +2246,13 @@ export function PriorityTab({
                       ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 border-[#22A85B]'
                       : isWeak
                         ? 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-300 dark:border-amber-500/40'
-                        : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33]'
+                        : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1.5">
                       <SupportTypeIcon type={type} size="2xs" />
-                      <span className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                      <span className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                         {type}
                       </span>
                     </div>
@@ -2262,7 +2262,7 @@ export function PriorityTab({
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] mt-1 font-semibold tabular-nums">
+                  <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] mt-1 font-semibold tabular-nums">
                     {cov.count} no inv. · {cov.mlbCount} MLB
                   </div>
                 </button>
@@ -2285,7 +2285,7 @@ export function PriorityTab({
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                     targetRarityFilter === rar.id
                       ? 'bg-[#22A85B] text-white border-[#188345]'
-                      : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2A3C33]'
+                      : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31]'
                   }`}
                 >
                   {rar.label}
@@ -2303,19 +2303,19 @@ export function PriorityTab({
             </div>
 
             <div className="relative min-w-[200px]">
-              <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-2.5 top-2" />
+              <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-2.5 top-2" />
               <input
                 type="text"
                 value={targetSearch}
                 onChange={(e) => setTargetSearch(e.target.value)}
                 placeholder="Buscar carta ou skill..."
-                className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-[#22A85B]"
+                className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6] placeholder:text-[#738379] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#22A85B]"
               />
             </div>
           </div>
 
           {filteredTargetCards.length === 0 ? (
-            <div className="uma-subpanel p-6 text-center text-xs text-[#5D6B62] dark:text-[#96A99D]">
+            <div className="uma-subpanel p-6 text-center text-xs text-[#48584E] dark:text-[#D4D4D8]">
               Nenhuma carta faltante encontrada para este filtro.
             </div>
           ) : (
@@ -2331,7 +2331,7 @@ export function PriorityTab({
                         <SupportCardThumb master={item.master} size="sm" uncapLevel={4} />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[11px] font-black text-[#6E7C73] dark:text-[#8BA093]">
+                            <span className="text-[11px] font-black text-[#66776C] dark:text-[#A1A1AA]">
                               #{idx + 1}
                             </span>
                             <span
@@ -2342,7 +2342,7 @@ export function PriorityTab({
                               {item.rarity}
                             </span>
                             <SupportTypeIcon type={item.cardType} size="2xs" />
-                            <h4 className="font-extrabold text-sm text-[#24302A] dark:text-[#F1F5F2] truncate">
+                            <h4 className="font-extrabold text-sm text-[#1C261F] dark:text-[#F4F4F6] truncate">
                               {item.master?.name}
                             </h4>
                           </div>
@@ -2380,24 +2380,24 @@ export function PriorityTab({
                     </div>
 
                     <div className="grid grid-cols-3 gap-1.5 text-center">
-                      <div className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-lg py-1 px-1.5">
-                        <div className="text-[9px] font-bold text-[#6E7C73] dark:text-[#8BA093]">
+                      <div className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-lg py-1 px-1.5">
+                        <div className="text-[9px] font-bold text-[#66776C] dark:text-[#A1A1AA]">
                           0LB
                         </div>
-                        <div className="text-xs font-black text-[#47554D] dark:text-[#CBD7CE] tabular-nums">
+                        <div className="text-xs font-black text-[#48584E] dark:text-[#D4D4D8] tabular-nums">
                           {item.powerAt0LB}
                         </div>
                       </div>
-                      <div className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-lg py-1 px-1.5">
-                        <div className="text-[9px] font-bold text-[#6E7C73] dark:text-[#8BA093]">
+                      <div className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-lg py-1 px-1.5">
+                        <div className="text-[9px] font-bold text-[#66776C] dark:text-[#A1A1AA]">
                           3LB
                         </div>
                         <div className="text-xs font-black text-[#0284C7] dark:text-sky-300 tabular-nums">
                           {item.powerAt3LB}
                         </div>
                       </div>
-                      <div className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-lg py-1 px-1.5">
-                        <div className="text-[9px] font-bold text-[#6E7C73] dark:text-[#8BA093]">
+                      <div className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-lg py-1 px-1.5">
+                        <div className="text-[9px] font-bold text-[#66776C] dark:text-[#A1A1AA]">
                           MLB
                         </div>
                         <div className="text-xs font-black text-[#157A3F] dark:text-emerald-300 tabular-nums">
@@ -2416,7 +2416,7 @@ export function PriorityTab({
                       {item.reasons.slice(0, 4).map((reason, rIdx) => (
                         <div
                           key={rIdx}
-                          className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] flex items-start gap-1.5"
+                          className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] flex items-start gap-1.5"
                         >
                           <AlertCircle className="w-3 h-3 text-[#22A85B] dark:text-emerald-400 shrink-0 mt-0.5" />
                           <span>{reason}</span>
@@ -2426,7 +2426,7 @@ export function PriorityTab({
                   </div>
 
                   {onInspectCardInCompare && (
-                    <div className="pt-2 border-t border-[#E4EAE0] dark:border-[#26362E] flex justify-end">
+                    <div className="pt-2 border-t border-[#E0E2D6] dark:border-[#28282E] flex justify-end">
                       <button
                         type="button"
                         onClick={() => onInspectCardInCompare(item.cardId)}

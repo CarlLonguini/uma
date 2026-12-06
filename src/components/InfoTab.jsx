@@ -88,7 +88,7 @@ const METADATA_SOURCES = [
     description:
       'Simulador de pista e comparação de skills para testar acelerações, consumo de stamina e ganho real de distância em Champions Meeting.',
     toneClass:
-      'bg-[#FAF9F4] border-[#DCE4D7] dark:bg-[#192620] dark:border-[#2C3E34]',
+      'bg-[#F8F6F0] border-[#DCE0D2] dark:bg-[#202025] dark:border-[#2E2E36]',
     badgeClass:
       'bg-[#EEF8F2] text-[#157A3F] border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-500/40',
   },
@@ -171,86 +171,86 @@ export default function InfoTab({
               <span className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-500/40 flex items-center justify-center text-[#157A3F] dark:text-emerald-300">
                 <Info className="w-4 h-4" />
               </span>
-              <h2 className="text-lg sm:text-xl font-display font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+              <h2 className="text-lg sm:text-xl font-display font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                 Informações, Banco de Dados &amp; Fontes
               </h2>
             </div>
-            <p className="text-xs text-[#5D6B62] dark:text-[#96A99D] max-w-3xl leading-relaxed">
-              Central do assistente UmaOptima para o servidor Global: acompanhe os dados carregados, sincronize atualizações online do catálogo de Umas e cartas e acesse os sites de referência usados nos metadados.
+            <p className="text-xs text-[#48584E] dark:text-[#D4D4D8] max-w-3xl leading-relaxed">
+              Central do assistente CarotLabs para o servidor Global: acompanhe os dados carregados, sincronize atualizações online do catálogo de Umas e cartas e acesse os sites de referência usados nos metadados.
             </p>
           </div>
         </div>
 
         {/* CARDS DE MÉTRICAS DO BANCO E DO PERFIL */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="uma-subpanel p-3.5 space-y-1">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6E7C73] dark:text-[#8BA093]">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 rounded-xl border border-[#DCE0D2] dark:border-[#2B2B31] bg-[#F8F6F0] dark:bg-[#202025] overflow-hidden divide-x divide-y divide-[#E4E6DA] dark:divide-[#2B2B31]">
+          <div className="p-3.5 space-y-1">
+            <div className="text-[11px] font-bold text-[#66776C] dark:text-[#A1A1AA]">
               Versão Global
             </div>
-            <div className="text-base font-black text-[#157A3F] dark:text-emerald-400">
+            <div className="text-base font-black text-[#157A3F] dark:text-emerald-400 tabular-nums">
               {dbMeta?.appVersion ? `v${dbMeta.appVersion}` : 'Local'}
             </div>
-            <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] truncate tabular-nums">
               {dbMeta?.resourceVersion ? `Res: ${dbMeta.resourceVersion}` : 'Catálogo integrado'}
             </div>
           </div>
 
-          <div className="uma-subpanel p-3.5 space-y-1">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6E7C73] dark:text-[#8BA093]">
+          <div className="p-3.5 space-y-1">
+            <div className="text-[11px] font-bold text-[#66776C] dark:text-[#A1A1AA]">
               Umas no Banco
             </div>
-            <div className="text-base font-black text-[#24302A] dark:text-[#F1F5F2]">
+            <div className="text-base font-black text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
               {allMasterUmas.length}
             </div>
-            <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] tabular-nums">
               Suas Umas: <strong className="text-[#B91C5C] dark:text-pink-400">{ownedUmas.length}</strong>
             </div>
           </div>
 
-          <div className="uma-subpanel p-3.5 space-y-1">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6E7C73] dark:text-[#8BA093]">
+          <div className="p-3.5 space-y-1">
+            <div className="text-[11px] font-bold text-[#66776C] dark:text-[#A1A1AA]">
               Cartas no Banco
             </div>
-            <div className="text-base font-black text-[#24302A] dark:text-[#F1F5F2]">
+            <div className="text-base font-black text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
               {allMasterCards.length}
             </div>
-            <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] tabular-nums">
               Suas Cartas: <strong className="text-[#0369A1] dark:text-sky-400">{ownedCards.length}</strong>
             </div>
           </div>
 
-          <div className="uma-subpanel p-3.5 space-y-1">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6E7C73] dark:text-[#8BA093]">
+          <div className="p-3.5 space-y-1">
+            <div className="text-[11px] font-bold text-[#66776C] dark:text-[#A1A1AA]">
               Cenários Globais
             </div>
-            <div className="text-base font-black text-[#24302A] dark:text-[#F1F5F2]">
+            <div className="text-base font-black text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
               {allScenarios.length}
             </div>
-            <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
               URA até Grandmasters
             </div>
           </div>
 
-          <div className="uma-subpanel p-3.5 space-y-1">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6E7C73] dark:text-[#8BA093]">
+          <div className="p-3.5 space-y-1">
+            <div className="text-[11px] font-bold text-[#66776C] dark:text-[#A1A1AA]">
               Parentes Salvos
             </div>
-            <div className="text-base font-black text-purple-700 dark:text-purple-300">
+            <div className="text-base font-black text-purple-700 dark:text-purple-300 tabular-nums">
               {ownedParents.length}
             </div>
-            <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
               Legado &amp; Empréstimos
             </div>
           </div>
 
-          <div className="uma-subpanel p-3.5 space-y-1">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6E7C73] dark:text-[#8BA093]">
+          <div className="p-3.5 space-y-1">
+            <div className="text-[11px] font-bold text-[#66776C] dark:text-[#A1A1AA]">
               Última Atualização
             </div>
-            <div className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] leading-snug">
+            <div className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6] leading-snug tabular-nums">
               {formatDatePtBr(dbMeta?.syncedAt || dbMeta?.updatedAt)}
             </div>
-            <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
               {hasRemoteSync ? 'Cache online salvo' : 'Dados embutidos'}
             </div>
           </div>
@@ -263,12 +263,12 @@ export default function InfoTab({
           <div className="space-y-1 max-w-2xl">
             <div className="flex items-center gap-2">
               <Database className="w-4 h-4 text-[#22A85B] dark:text-emerald-400" />
-              <h3 className="text-base font-display font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+              <h3 className="text-base font-display font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                 Sincronização de Banco de Dados
               </h3>
             </div>
-            <p className="text-xs text-[#5D6B62] dark:text-[#96A99D] leading-relaxed">
-              Atualiza localmente o catálogo de Umas, Cartas de Suporte, títulos, skills e versão do servidor Global diretamente das fontes de dados configuradas. Seu inventário pessoal, parentes e Trainer IDs salvos permanecem intactos no navegador.
+            <p className="text-xs text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
+              Atualiza localmente o catálogo de Umas, Cartas de Suporte, títulos, skills e versão do servidor Global diretamente das fontes de dados configuradas. Seu inventário pessoal e parentes permanecem intactos no navegador.
             </p>
           </div>
 
@@ -284,26 +284,26 @@ export default function InfoTab({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div className="p-3.5 rounded-xl bg-[#FAF9F4] dark:bg-[#192620] border border-[#DCE4D7] dark:border-[#2C3E34] flex items-start gap-2.5">
+          <div className="p-3.5 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2E2E36] flex items-start gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-[#22A85B] dark:text-emerald-400 mt-0.5 shrink-0" />
             <div className="space-y-0.5 text-xs">
-              <div className="font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+              <div className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                 O que é atualizado na sincronização
               </div>
-              <p className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] leading-relaxed">
+              <p className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
                 Novas Umas lançadas no Global, novas cartas de suporte, atributos por Limit Break, eventos/hints e versão atualizada do jogo.
               </p>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FAF9F4] dark:bg-[#192620] border border-[#DCE4D7] dark:border-[#2C3E34] flex items-start gap-2.5">
+          <div className="p-3.5 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2E2E36] flex items-start gap-2.5">
             <Clock className="w-4 h-4 text-sky-600 dark:text-sky-400 mt-0.5 shrink-0" />
             <div className="space-y-0.5 text-xs">
-              <div className="font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+              <div className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                 Armazenamento seguro no navegador
               </div>
-              <p className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] leading-relaxed">
-                Caso alguma fonte remota esteja indisponível momentaneamente, o UmaOptima mantém automaticamente a base local em funcionamento.
+              <p className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
+                Caso alguma fonte remota esteja indisponível momentaneamente, o CarotLabs mantém automaticamente a base local em funcionamento.
               </p>
             </div>
           </div>
@@ -315,11 +315,11 @@ export default function InfoTab({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Globe className="w-4 h-4 text-[#22A85B] dark:text-emerald-400" />
-            <h3 className="text-base font-display font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+            <h3 className="text-base font-display font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
               Sites &amp; Fontes de Metadados
             </h3>
           </div>
-          <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+          <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
             Bases de dados, simuladores e guias da comunidade utilizados como referência para estatísticas, eventos, linhagens e estratégias de cenário.
           </p>
         </div>
@@ -332,7 +332,7 @@ export default function InfoTab({
             >
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                  <h4 className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                     {source.name}
                   </h4>
                   <span
@@ -341,7 +341,7 @@ export default function InfoTab({
                     {source.tag}
                   </span>
                 </div>
-                <p className="text-xs text-[#47554D] dark:text-[#CBD7CE] leading-relaxed">
+                <p className="text-xs text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
                   {source.description}
                 </p>
               </div>
@@ -351,7 +351,7 @@ export default function InfoTab({
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="uma-btn-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2]"
+                  className="uma-btn-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6]"
                 >
                   <span>Acessar site</span>
                   <ExternalLink className="w-3 h-3" />
@@ -361,7 +361,7 @@ export default function InfoTab({
                     href={source.secondaryUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="uma-btn-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#47554D] dark:text-[#CBD7CE]"
+                    className="uma-btn-soft inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#48584E] dark:text-[#D4D4D8]"
                   >
                     <span>{source.secondaryLabel}</span>
                     <ExternalLink className="w-3 h-3" />
@@ -376,11 +376,11 @@ export default function InfoTab({
       {/* VISÃO GERAL DAS ABAS DO ASSISTENTE */}
       <section className="uma-panel p-5 space-y-4">
         <div className="space-y-1">
-          <h3 className="text-base font-display font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+          <h3 className="text-base font-display font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
             Como Usar Cada Aba do Assistente
           </h3>
-          <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
-            Navegue rapidamente pelos módulos disponíveis no UmaOptima.
+          <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
+            Navegue rapidamente pelos módulos disponíveis no CarotLabs.
           </p>
         </div>
 
@@ -399,11 +399,11 @@ export default function InfoTab({
                     >
                       <Icon className="w-4 h-4" />
                     </span>
-                    <h4 className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                    <h4 className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                       {mod.title}
                     </h4>
                   </div>
-                  <p className="text-xs text-[#5D6B62] dark:text-[#96A99D] leading-relaxed">
+                  <p className="text-xs text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
                     {mod.description}
                   </p>
                 </div>

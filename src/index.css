@@ -3,120 +3,242 @@
 @tailwind utilities;
 
 @layer base {
-  html {
+  :root {
     color-scheme: light;
+    --uma-canvas: #F5F3EB;
+    --uma-surface: #FFFFFF;
+    --uma-subsurface: #F8F6F0;
+    --uma-surface-hover: #EFECE2;
+    --uma-border: #DCE0D2;
+    --uma-border-strong: #C7CEBE;
+    --uma-ink: #1C261F;
+    --uma-ink-secondary: #48584E;
+    --uma-ink-muted: #66776C;
+    --uma-shadow-panel: 0 2px 0 #E5E7DC, 0 10px 24px -14px rgba(24, 38, 28, 0.09);
+    --uma-shadow-soft: 0 1px 0 #E4E6DB, 0 2px 6px -2px rgba(24, 38, 28, 0.05);
   }
 
   html.dark {
     color-scheme: dark;
+    --uma-canvas: #111113;
+    --uma-surface: #18181B;
+    --uma-subsurface: #202025;
+    --uma-surface-hover: #27272E;
+    --uma-border: #2B2B31;
+    --uma-border-strong: #3B3B44;
+    --uma-ink: #F4F4F6;
+    --uma-ink-secondary: #D4D4D8;
+    --uma-ink-muted: #A1A1AA;
+    --uma-shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px -14px rgba(0, 0, 0, 0.68);
+    --uma-shadow-soft: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 6px rgba(0, 0, 0, 0.35);
   }
 
   body {
-    background-color: #F6F4EC;
+    background-color: var(--uma-canvas);
     background-image:
-      radial-gradient(circle at 12% 0%, rgba(40, 167, 89, 0.08) 0%, transparent 42%),
-      radial-gradient(circle at 88% 0%, rgba(224, 46, 120, 0.07) 0%, transparent 38%);
-    color: #24302A;
+      radial-gradient(900px 440px at 8% -4%, rgba(32, 168, 91, 0.095) 0%, transparent 60%),
+      radial-gradient(840px 400px at 92% -6%, rgba(228, 50, 122, 0.07) 0%, transparent 58%),
+      radial-gradient(620px 320px at 50% 0%, rgba(234, 179, 8, 0.045) 0%, transparent 65%),
+      repeating-linear-gradient(
+        135deg,
+        rgba(32, 168, 91, 0.018) 0px,
+        rgba(32, 168, 91, 0.018) 2px,
+        transparent 2px,
+        transparent 28px
+      );
+    background-attachment: fixed;
+    color: var(--uma-ink);
     @apply font-sans antialiased selection:bg-emerald-200 selection:text-emerald-950 transition-colors duration-200;
   }
 
   html.dark body {
-    background-color: #0D1512;
+    background-color: var(--uma-canvas);
     background-image:
-      radial-gradient(circle at 14% 0%, rgba(34, 168, 91, 0.14) 0%, transparent 44%),
-      radial-gradient(circle at 86% 0%, rgba(224, 46, 120, 0.11) 0%, transparent 40%);
-    color: #F1F5F2;
-    @apply selection:bg-emerald-700 selection:text-emerald-50;
+      radial-gradient(880px 420px at 10% -6%, rgba(34, 197, 94, 0.065) 0%, transparent 58%),
+      radial-gradient(820px 400px at 90% -6%, rgba(236, 72, 153, 0.055) 0%, transparent 56%),
+      radial-gradient(600px 300px at 50% -4%, rgba(250, 204, 21, 0.03) 0%, transparent 62%),
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.014) 0px,
+        rgba(255, 255, 255, 0.014) 2px,
+        transparent 2px,
+        transparent 28px
+      );
+    color: var(--uma-ink);
+    @apply selection:bg-emerald-600 selection:text-white;
   }
 
   h1, h2, h3, h4 {
-    @apply font-display;
+    @apply font-display tracking-tight;
+    text-wrap: balance;
+  }
+
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    color-scheme: light;
+    transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html.dark input:not([type='checkbox']):not([type='radio']),
+  html.dark select,
+  html.dark textarea {
+    color-scheme: dark;
+  }
+
+  html.dark select option {
+    background-color: #18181B;
+    color: #F4F4F6;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--uma-canvas), 0 0 0 4px rgba(32, 168, 91, 0.58);
   }
 }
 
 @layer components {
+  .pixelated {
+    image-rendering: pixelated;
+  }
+
   .uma-panel {
-    @apply bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-2xl shadow-[0_3px_0_#E6ECE2] dark:shadow-[0_3px_0_#090F0C];
+    background-color: var(--uma-surface);
+    border: 1px solid var(--uma-border);
+    box-shadow: var(--uma-shadow-panel);
+    @apply rounded-2xl transition-colors duration-200;
   }
 
   .uma-subpanel {
-    @apply bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#E3E9DE] dark:border-[#2D4036] rounded-xl;
+    background-color: var(--uma-subsurface);
+    border: 1px solid var(--uma-border);
+    @apply rounded-xl transition-colors duration-200;
   }
 
   .uma-btn-turf {
-    @apply bg-[#22A85B] hover:bg-[#1C9650] active:translate-y-[1px] text-white font-bold rounded-xl border border-[#188345] shadow-[0_3px_0_#157A3F] dark:shadow-[0_3px_0_#0D4E28] transition-all;
+    background: linear-gradient(180deg, #27BA64 0%, #1C9650 100%);
+    box-shadow: 0 2px 0 #15753D, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    @apply hover:brightness-105 active:translate-y-[1px] text-white font-bold rounded-xl border border-[#168144];
   }
 
   .uma-btn-sakura {
-    @apply bg-[#E02E78] hover:bg-[#CA2368] active:translate-y-[1px] text-white font-bold rounded-xl border border-[#B91C5C] shadow-[0_3px_0_#9D174D] dark:shadow-[0_3px_0_#6B1035] transition-all;
+    background: linear-gradient(180deg, #EF3D87 0%, #CA2268 100%);
+    box-shadow: 0 2px 0 #9D174D, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    @apply hover:brightness-105 active:translate-y-[1px] text-white font-bold rounded-xl border border-[#B31B5B];
   }
 
   .uma-btn-sky {
-    @apply bg-[#0284C7] hover:bg-[#0369A1] active:translate-y-[1px] text-white font-bold rounded-xl border border-[#075985] shadow-[0_3px_0_#0C4A6E] dark:shadow-[0_3px_0_#082F49] transition-all;
+    background: linear-gradient(180deg, #0EA5E9 0%, #0284C7 100%);
+    box-shadow: 0 2px 0 #075985, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    @apply hover:brightness-105 active:translate-y-[1px] text-white font-bold rounded-xl border border-[#0369A1];
   }
 
   .uma-btn-soft {
-    @apply bg-white dark:bg-[#1C2A23] hover:bg-[#F3F6F0] dark:hover:bg-[#24362D] active:translate-y-[1px] text-[#24302A] dark:text-[#EAF2ED] font-bold rounded-xl border border-[#D4DDD0] dark:border-[#33483D] shadow-[0_2px_0_#E5EBE1] dark:shadow-[0_2px_0_#090F0C] transition-all;
+    background-color: var(--uma-surface);
+    border: 1px solid var(--uma-border-strong);
+    color: var(--uma-ink);
+    box-shadow: var(--uma-shadow-soft);
+    transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    @apply font-bold rounded-xl active:translate-y-[1px];
+  }
+
+  .uma-btn-soft:hover {
+    background-color: var(--uma-surface-hover);
   }
 
   .uma-skill-gold {
-    background: linear-gradient(135deg, #FFF8DC 0%, #FDECA6 100%);
-    @apply border border-[#EAB308] text-[#6B3E07] shadow-[0_2px_0_#F1D273];
+    background: linear-gradient(135deg, #FFF9DC 0%, #FDECA4 100%);
+    box-shadow: 0 1.5px 0 #EBC65A;
+    @apply border border-amber-400 text-[#663B06];
   }
 
   html.dark .uma-skill-gold {
-    background: linear-gradient(135deg, rgba(161, 98, 7, 0.34) 0%, rgba(120, 53, 15, 0.38) 100%);
-    @apply border-amber-500/60 text-amber-100 shadow-[0_2px_0_#090F0C];
+    background: linear-gradient(135deg, rgba(217, 155, 20, 0.24) 0%, rgba(161, 98, 7, 0.28) 100%);
+    box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.18);
+    @apply border-amber-400/50 text-amber-100;
   }
 
   .uma-skill-evolved {
     background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 55%, #FAE8FF 100%);
-    @apply border border-[#EC4899]/70 text-[#701A4B] shadow-[0_2px_0_#F5D0E6];
+    box-shadow: 0 1.5px 0 #F2C5E1;
+    @apply border border-pink-400/80 text-[#6D1748];
   }
 
   html.dark .uma-skill-evolved {
-    background: linear-gradient(135deg, rgba(190, 24, 93, 0.34) 0%, rgba(134, 25, 143, 0.38) 100%);
-    @apply border-fuchsia-400/60 text-fuchsia-100 shadow-[0_2px_0_#090F0C];
+    background: linear-gradient(135deg, rgba(219, 39, 119, 0.24) 0%, rgba(162, 28, 175, 0.28) 100%);
+    box-shadow: inset 0 1px 0 rgba(244, 114, 182, 0.16);
+    @apply border-fuchsia-400/50 text-fuchsia-100;
   }
 
   .uma-skill-unique {
-    background: linear-gradient(135deg, #FCE7F3 0%, #F3E8FF 100%);
-    @apply border border-[#EC4899]/60 text-[#701A4B] shadow-[0_2px_0_#F5D0E6];
+    background: linear-gradient(135deg, #FFF1F6 0%, #F4EAFF 100%);
+    box-shadow: 0 1.5px 0 #EBD0EE;
+    @apply border border-pink-300 text-[#6D1748];
   }
 
   html.dark .uma-skill-unique {
-    background: linear-gradient(135deg, rgba(157, 23, 77, 0.36) 0%, rgba(107, 33, 168, 0.34) 100%);
-    @apply border-pink-400/50 text-pink-100 shadow-[0_2px_0_#090F0C];
+    background: linear-gradient(135deg, rgba(190, 24, 93, 0.24) 0%, rgba(126, 34, 206, 0.24) 100%);
+    box-shadow: inset 0 1px 0 rgba(244, 114, 182, 0.14);
+    @apply border-pink-400/45 text-pink-100;
   }
 
   .uma-skill-normal {
-    @apply bg-[#FAF9F5] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2E4238] text-[#24302A] dark:text-[#EBF3EE] shadow-[0_2px_0_#ECEFE8] dark:shadow-[0_2px_0_#090F0C];
+    background-color: var(--uma-subsurface);
+    border: 1px solid var(--uma-border);
+    color: var(--uma-ink);
+    box-shadow: var(--uma-shadow-soft);
   }
 }
 
-/* Custom warm scrollbar */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom scrollbar (Tracen Day & UmaTools Graphite Night) */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #F1EFE6;
+  background: #ECEAE0;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C5D0C0;
+  background: #C1C9BA;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #A4B49D;
+  background: #9AA895;
 }
 
 html.dark ::-webkit-scrollbar-track {
-  background: #101A15;
+  background: #141417;
 }
 html.dark ::-webkit-scrollbar-thumb {
-  background: #2C3F35;
+  background: #2F2F37;
 }
 html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #3D5749;
+  background: #44444F;
 }

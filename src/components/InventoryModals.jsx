@@ -173,21 +173,21 @@ export default function InventoryModals({
     <>
       {/* MODAL: ADICIONAR ITEM AO INVENTÁRIO */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 bg-[#1B241E]/45 dark:bg-black/70 backdrop-blur-sm flex justify-center items-center p-4 z-50">
-          <div className="bg-white dark:bg-[#15201B] border-2 border-[#D4DDD0] dark:border-[#2E4238] rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-[#E5EBE1] dark:border-[#26362E] pb-3">
+        <div className="fixed inset-0 bg-[#0F1713]/50 dark:bg-black/75 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+          <div className="bg-white dark:bg-[#18181B] border-2 border-[#C7CEBE] dark:border-[#2E4238] rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-[#E5EBE1] dark:border-[#28282E] pb-3">
               <div>
-                <h3 className="font-extrabold text-lg text-[#24302A] dark:text-[#F1F5F2]">
+                <h3 className="font-extrabold text-lg text-[#1C261F] dark:text-[#F4F4F6]">
                   Cadastrar {modalType === 'uma' ? 'Cavalinhas (Umas)' : 'Cartas de Suporte'}
                 </h3>
-                <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                   Clique nos itens para selecionar vários de uma vez.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-1.5 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                className="p-1.5 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -201,7 +201,7 @@ export default function InventoryModals({
 
             <div className="space-y-2.5">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2.5" />
+                <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-3 top-2.5" />
                 <input
                   type="text"
                   value={modalSearch}
@@ -236,13 +236,13 @@ export default function InventoryModals({
                       ? 'Buscar entre Umas (ex: Kitasan, Oguri...)'
                       : 'Buscar por nome, título, tipo ou raridade...'
                   }
-                  className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-8 py-2 text-xs text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-[#22A85B]"
+                  className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl pl-8 pr-8 py-2 text-xs text-[#1C261F] dark:text-[#F4F4F6] placeholder:text-[#738379] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#22A85B]"
                 />
                 {modalSearch && (
                   <button
                     type="button"
                     onClick={() => setModalSearch('')}
-                    className="absolute right-2.5 top-2.5 text-[#7A8880] dark:text-[#8BA093] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                    className="absolute right-2.5 top-2.5 text-[#66776C] dark:text-[#A1A1AA] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -259,7 +259,7 @@ export default function InventoryModals({
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
                         modalUmaStarFilter === star
                           ? 'bg-[#E02E78] text-white border-[#B91C5C]'
-                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                          : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                       }`}
                     >
                       {star === 'ALL' ? 'Todas ★' : `${star}★`}
@@ -276,7 +276,7 @@ export default function InventoryModals({
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
                         modalCardRarityFilter === rar
                           ? 'bg-[#0284C7] text-white border-[#075985]'
-                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                          : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                       }`}
                     >
                       {rar === 'ALL' ? 'Todas' : rar}
@@ -285,7 +285,7 @@ export default function InventoryModals({
                   <select
                     value={modalCardTypeFilter}
                     onChange={(e) => setModalCardTypeFilter(e.target.value)}
-                    className="ml-auto bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#0284C7]"
+                    className="ml-auto bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#0284C7]"
                   >
                     <option value="ALL">Todos Tipos</option>
                     {['Speed', 'Stamina', 'Power', 'Guts', 'Wisdom', 'Friend', 'Group'].map(
@@ -313,7 +313,7 @@ export default function InventoryModals({
                   <button
                     type="button"
                     onClick={clearModalSelection}
-                    className="text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2] font-bold"
+                    className="text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6] font-bold"
                   >
                     Limpar
                   </button>
@@ -342,7 +342,7 @@ export default function InventoryModals({
                           type="button"
                           onClick={() => cycleSelectedItemConfig(id)}
                           title="Clique para alternar nível"
-                          className="px-1.5 py-0.2 rounded bg-white dark:bg-[#15201B] border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-200 font-black text-[10px] hover:bg-amber-50 dark:hover:bg-amber-950/60"
+                          className="px-1.5 py-0.2 rounded bg-white dark:bg-[#18181B] border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-200 font-black text-[10px] hover:bg-amber-50 dark:hover:bg-amber-950/60"
                         >
                           {badgeLabel}
                         </button>
@@ -353,7 +353,7 @@ export default function InventoryModals({
                               ? toggleUmaSelectionInModal(id)
                               : toggleCardSelectionInModal(id)
                           }
-                          className="text-[#6E7C73] dark:text-[#8BA093] hover:text-[#24302A] dark:hover:text-[#F1F5F2] p-0.5"
+                          className="text-[#66776C] dark:text-[#A1A1AA] hover:text-[#1C261F] dark:hover:text-[#F4F4F6] p-0.5"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -368,7 +368,7 @@ export default function InventoryModals({
               <div className="space-y-3">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                    <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                       Selecionar Cavalinhas ({filteredMasterUmas.length})
                     </label>
                     <button
@@ -381,7 +381,7 @@ export default function InventoryModals({
                   </div>
                   <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
                     {filteredMasterUmas.length === 0 ? (
-                      <div className="text-xs text-[#6E7C73] dark:text-[#8BA093] text-center py-5 uma-subpanel">
+                      <div className="text-xs text-[#66776C] dark:text-[#A1A1AA] text-center py-5 uma-subpanel">
                         Nenhuma cavalinha encontrada.
                       </div>
                     ) : (
@@ -397,10 +397,10 @@ export default function InventoryModals({
                             onClick={() => toggleUmaSelectionInModal(u.id)}
                             className={`w-full px-2.5 py-2 rounded-xl border flex items-center gap-2.5 text-left transition-all ${
                               alreadyOwned
-                                ? 'bg-[#F3F4EF] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] opacity-65 cursor-default'
+                                ? 'bg-[#F1EFE6] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] opacity-65 cursor-default'
                                 : isSelected
                                   ? 'bg-pink-50 dark:bg-pink-950/45 border-[#E02E78]'
-                                  : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                                  : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                             }`}
                           >
                             <span
@@ -409,7 +409,7 @@ export default function InventoryModals({
                                   ? 'bg-emerald-100 dark:bg-emerald-900/50 border-emerald-400 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-400'
                                   : isSelected
                                     ? 'bg-[#E02E78] border-[#B91C5C] text-white'
-                                    : 'bg-white dark:bg-[#1B2922] border border-[#C4D0BE] dark:border-[#3B5246] text-transparent'
+                                    : 'bg-white dark:bg-[#202025] border border-[#C4D0BE] dark:border-[#3B5246] text-transparent'
                               }`}
                             >
                               <Check className="w-3 h-3" />
@@ -425,7 +425,7 @@ export default function InventoryModals({
                               potentialLevel={isSelected ? (cfgPot ?? addPotential) : undefined}
                             />
                             <div className="min-w-0 flex-1">
-                              <div className="font-bold text-xs text-[#24302A] dark:text-[#F1F5F2] truncate">
+                              <div className="font-bold text-xs text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                 {u.name}
                               </div>
                               <div className="flex items-center gap-1.5 text-[11px] truncate">
@@ -453,7 +453,7 @@ export default function InventoryModals({
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block mb-1">
+                    <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase block mb-1">
                       Star Unlock (Lote)
                     </label>
                     <select
@@ -461,7 +461,7 @@ export default function InventoryModals({
                       onChange={(e) =>
                         updateBatchUmaStar(Math.max(Number(e.target.value), selectedAddUmaMinStars))
                       }
-                      className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-2 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                      className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-2 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                     >
                       {[1, 2, 3, 4, 5]
                         .filter((s) => s >= selectedAddUmaMinStars)
@@ -474,13 +474,13 @@ export default function InventoryModals({
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block mb-1">
+                    <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase block mb-1">
                       Awakening Potential (Lote)
                     </label>
                     <select
                       value={addPotential}
                       onChange={(e) => updateBatchUmaPotential(Number(e.target.value))}
-                      className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-2 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                      className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-2 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                     >
                       {[1, 2, 3, 4, 5].map((p) => (
                         <option key={p} value={p}>
@@ -493,7 +493,7 @@ export default function InventoryModals({
 
                 {selectedModalUma && (
                   <div className="space-y-2 pt-1">
-                    <div className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                    <div className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                       Prévia: {selectedModalUma.name}
                     </div>
                     <UmaStarStatsBar master={selectedModalUma} starLevel={previewUmaStar} />
@@ -518,7 +518,7 @@ export default function InventoryModals({
                       selectableCards.every((c) => selectedAddIds.includes(c.id));
                     return (
                       <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                        <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                           Selecionar Cartas ({filteredMasterCards.length})
                         </label>
                         <div className="flex items-center gap-2">
@@ -528,7 +528,7 @@ export default function InventoryModals({
                             onClick={selectAllFilteredInModal}
                             className={`text-[11px] font-bold transition-colors ${
                               selectableCards.length === 0 || allSelectableChosen
-                                ? 'text-[#A0ACA4] dark:text-[#667B6E] cursor-not-allowed'
+                                ? 'text-[#A0ACA4] dark:text-[#8E8E98] cursor-not-allowed'
                                 : 'text-[#0284C7] dark:text-sky-400 hover:text-[#0369A1] dark:text-sky-300'
                             }`}
                           >
@@ -541,8 +541,8 @@ export default function InventoryModals({
                             onClick={clearModalSelection}
                             className={`text-[11px] font-bold transition-colors ${
                               selectedAddIds.length === 0
-                                ? 'text-[#A0ACA4] dark:text-[#667B6E] cursor-not-allowed'
-                                : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                                ? 'text-[#A0ACA4] dark:text-[#8E8E98] cursor-not-allowed'
+                                : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                             }`}
                           >
                             Deselecionar todas
@@ -553,7 +553,7 @@ export default function InventoryModals({
                   })()}
                   <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
                     {filteredMasterCards.length === 0 ? (
-                      <div className="text-xs text-[#6E7C73] dark:text-[#8BA093] text-center py-5 uma-subpanel">
+                      <div className="text-xs text-[#66776C] dark:text-[#A1A1AA] text-center py-5 uma-subpanel">
                         Nenhuma carta encontrada.
                       </div>
                     ) : (
@@ -568,10 +568,10 @@ export default function InventoryModals({
                             onClick={() => toggleCardSelectionInModal(c.id)}
                             className={`w-full px-2.5 py-2 rounded-xl border flex items-center gap-2.5 text-left transition-all ${
                               alreadyOwned
-                                ? 'bg-[#F3F4EF] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] opacity-65 cursor-default'
+                                ? 'bg-[#F1EFE6] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] opacity-65 cursor-default'
                                 : isSelected
                                   ? 'bg-sky-50 dark:bg-sky-950/45 border-[#0284C7]'
-                                  : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                                  : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                             }`}
                           >
                             <span
@@ -580,7 +580,7 @@ export default function InventoryModals({
                                   ? 'bg-emerald-100 dark:bg-emerald-900/50 border-emerald-400 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-400'
                                   : isSelected
                                     ? 'bg-[#0284C7] border-[#075985] text-white'
-                                    : 'bg-white dark:bg-[#1B2922] border border-[#C4D0BE] dark:border-[#3B5246] text-transparent'
+                                    : 'bg-white dark:bg-[#202025] border border-[#C4D0BE] dark:border-[#3B5246] text-transparent'
                               }`}
                             >
                               <Check className="w-3 h-3" />
@@ -596,10 +596,10 @@ export default function InventoryModals({
                                   [{c.title}]
                                 </div>
                               )}
-                              <div className="font-bold text-xs text-[#24302A] dark:text-[#F1F5F2] truncate">
+                              <div className="font-bold text-xs text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                 {c.name}
                               </div>
-                              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
                                 <span
                                   className={`text-[10px] px-1.5 py-0.2 rounded font-bold ${getRarityBadgeClass(
                                     c.rarity
@@ -632,13 +632,13 @@ export default function InventoryModals({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block mb-1">
+                  <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase block mb-1">
                     Uncap Level (Lote)
                   </label>
                   <select
                     value={addUncap}
                     onChange={(e) => updateBatchCardUncap(Number(e.target.value))}
-                    className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-2 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                    className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-2 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                   >
                     <option value={0}>0LB</option>
                     <option value={1}>1LB</option>
@@ -656,7 +656,7 @@ export default function InventoryModals({
               disabled={selectedAddIds.length === 0}
               className={`w-full py-3 rounded-xl text-sm font-bold transition-all ${
                 selectedAddIds.length === 0
-                  ? 'bg-[#E6EAE2] dark:bg-[#213028] text-[#8E9B93] dark:text-[#6D8275] cursor-not-allowed'
+                  ? 'bg-[#E6EAE2] dark:bg-[#213028] text-[#8E9B93] dark:text-[#9CA3AF] cursor-not-allowed'
                   : modalType === 'uma'
                     ? 'uma-btn-sakura'
                     : 'uma-btn-sky'
@@ -680,9 +680,9 @@ export default function InventoryModals({
 
       {/* MODAL: EDITAR UMA */}
       {editingUma && (
-        <div className="fixed inset-0 bg-[#1B241E]/45 dark:bg-black/70 backdrop-blur-sm flex justify-center items-center p-4 z-50">
-          <div className="bg-white dark:bg-[#15201B] border-2 border-[#D4DDD0] dark:border-[#2E4238] rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-[#E5EBE1] dark:border-[#26362E] pb-3.5">
+        <div className="fixed inset-0 bg-[#0F1713]/50 dark:bg-black/75 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+          <div className="bg-white dark:bg-[#18181B] border-2 border-[#C7CEBE] dark:border-[#2E4238] rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-[#E5EBE1] dark:border-[#28282E] pb-3.5">
               <div className="flex items-center gap-3 min-w-0">
                 <UmaAvatar
                   master={editingUmaMaster}
@@ -691,7 +691,7 @@ export default function InventoryModals({
                   potentialLevel={editingUma.potentialLevel}
                 />
                 <div className="min-w-0">
-                  <h3 className="font-extrabold text-lg text-[#24302A] dark:text-[#F1F5F2] truncate">
+                  <h3 className="font-extrabold text-lg text-[#1C261F] dark:text-[#F4F4F6] truncate">
                     {editingUmaMaster?.name}
                   </h3>
                   {editingUmaMaster?.title && (
@@ -704,7 +704,7 @@ export default function InventoryModals({
               <button
                 type="button"
                 onClick={() => setEditingUma(null)}
-                className="p-1.5 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                className="p-1.5 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -712,7 +712,7 @@ export default function InventoryModals({
 
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">Star Unlock</label>
+                <label className="text-xs font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">Star Unlock</label>
                 <select
                   value={Math.max(editingUma.starUnlock, editingUmaMinStars)}
                   onChange={(e) =>
@@ -721,7 +721,7 @@ export default function InventoryModals({
                       starUnlock: Math.max(Number(e.target.value), editingUmaMinStars),
                     })
                   }
-                  className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-3 text-sm font-bold text-[#24302A] dark:text-[#F1F5F2] mt-1"
+                  className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-3 text-sm font-bold text-[#1C261F] dark:text-[#F4F4F6] mt-1"
                 >
                   {[1, 2, 3, 4, 5]
                     .filter((s) => s >= editingUmaMinStars)
@@ -740,7 +740,7 @@ export default function InventoryModals({
               <UmaAptitudesPanel master={editingUmaMaster} />
 
               <div>
-                <label className="text-xs font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                <label className="text-xs font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                   Awakening Potential
                 </label>
                 <select
@@ -748,7 +748,7 @@ export default function InventoryModals({
                   onChange={(e) =>
                     setEditingUma({ ...editingUma, potentialLevel: Number(e.target.value) })
                   }
-                  className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-3 text-sm font-bold text-[#24302A] dark:text-[#F1F5F2] mt-1"
+                  className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-3 text-sm font-bold text-[#1C261F] dark:text-[#F4F4F6] mt-1"
                 >
                   {[1, 2, 3, 4, 5].map((p) => (
                     <option key={p} value={p}>
@@ -791,9 +791,9 @@ export default function InventoryModals({
           );
 
           return (
-            <div className="fixed inset-0 bg-[#1B241E]/45 dark:bg-black/70 backdrop-blur-sm flex justify-center items-center p-4 z-50">
-              <div className="bg-white dark:bg-[#15201B] border-2 border-[#D4DDD0] dark:border-[#2E4238] rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl">
-                <div className="flex justify-between items-center border-b border-[#E5EBE1] dark:border-[#26362E] pb-3.5">
+            <div className="fixed inset-0 bg-[#0F1713]/50 dark:bg-black/75 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+              <div className="bg-white dark:bg-[#18181B] border-2 border-[#C7CEBE] dark:border-[#2E4238] rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+                <div className="flex justify-between items-center border-b border-[#E5EBE1] dark:border-[#28282E] pb-3.5">
                   <div className="flex items-center gap-3 min-w-0">
                     <SupportCardThumb
                       master={editingCardMaster}
@@ -807,10 +807,10 @@ export default function InventoryModals({
                           [{editingCardMaster.title}]
                         </div>
                       )}
-                      <h3 className="font-extrabold text-lg text-[#24302A] dark:text-[#F1F5F2] truncate">
+                      <h3 className="font-extrabold text-lg text-[#1C261F] dark:text-[#F4F4F6] truncate">
                         {editingCardMaster.name}
                       </h3>
-                      <div className="flex items-center gap-1.5 text-xs text-[#5D6B62] dark:text-[#96A99D] mt-0.5">
+                      <div className="flex items-center gap-1.5 text-xs text-[#48584E] dark:text-[#D4D4D8] mt-0.5">
                         <SupportTypeIcon type={editingCardMaster.cardType} size="2xs" />
                         <span>
                           {rarity} · {editingCardMaster.cardType}
@@ -821,7 +821,7 @@ export default function InventoryModals({
                   <button
                     type="button"
                     onClick={() => setEditingCard(null)}
-                    className="p-1.5 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                    className="p-1.5 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -829,7 +829,7 @@ export default function InventoryModals({
 
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block">
+                    <label className="text-xs font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase block">
                       Nível de Uncap (Limit Break)
                     </label>
                     <div className="grid grid-cols-5 gap-1.5">
@@ -851,7 +851,7 @@ export default function InventoryModals({
                             className={`py-2 px-1 rounded-xl border text-center transition-all ${
                               active
                                 ? 'bg-sky-50 dark:bg-sky-950/45 border-[#0284C7] text-[#075985] dark:text-sky-200 shadow-sm'
-                                : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                                : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                             }`}
                           >
                             <div className="text-xs font-black">{lb === 4 ? 'MLB' : `${lb}LB`}</div>
@@ -866,14 +866,14 @@ export default function InventoryModals({
 
                   <div className="space-y-2.5 uma-subpanel p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <label className="text-xs font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                      <label className="text-xs font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                         Nível da Carta
                       </label>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setEditingCard((prev) => ({ ...prev, cardLevel: 1 }))}
-                          className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] text-[#5D6B62] dark:text-[#96A99D] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]"
+                          className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]"
                         >
                           Min (1)
                         </button>
@@ -902,7 +902,7 @@ export default function InventoryModals({
                         className="flex-1 accent-[#0284C7] cursor-pointer"
                       />
                       <div className="flex items-center gap-1 shrink-0">
-                        <span className="text-xs font-bold text-[#5D6B62] dark:text-[#96A99D]">Lv</span>
+                        <span className="text-xs font-bold text-[#48584E] dark:text-[#D4D4D8]">Lv</span>
                         <input
                           type="number"
                           min={1}
@@ -917,9 +917,9 @@ export default function InventoryModals({
                                 : 1,
                             }));
                           }}
-                          className="w-14 bg-white dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2 py-1 text-center text-sm font-black text-[#0284C7] dark:text-sky-400 tabular-nums focus:outline-none focus:border-[#0284C7]"
+                          className="w-14 bg-white dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-2 py-1 text-center text-sm font-black text-[#0284C7] dark:text-sky-400 tabular-nums focus:outline-none focus:border-[#0284C7]"
                         />
-                        <span className="text-xs font-bold text-[#6E7C73] dark:text-[#8BA093]">/ {lbCap}</span>
+                        <span className="text-xs font-bold text-[#66776C] dark:text-[#A1A1AA]">/ {lbCap}</span>
                       </div>
                     </div>
                   </div>
@@ -978,35 +978,35 @@ export default function InventoryModals({
           }, 0);
 
           return (
-            <div className="fixed inset-0 bg-[#1B241E]/45 dark:bg-black/70 backdrop-blur-sm flex justify-center items-center p-4 z-50">
-              <div className="bg-white dark:bg-[#15201B] border-2 border-[#D4DDD0] dark:border-[#2E4238] rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col p-5 space-y-4 shadow-2xl">
-                <div className="flex justify-between items-start gap-3 border-b border-[#E5EBE1] dark:border-[#26362E] pb-3">
+            <div className="fixed inset-0 bg-[#0F1713]/50 dark:bg-black/75 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+              <div className="bg-white dark:bg-[#18181B] border-2 border-[#C7CEBE] dark:border-[#2E4238] rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col p-5 space-y-4 shadow-2xl">
+                <div className="flex justify-between items-start gap-3 border-b border-[#E5EBE1] dark:border-[#28282E] pb-3">
                   <div>
-                    <h3 className="font-extrabold text-lg text-[#24302A] dark:text-[#F1F5F2]">
+                    <h3 className="font-extrabold text-lg text-[#1C261F] dark:text-[#F4F4F6]">
                       Editar Todas as Cartas de Suporte
                     </h3>
-                    <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                    <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                       Ajuste Uncap (0LB–MLB) e nível individualmente ou em massa.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setIsBulkEditCardsOpen(false)}
-                    className="p-1.5 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                    className="p-1.5 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex bg-[#FAF9F4] dark:bg-[#1B2922] p-1 rounded-xl border border-[#DCE4D7] dark:border-[#2A3C33] gap-1 text-xs font-bold">
+                  <div className="flex bg-[#F8F6F0] dark:bg-[#202025] p-1 rounded-xl border border-[#DCE0D2] dark:border-[#2B2B31] gap-1 text-xs font-bold">
                     <button
                       type="button"
                       onClick={() => setBulkEditScope('all')}
                       className={`px-3 py-1.5 rounded-lg transition-colors ${
                         bulkEditScope === 'all'
                           ? 'bg-[#0284C7] text-white'
-                          : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                          : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                       }`}
                     >
                       Todas ({ownedCards.length})
@@ -1017,7 +1017,7 @@ export default function InventoryModals({
                       className={`px-3 py-1.5 rounded-lg transition-colors ${
                         bulkEditScope === 'filtered'
                           ? 'bg-[#0284C7] text-white'
-                          : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                          : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                       }`}
                     >
                       Filtradas ({filteredOwnedCards.length})
@@ -1029,7 +1029,7 @@ export default function InventoryModals({
                         className={`px-3 py-1.5 rounded-lg transition-colors ${
                           bulkEditScope === 'selected'
                             ? 'bg-[#0284C7] text-white'
-                            : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                            : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                         }`}
                       >
                         Selecionadas ({selectedDeleteCardIds.length})
@@ -1038,19 +1038,19 @@ export default function InventoryModals({
                   </div>
 
                   <div className="relative flex-1 min-w-[180px]">
-                    <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2.5" />
+                    <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-3 top-2.5" />
                     <input
                       type="text"
                       value={bulkEditSearch}
                       onChange={(e) => setBulkEditSearch(e.target.value)}
                       placeholder="Filtrar cartas nesta lista..."
-                      className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-7 py-2 text-xs text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#0284C7]"
+                      className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl pl-8 pr-7 py-2 text-xs text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#0284C7]"
                     />
                     {bulkEditSearch && (
                       <button
                         type="button"
                         onClick={() => setBulkEditSearch('')}
-                        className="absolute right-2.5 top-2.5 text-[#7A8880] dark:text-[#8BA093] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                        className="absolute right-2.5 top-2.5 text-[#66776C] dark:text-[#A1A1AA] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -1068,7 +1068,7 @@ export default function InventoryModals({
                       <button
                         type="button"
                         onClick={() => applyBatchToBulkDrafts(visibleBulkIds, 'keep', 'max')}
-                        className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-[#15201B] border border-sky-300 dark:border-sky-500/40 hover:border-sky-500 text-sky-800 dark:text-sky-200"
+                        className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-[#18181B] border border-sky-300 dark:border-sky-500/40 hover:border-sky-500 text-sky-800 dark:text-sky-200"
                       >
                         Maximizar Nível (Max do LB)
                       </button>
@@ -1086,7 +1086,7 @@ export default function InventoryModals({
                     <select
                       value={bulkApplyLb}
                       onChange={(e) => setBulkApplyLb(e.target.value)}
-                      className="sm:col-span-4 bg-white dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-2 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                      className="sm:col-span-4 bg-white dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-2 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                     >
                       <option value="keep">Uncap: Manter atual</option>
                       <option value="0">Uncap: 0LB</option>
@@ -1101,7 +1101,7 @@ export default function InventoryModals({
                       onChange={(e) => setBulkApplyLevelMode(e.target.value)}
                       className={`${
                         bulkApplyLevelMode === 'custom' ? 'sm:col-span-3' : 'sm:col-span-5'
-                      } bg-white dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2.5 py-2 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]`}
+                      } bg-white dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2.5 py-2 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]`}
                     >
                       <option value="keep">Nível: Manter atual</option>
                       <option value="max">Nível: Maximizar pelo LB</option>
@@ -1120,7 +1120,7 @@ export default function InventoryModals({
                             Math.max(1, Math.min(50, Number(e.target.value) || 1))
                           )
                         }
-                        className="sm:col-span-2 bg-white dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-2 py-2 text-xs font-black text-[#0284C7] dark:text-sky-400 text-center tabular-nums"
+                        className="sm:col-span-2 bg-white dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-2 py-2 text-xs font-black text-[#0284C7] dark:text-sky-400 text-center tabular-nums"
                       />
                     )}
 
@@ -1144,7 +1144,7 @@ export default function InventoryModals({
 
                 <div className="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[200px]">
                   {visibleBulkCards.length === 0 ? (
-                    <div className="text-xs text-[#6E7C73] dark:text-[#8BA093] text-center py-8 uma-subpanel">
+                    <div className="text-xs text-[#66776C] dark:text-[#A1A1AA] text-center py-8 uma-subpanel">
                       Nenhuma carta encontrada neste filtro.
                     </div>
                   ) : (
@@ -1169,7 +1169,7 @@ export default function InventoryModals({
                           className={`border rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2.5 ${
                             isChanged
                               ? 'bg-sky-50 dark:bg-sky-950/45 border-sky-400 dark:border-sky-500/60'
-                              : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33]'
+                              : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31]'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -1181,7 +1181,7 @@ export default function InventoryModals({
                             />
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                <span className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                   {master?.name || c.cardId}
                                 </span>
                                 {isChanged && (
@@ -1190,7 +1190,7 @@ export default function InventoryModals({
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] flex items-center gap-1">
+                              <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1">
                                 {master?.cardType && (
                                   <SupportTypeIcon type={master.cardType} size="2xs" />
                                 )}
@@ -1202,7 +1202,7 @@ export default function InventoryModals({
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2 shrink-0">
-                            <div className="flex items-center gap-1 bg-white dark:bg-[#15201B] p-0.5 rounded-lg border border-[#D4DDD0] dark:border-[#33483D]">
+                            <div className="flex items-center gap-1 bg-white dark:bg-[#18181B] p-0.5 rounded-lg border border-[#C7CEBE] dark:border-[#3B3B44]">
                               {[0, 1, 2, 3, 4].map((lb) => (
                                 <button
                                   key={lb}
@@ -1211,7 +1211,7 @@ export default function InventoryModals({
                                   className={`px-2 py-1 rounded-md text-[10px] font-black transition-colors ${
                                     draft.uncapLevel === lb
                                       ? 'bg-[#0284C7] text-white'
-                                      : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                                      : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                                   }`}
                                 >
                                   {lb === 4 ? 'MLB' : `${lb}LB`}
@@ -1219,8 +1219,8 @@ export default function InventoryModals({
                               ))}
                             </div>
 
-                            <div className="flex items-center gap-1 bg-white dark:bg-[#15201B] px-2 py-1 rounded-lg border border-[#D4DDD0] dark:border-[#33483D]">
-                              <span className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D]">Lv</span>
+                            <div className="flex items-center gap-1 bg-white dark:bg-[#18181B] px-2 py-1 rounded-lg border border-[#C7CEBE] dark:border-[#3B3B44]">
+                              <span className="text-[10px] font-bold text-[#48584E] dark:text-[#D4D4D8]">Lv</span>
                               <input
                                 type="number"
                                 min={1}
@@ -1234,9 +1234,9 @@ export default function InventoryModals({
                                     Number.isFinite(val) ? val : 1
                                   );
                                 }}
-                                className="w-11 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2A3C33] rounded px-1 py-0.5 text-center text-xs font-black text-[#0284C7] dark:text-sky-400 tabular-nums focus:outline-none focus:border-[#0284C7]"
+                                className="w-11 bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2B2B31] rounded px-1 py-0.5 text-center text-xs font-black text-[#0284C7] dark:text-sky-400 tabular-nums focus:outline-none focus:border-[#0284C7]"
                               />
-                              <span className="text-[10px] font-bold text-[#7D8981] dark:text-[#8BA093]">/{lbCap}</span>
+                              <span className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA]">/{lbCap}</span>
                               <button
                                 type="button"
                                 onClick={() =>
@@ -1254,8 +1254,8 @@ export default function InventoryModals({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5EBE1] dark:border-[#26362E]">
-                  <span className="text-xs font-semibold text-[#5D6B62] dark:text-[#96A99D]">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5EBE1] dark:border-[#28282E]">
+                  <span className="text-xs font-semibold text-[#48584E] dark:text-[#D4D4D8]">
                     {modifiedCount === 0
                       ? 'Nenhuma carta modificada ainda'
                       : `${modifiedCount} ${modifiedCount === 1 ? 'carta modificada' : 'cartas modificadas'}`}
@@ -1284,34 +1284,34 @@ export default function InventoryModals({
 
       {/* MODAL: EXPORTAR & IMPORTAR INVENTÁRIO */}
       {isTransferModalOpen && (
-        <div className="fixed inset-0 bg-[#1B241E]/45 dark:bg-black/70 backdrop-blur-sm flex justify-center items-center p-4 z-50">
-          <div className="bg-white dark:bg-[#15201B] border-2 border-[#D4DDD0] dark:border-[#2E4238] rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col p-5 space-y-4 shadow-2xl">
-            <div className="flex justify-between items-start gap-3 border-b border-[#E5EBE1] dark:border-[#26362E] pb-3">
+        <div className="fixed inset-0 bg-[#0F1713]/50 dark:bg-black/75 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+          <div className="bg-white dark:bg-[#18181B] border-2 border-[#C7CEBE] dark:border-[#2E4238] rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col p-5 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-start gap-3 border-b border-[#E5EBE1] dark:border-[#28282E] pb-3">
               <div>
-                <h3 className="font-extrabold text-lg text-[#24302A] dark:text-[#F1F5F2]">
+                <h3 className="font-extrabold text-lg text-[#1C261F] dark:text-[#F4F4F6]">
                   Importar &amp; Exportar Inventário
                 </h3>
-                <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                   Faça backup das suas cavalinhas e cartas em JSON ou restaure em outro navegador.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsTransferModalOpen(false)}
-                className="p-1.5 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                className="p-1.5 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex bg-[#FAF9F4] dark:bg-[#1B2922] p-1 rounded-xl border border-[#DCE4D7] dark:border-[#2A3C33] gap-1 text-xs font-bold">
+            <div className="flex bg-[#F8F6F0] dark:bg-[#202025] p-1 rounded-xl border border-[#DCE0D2] dark:border-[#2B2B31] gap-1 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setTransferTab('export')}
                 className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-2 transition-colors ${
                   transferTab === 'export'
                     ? 'bg-[#22A85B] text-white shadow-sm'
-                    : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                    : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                 }`}
               >
                 <Download className="w-3.5 h-3.5" /> Exportar Inventário
@@ -1322,7 +1322,7 @@ export default function InventoryModals({
                 className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-2 transition-colors ${
                   transferTab === 'import'
                     ? 'bg-[#0284C7] text-white shadow-sm'
-                    : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                    : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                 }`}
               >
                 <Upload className="w-3.5 h-3.5" /> Importar Inventário
@@ -1333,7 +1333,7 @@ export default function InventoryModals({
               <div className="space-y-4 overflow-y-auto pr-1">
                 <div className="grid grid-cols-3 gap-3">
                   <div className="uma-subpanel p-3.5">
-                    <div className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                    <div className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                       Cavalinhas no Backup
                     </div>
                     <div className="text-2xl font-black text-[#E02E78] dark:text-pink-400 mt-0.5 tabular-nums">
@@ -1341,7 +1341,7 @@ export default function InventoryModals({
                     </div>
                   </div>
                   <div className="uma-subpanel p-3.5">
-                    <div className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                    <div className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                       Cartas no Backup
                     </div>
                     <div className="text-2xl font-black text-[#0284C7] dark:text-sky-400 mt-0.5 tabular-nums">
@@ -1349,7 +1349,7 @@ export default function InventoryModals({
                     </div>
                   </div>
                   <div className="uma-subpanel p-3.5">
-                    <div className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                    <div className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                       Parentes no Backup
                     </div>
                     <div className="text-2xl font-black text-purple-600 dark:text-purple-400 mt-0.5 tabular-nums">
@@ -1377,14 +1377,14 @@ export default function InventoryModals({
                       </>
                     ) : (
                       <>
-                        <Copy className="w-4 h-4 text-[#5D6B62] dark:text-[#96A99D]" /> Copiar Código JSON
+                        <Copy className="w-4 h-4 text-[#48584E] dark:text-[#D4D4D8]" /> Copiar Código JSON
                       </>
                     )}
                   </button>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block">
+                  <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase block">
                     Pré-visualização do JSON
                   </label>
                   <textarea
@@ -1392,7 +1392,7 @@ export default function InventoryModals({
                     value={inventoryExportJson}
                     rows={9}
                     onClick={(e) => e.target.select()}
-                    className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-3 text-[11px] font-mono text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#22A85B] resize-none"
+                    className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-3 text-[11px] font-mono text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#22A85B] resize-none"
                   />
                 </div>
               </div>
@@ -1400,10 +1400,10 @@ export default function InventoryModals({
               <div className="space-y-4 overflow-y-auto pr-1">
                 <div className="flex flex-wrap items-center justify-between gap-2 uma-subpanel p-3.5">
                   <div>
-                    <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]">
+                    <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]">
                       Carregar arquivo de backup (.json)
                     </div>
-                    <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                    <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
                       {importFileName
                         ? `Arquivo selecionado: ${importFileName}`
                         : 'Selecione um arquivo exportado anteriormente ou cole o JSON abaixo.'}
@@ -1427,7 +1427,7 @@ export default function InventoryModals({
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                    <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                       Ou cole o código JSON aqui
                     </label>
                     {importText && (
@@ -1437,7 +1437,7 @@ export default function InventoryModals({
                           setImportText('');
                           setImportFileName('');
                         }}
-                        className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                        className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
                       >
                         Limpar
                       </button>
@@ -1447,8 +1447,8 @@ export default function InventoryModals({
                     value={importText}
                     onChange={(e) => setImportText(e.target.value)}
                     rows={6}
-                    placeholder='{"app": "UmaOptima", "version": 1, "umas": [...], "cards": [...], "parents": [...]}'
-                    className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-3 text-[11px] font-mono text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#0284C7] resize-none"
+                    placeholder='{"app": "CarotLabs", "version": 1, "umas": [...], "cards": [...], "parents": [...]}'
+                    className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-3 text-[11px] font-mono text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#0284C7] resize-none"
                   />
                 </div>
 
@@ -1484,7 +1484,7 @@ export default function InventoryModals({
                     </div>
 
                     <div className="space-y-1.5">
-                      <div className="text-[11px] font-bold text-[#47554D] dark:text-[#CBD7CE] uppercase">
+                      <div className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                         Modo de importação
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1493,12 +1493,12 @@ export default function InventoryModals({
                           onClick={() => setImportMode('merge')}
                           className={`p-3 rounded-xl border text-left transition-colors ${
                             importMode === 'merge'
-                              ? 'bg-white dark:bg-[#15201B] border-[#0284C7] text-[#24302A] dark:text-[#F1F5F2] ring-1 ring-[#0284C7]'
-                              : 'bg-white/70 dark:bg-[#1B2922]/70 border-[#D4DDD0] dark:border-[#33483D] text-[#5D6B62] dark:text-[#96A99D]'
+                              ? 'bg-white dark:bg-[#18181B] border-[#0284C7] text-[#1C261F] dark:text-[#F4F4F6] ring-1 ring-[#0284C7]'
+                              : 'bg-white/70 dark:bg-[#202025]/70 border-[#C7CEBE] dark:border-[#3B3B44] text-[#48584E] dark:text-[#D4D4D8]'
                           }`}
                         >
                           <div className="text-xs font-bold">Mesclar com atual</div>
-                          <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
                             Adiciona novas e atualiza níveis das repetidas.
                           </div>
                         </button>
@@ -1507,12 +1507,12 @@ export default function InventoryModals({
                           onClick={() => setImportMode('replace')}
                           className={`p-3 rounded-xl border text-left transition-colors ${
                             importMode === 'replace'
-                              ? 'bg-white dark:bg-[#15201B] border-[#E02E78] text-[#24302A] dark:text-[#F1F5F2] ring-1 ring-[#E02E78]'
-                              : 'bg-white/70 dark:bg-[#1B2922]/70 border-[#D4DDD0] dark:border-[#33483D] text-[#5D6B62] dark:text-[#96A99D]'
+                              ? 'bg-white dark:bg-[#18181B] border-[#E02E78] text-[#1C261F] dark:text-[#F4F4F6] ring-1 ring-[#E02E78]'
+                              : 'bg-white/70 dark:bg-[#202025]/70 border-[#C7CEBE] dark:border-[#3B3B44] text-[#48584E] dark:text-[#D4D4D8]'
                           }`}
                         >
                           <div className="text-xs font-bold">Substituir tudo</div>
-                          <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
                             Substitui todo o inventário atual pelos itens importados.
                           </div>
                         </button>
@@ -1521,7 +1521,7 @@ export default function InventoryModals({
                   </div>
                 )}
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5EBE1] dark:border-[#26362E]">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5EBE1] dark:border-[#28282E]">
                   <button
                     type="button"
                     onClick={() => setIsTransferModalOpen(false)}
@@ -1536,7 +1536,7 @@ export default function InventoryModals({
                     className={`px-5 py-2 rounded-xl text-xs font-bold transition-colors ${
                       parsedImportPreview?.ok
                         ? 'uma-btn-turf'
-                        : 'bg-[#E6EAE2] dark:bg-[#213028] text-[#8E9B93] dark:text-[#6D8275] cursor-not-allowed'
+                        : 'bg-[#E6EAE2] dark:bg-[#213028] text-[#8E9B93] dark:text-[#9CA3AF] cursor-not-allowed'
                     }`}
                   >
                     Confirmar Importação
@@ -1550,16 +1550,16 @@ export default function InventoryModals({
 
       {/* MODAL: LIMPAR INVENTÁRIO */}
       {isClearInventoryModalOpen && (
-        <div className="fixed inset-0 bg-[#1B241E]/45 dark:bg-black/70 backdrop-blur-sm flex justify-center items-center p-4 z-50">
-          <div className="bg-white dark:bg-[#15201B] border-2 border-[#D4DDD0] dark:border-[#2E4238] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex justify-between items-start gap-3 border-b border-[#E5EBE1] dark:border-[#26362E] pb-3">
+        <div className="fixed inset-0 bg-[#0F1713]/50 dark:bg-black/75 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+          <div className="bg-white dark:bg-[#18181B] border-2 border-[#C7CEBE] dark:border-[#2E4238] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-start gap-3 border-b border-[#E5EBE1] dark:border-[#28282E] pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-500/35 text-rose-600 dark:text-rose-400">
                   <Trash2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-lg text-[#24302A] dark:text-[#F1F5F2]">Limpar Inventário</h3>
-                  <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                  <h3 className="font-extrabold text-lg text-[#1C261F] dark:text-[#F4F4F6]">Limpar Inventário</h3>
+                  <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                     Escolha o que deseja remover do seu perfil atual.
                   </p>
                 </div>
@@ -1567,7 +1567,7 @@ export default function InventoryModals({
               <button
                 type="button"
                 onClick={() => setIsClearInventoryModalOpen(false)}
-                className="p-1.5 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                className="p-1.5 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1580,8 +1580,8 @@ export default function InventoryModals({
                 onClick={() => setClearInventoryScope('all')}
                 className={`w-full p-3 rounded-xl border text-left transition-colors ${
                   clearInventoryScope === 'all'
-                    ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 dark:border-rose-500/60 text-[#24302A] dark:text-[#F1F5F2]'
-                    : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                    ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 dark:border-rose-500/60 text-[#1C261F] dark:text-[#F4F4F6]'
+                    : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 <div className="text-xs font-bold flex items-center justify-between gap-2">
@@ -1590,7 +1590,7 @@ export default function InventoryModals({
                     {ownedUmas.length} Umas · {ownedCards.length} Cartas · {ownedParents.length} Parentes
                   </span>
                 </div>
-                <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5">
+                <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] mt-0.5">
                   Zera todo o inventário para começar ou importar do zero.
                 </div>
               </button>
@@ -1601,10 +1601,10 @@ export default function InventoryModals({
                 onClick={() => setClearInventoryScope('umas')}
                 className={`w-full p-3 rounded-xl border text-left transition-colors ${
                   ownedUmas.length === 0
-                    ? 'bg-[#F3F4EF] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#9AA69E] dark:text-[#6D8275] cursor-not-allowed'
+                    ? 'bg-[#F1EFE6] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#819087] dark:text-[#9CA3AF] cursor-not-allowed'
                     : clearInventoryScope === 'umas'
-                      ? 'bg-pink-50 dark:bg-pink-950/45 border-[#E02E78] text-[#24302A] dark:text-[#F1F5F2]'
-                      : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                      ? 'bg-pink-50 dark:bg-pink-950/45 border-[#E02E78] text-[#1C261F] dark:text-[#F4F4F6]'
+                      : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 <div className="text-xs font-bold flex items-center justify-between">
@@ -1613,7 +1613,7 @@ export default function InventoryModals({
                     {ownedUmas.length} Umas
                   </span>
                 </div>
-                <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5">
+                <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] mt-0.5">
                   Remove todas as Umas e mantém suas cartas e parentes.
                 </div>
               </button>
@@ -1624,10 +1624,10 @@ export default function InventoryModals({
                 onClick={() => setClearInventoryScope('cards')}
                 className={`w-full p-3 rounded-xl border text-left transition-colors ${
                   ownedCards.length === 0
-                    ? 'bg-[#F3F4EF] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#9AA69E] dark:text-[#6D8275] cursor-not-allowed'
+                    ? 'bg-[#F1EFE6] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#819087] dark:text-[#9CA3AF] cursor-not-allowed'
                     : clearInventoryScope === 'cards'
-                      ? 'bg-sky-50 dark:bg-sky-950/45 border-[#0284C7] text-[#24302A] dark:text-[#F1F5F2]'
-                      : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                      ? 'bg-sky-50 dark:bg-sky-950/45 border-[#0284C7] text-[#1C261F] dark:text-[#F4F4F6]'
+                      : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 <div className="text-xs font-bold flex items-center justify-between">
@@ -1636,7 +1636,7 @@ export default function InventoryModals({
                     {ownedCards.length} Cartas
                   </span>
                 </div>
-                <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5">
+                <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] mt-0.5">
                   Remove todas as cartas e mantém suas cavalinhas e parentes.
                 </div>
               </button>
@@ -1647,10 +1647,10 @@ export default function InventoryModals({
                 onClick={() => setClearInventoryScope('parents')}
                 className={`w-full p-3 rounded-xl border text-left transition-colors ${
                   ownedParents.length === 0
-                    ? 'bg-[#F3F4EF] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#9AA69E] dark:text-[#6D8275] cursor-not-allowed'
+                    ? 'bg-[#F1EFE6] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#819087] dark:text-[#9CA3AF] cursor-not-allowed'
                     : clearInventoryScope === 'parents'
-                      ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-500 text-[#24302A] dark:text-[#F1F5F2]'
-                      : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                      ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-500 text-[#1C261F] dark:text-[#F4F4F6]'
+                      : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 <div className="text-xs font-bold flex items-center justify-between">
@@ -1659,7 +1659,7 @@ export default function InventoryModals({
                     {ownedParents.length} Parentes
                   </span>
                 </div>
-                <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5">
+                <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] mt-0.5">
                   Remove todos os parentes cadastrados e mantém Umas e cartas.
                 </div>
               </button>
@@ -1673,7 +1673,7 @@ export default function InventoryModals({
               </span>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5EBE1] dark:border-[#26362E]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5EBE1] dark:border-[#28282E]">
               <button
                 type="button"
                 onClick={() => setIsClearInventoryModalOpen(false)}
@@ -1916,9 +1916,9 @@ export default function InventoryModals({
             : Math.min(9, Math.max(1, Number(draft.ownPinkStars ?? draft.pinkStars) || 3));
 
           return (
-            <div className="fixed inset-0 bg-[#1B241E]/45 dark:bg-black/70 backdrop-blur-sm flex justify-center items-center p-4 z-50">
-              <div className="bg-white dark:bg-[#15201B] border-2 border-[#D4DDD0] dark:border-[#2E4238] rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col p-5 space-y-4 shadow-2xl">
-                <div className="flex justify-between items-start gap-3 border-b border-[#E5EBE1] dark:border-[#26362E] pb-3">
+            <div className="fixed inset-0 bg-[#0F1713]/50 dark:bg-black/75 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+              <div className="bg-white dark:bg-[#18181B] border-2 border-[#C7CEBE] dark:border-[#2E4238] rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col p-5 space-y-4 shadow-2xl">
+                <div className="flex justify-between items-start gap-3 border-b border-[#E5EBE1] dark:border-[#28282E] pb-3">
                   <div className="flex items-center gap-3 min-w-0">
                     {selectedMaster ? (
                       <UmaAvatar master={selectedMaster} size="sm" />
@@ -1928,12 +1928,12 @@ export default function InventoryModals({
                       </div>
                     )}
                     <div className="min-w-0">
-                      <h3 className="font-extrabold text-lg text-[#24302A] dark:text-[#F1F5F2] truncate">
+                      <h3 className="font-extrabold text-lg text-[#1C261F] dark:text-[#F4F4F6] truncate">
                         {parentModalState.mode === 'edit'
                           ? 'Editar Cavalinha de Parente'
                           : 'Cadastrar Cavalinha de Parente'}
                       </h3>
-                      <p className="text-xs text-[#5D6B62] dark:text-[#96A99D] truncate">
+                      <p className="text-xs text-[#48584E] dark:text-[#D4D4D8] truncate">
                         {selectedMaster
                           ? `${selectedMaster.name}${selectedMaster.title ? ` [${selectedMaster.title}]` : ''}${selectedMaster.uniqueSkillName ? ` · Ult: ${selectedMaster.uniqueSkillName}` : ''}`
                           : 'Selecione a Uma, configure seus Sparks, Legacy Origin (avós) e White Sparks.'}
@@ -1943,7 +1943,7 @@ export default function InventoryModals({
                   <button
                     type="button"
                     onClick={closeParentModal}
-                    className="p-1.5 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                    className="p-1.5 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1958,7 +1958,7 @@ export default function InventoryModals({
                       className={`p-2.5 rounded-xl border text-left transition-colors ${
                         draft.source !== 'friend'
                           ? 'bg-emerald-50 dark:bg-emerald-950/45 border-emerald-400 dark:border-emerald-500/60 text-emerald-950 dark:text-emerald-100'
-                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D]'
+                          : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                       }`}
                     >
                       <div className="text-xs font-extrabold">Meu Legado (Próprio)</div>
@@ -1970,7 +1970,7 @@ export default function InventoryModals({
                       className={`p-2.5 rounded-xl border text-left transition-colors ${
                         draft.source === 'friend'
                           ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-400 dark:border-purple-500/60 text-purple-950 dark:text-purple-100'
-                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D]'
+                          : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                       }`}
                     >
                       <div className="text-xs font-extrabold">Empréstimo (Friend)</div>
@@ -1980,11 +1980,11 @@ export default function InventoryModals({
 
                   {/* Seleção da Cavalinha Principal */}
                   <div className="space-y-2">
-                    <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block">
+                    <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase block">
                       Cavalinha do Parente ({filteredParentUmas.length})
                     </label>
                     <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2.5" />
+                      <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-3 top-2.5" />
                       <input
                         type="text"
                         value={parentModalState.search || ''}
@@ -1994,7 +1994,7 @@ export default function InventoryModals({
                           )
                         }
                         placeholder="Buscar cavalinha por nome, título ou skill..."
-                        className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-7 py-2 text-xs text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                        className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl pl-8 pr-7 py-2 text-xs text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-purple-500"
                       />
                       {parentModalState.search && (
                         <button
@@ -2002,7 +2002,7 @@ export default function InventoryModals({
                           onClick={() =>
                             setParentModalState((prev) => (prev ? { ...prev, search: '' } : prev))
                           }
-                          className="absolute right-2.5 top-2.5 text-[#7A8880] dark:text-[#8BA093]"
+                          className="absolute right-2.5 top-2.5 text-[#66776C] dark:text-[#A1A1AA]"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -2020,13 +2020,13 @@ export default function InventoryModals({
                             className={`w-full px-2.5 py-2 rounded-xl border flex items-center gap-2.5 text-left transition-colors ${
                               selected
                                 ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-500'
-                                : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                                : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                             }`}
                           >
                             <UmaAvatar master={u} size="xs" />
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-xs text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                <span className="font-bold text-xs text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                   {u.name}
                                 </span>
                                 {isOwned && (
@@ -2035,7 +2035,7 @@ export default function InventoryModals({
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                              <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                                 {u.title ? `[${u.title}]` : ''}
                                 {u.uniqueSkillName ? ` · Ult: ${u.uniqueSkillName}` : ''}
                               </div>
@@ -2052,7 +2052,7 @@ export default function InventoryModals({
                   {/* Sparks da Cavalinha Principal */}
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                      <span className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                         Sparks desta Cavalinha ({selectedMaster?.name || 'Parent'})
                       </span>
                       <span className="text-[11px] font-semibold text-purple-700 dark:text-purple-300">
@@ -2076,7 +2076,7 @@ export default function InventoryModals({
                               className={`px-2 py-1 rounded-lg border text-[11px] font-bold transition-colors ${
                                 (draft.ownBlueStat || draft.blueStat) === stat
                                   ? 'bg-[#0284C7] border-[#075985] text-white'
-                                  : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE]'
+                                  : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                               }`}
                             >
                               {stat}
@@ -2093,7 +2093,7 @@ export default function InventoryModals({
                                 className={`flex-1 py-1.5 rounded-lg border text-xs font-black transition-colors ${
                                   ownBlueStarsVal === n
                                     ? 'bg-[#0284C7] border-[#075985] text-white'
-                                    : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE]'
+                                    : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                                 }`}
                               >
                                 {n}★
@@ -2107,7 +2107,7 @@ export default function InventoryModals({
                                   const v = Number(e.target.value) || 3;
                                   updateDraft({ ownBlueStars: v, blueStars: v });
                                 }}
-                                className="flex-1 bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                                className="flex-1 bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                               >
                                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                                   <option key={n} value={n}>
@@ -2123,7 +2123,7 @@ export default function InventoryModals({
                                   className={`px-2 py-1 rounded-lg border text-[11px] font-black ${
                                     ownBlueStarsVal === preset
                                       ? 'bg-sky-100 dark:bg-sky-900/50 border-sky-400 text-sky-900 dark:text-sky-200'
-                                      : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D]'
+                                      : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                                   }`}
                                 >
                                   {preset}★
@@ -2143,7 +2143,7 @@ export default function InventoryModals({
                           onChange={(e) =>
                             updateDraft({ ownPinkAptitude: e.target.value, pinkAptitude: e.target.value })
                           }
-                          className="w-full bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                          className="w-full bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                         >
                           {PARENT_PINK_APTITUDES.map((opt) => (
                             <option key={opt.id} value={opt.id}>
@@ -2158,7 +2158,7 @@ export default function InventoryModals({
                               const v = Number(e.target.value) || 3;
                               updateDraft({ ownPinkStars: v, pinkStars: v });
                             }}
-                            className="flex-1 bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                            className="flex-1 bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-2 py-1.5 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                           >
                             {(hasGrandparents ? [1, 2, 3] : [1, 2, 3, 4, 5, 6, 7, 8, 9]).map((n) => (
                               <option key={n} value={n}>
@@ -2169,7 +2169,7 @@ export default function InventoryModals({
                           <select
                             value={draft.uniqueStars || 3}
                             onChange={(e) => updateDraft({ uniqueStars: Number(e.target.value) || 3 })}
-                            className="w-28 bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2 py-1.5 text-xs font-bold text-amber-800 dark:text-amber-300"
+                            className="w-28 bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-2 py-1.5 text-xs font-bold text-amber-800 dark:text-amber-300"
                           >
                             {[1, 2, 3].map((n) => (
                               <option key={n} value={n}>
@@ -2190,14 +2190,14 @@ export default function InventoryModals({
                           <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                           Legacy Origin — Avós (Sub-Legacies)
                         </h4>
-                        <p className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                        <p className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
                           Adicione os 2 avós desta cavalinha com seus Blue, Pink e Unique Sparks para somar a linhagem completa e calcular afinidade.
                         </p>
                       </div>
                     </div>
 
                     {hasGrandparents && (
-                      <div className="bg-white dark:bg-[#15201B] border border-purple-300 dark:border-purple-500/40 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 text-[11px]">
+                      <div className="bg-white dark:bg-[#18181B] border border-purple-300 dark:border-purple-500/40 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 text-[11px]">
                         <span className="font-extrabold text-purple-800 dark:text-purple-200">
                           Total da Linhagem:
                         </span>
@@ -2218,7 +2218,7 @@ export default function InventoryModals({
                         return (
                           <div
                             key={slotIdx}
-                            className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2D4036] rounded-xl p-3 space-y-2.5"
+                            className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl p-3 space-y-2.5"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-[11px] font-black uppercase text-purple-700 dark:text-purple-300">
@@ -2251,21 +2251,21 @@ export default function InventoryModals({
                             </div>
 
                             {isPicking && (
-                              <div className="space-y-1.5 p-2 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-purple-300 dark:border-purple-500/40">
+                              <div className="space-y-1.5 p-2 rounded-xl bg-[#F8F6F0] dark:bg-[#202025] border border-purple-300 dark:border-purple-500/40">
                                 <div className="relative">
-                                  <Search className="w-3 h-3 text-[#7A8880] absolute left-2.5 top-2" />
+                                  <Search className="w-3 h-3 text-[#66776C] absolute left-2.5 top-2" />
                                   <input
                                     type="text"
                                     value={grandparentSearch}
                                     onChange={(e) => setGrandparentSearch(e.target.value)}
                                     placeholder={`Buscar Avô ${slotIdx + 1}...`}
-                                    className="w-full bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg pl-7 pr-6 py-1 text-[11px] text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                                    className="w-full bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg pl-7 pr-6 py-1 text-[11px] text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-purple-500"
                                   />
                                   {grandparentSearch && (
                                     <button
                                       type="button"
                                       onClick={() => setGrandparentSearch('')}
-                                      className="absolute right-2 top-1.5 text-[#7A8880]"
+                                      className="absolute right-2 top-1.5 text-[#66776C]"
                                     >
                                       <X className="w-3 h-3" />
                                     </button>
@@ -2280,16 +2280,16 @@ export default function InventoryModals({
                                       className={`w-full px-2 py-1.5 rounded-lg border flex items-center gap-2 text-left text-[11px] transition-colors ${
                                         gp?.umaId === u.id
                                           ? 'bg-purple-100 dark:bg-purple-900/50 border-purple-500'
-                                          : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-purple-400'
+                                          : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-purple-400'
                                       }`}
                                     >
                                       <UmaAvatar master={u} size="xs" />
                                       <div className="min-w-0 flex-1">
-                                        <div className="font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                        <div className="font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                           {u.name}
                                         </div>
                                         {u.title && (
-                                          <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                                          <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                                             [{u.title}]
                                           </div>
                                         )}
@@ -2301,7 +2301,7 @@ export default function InventoryModals({
                             )}
 
                             {!gpMaster ? (
-                              <div className="text-[11px] text-[#6E7C73] dark:text-[#8BA093] py-2 text-center bg-[#FAF9F4] dark:bg-[#1B2922] rounded-xl border border-dashed border-[#D4DDD0] dark:border-[#33483D]">
+                              <div className="text-[11px] text-[#66776C] dark:text-[#A1A1AA] py-2 text-center bg-[#F8F6F0] dark:bg-[#202025] rounded-xl border border-dashed border-[#C7CEBE] dark:border-[#3B3B44]">
                                 Nenhum avô selecionado neste slot.
                               </div>
                             ) : (
@@ -2309,10 +2309,10 @@ export default function InventoryModals({
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <UmaAvatar master={gpMaster} size="xs" />
                                   <div className="min-w-0 flex-1">
-                                    <div className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                    <div className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                       {gpMaster.name}
                                     </div>
-                                    <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                                    <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                                       {gpMaster.title ? `[${gpMaster.title}]` : ''}
                                       {gpMaster.uniqueSkillName ? ` · Ult: ${gpMaster.uniqueSkillName}` : ''}
                                     </div>
@@ -2332,7 +2332,7 @@ export default function InventoryModals({
                                           blueStat: e.target.value,
                                         })
                                       }
-                                      className="flex-1 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2 py-1 text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                                      className="flex-1 bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-2 py-1 text-[11px] font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                                     >
                                       {PARENT_BLUE_STATS.map((st) => (
                                         <option key={st} value={st}>
@@ -2350,7 +2350,7 @@ export default function InventoryModals({
                                         className={`px-2 py-1 rounded-lg border text-[11px] font-black ${
                                           (gp.blueStars || 3) === n
                                             ? 'bg-[#0284C7] border-[#075985] text-white'
-                                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE]'
+                                            : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                                         }`}
                                       >
                                         {n}★
@@ -2373,7 +2373,7 @@ export default function InventoryModals({
                                             pinkAptitude: e.target.value,
                                           })
                                         }
-                                        className="flex-1 min-w-0 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-1.5 py-1 text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                                        className="flex-1 min-w-0 bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-1.5 py-1 text-[11px] font-bold text-[#1C261F] dark:text-[#F4F4F6]"
                                       >
                                         {PARENT_PINK_APTITUDES.map((opt) => (
                                           <option key={opt.id} value={opt.id}>
@@ -2389,7 +2389,7 @@ export default function InventoryModals({
                                             pinkStars: Number(e.target.value) || 2,
                                           })
                                         }
-                                        className="w-14 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-1 py-1 text-[11px] font-bold text-[#B91C5C] dark:text-pink-300"
+                                        className="w-14 bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-1 py-1 text-[11px] font-bold text-[#B91C5C] dark:text-pink-300"
                                       >
                                         {[1, 2, 3].map((n) => (
                                           <option key={n} value={n}>
@@ -2411,7 +2411,7 @@ export default function InventoryModals({
                                           uniqueStars: Number(e.target.value) || 2,
                                         })
                                       }
-                                      className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-1.5 py-1 text-[11px] font-bold text-amber-800 dark:text-amber-300"
+                                      className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-1.5 py-1 text-[11px] font-bold text-amber-800 dark:text-amber-300"
                                     >
                                       {[1, 2, 3].map((n) => (
                                         <option key={n} value={n}>
@@ -2422,9 +2422,9 @@ export default function InventoryModals({
                                   </div>
                                 </div>
 
-                                <div className="pt-1.5 border-t border-[#E5EBE1] dark:border-[#26362E] space-y-1.5">
+                                <div className="pt-1.5 border-t border-[#E5EBE1] dark:border-[#28282E] space-y-1.5">
                                   <div className="flex items-center justify-between gap-2">
-                                    <span className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                                    <span className="text-[10px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                                       Sparks Cinzas ({(gp.whiteSparks || []).length})
                                     </span>
                                     <button
@@ -2433,7 +2433,7 @@ export default function InventoryModals({
                                       className={`px-2 py-0.5 rounded-md border text-[10px] font-extrabold transition-colors ${
                                         effectiveWhiteTarget === `gp${slotIdx}`
                                           ? 'bg-purple-600 border-purple-700 text-white'
-                                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#33483D] text-purple-700 dark:text-purple-300 hover:border-purple-500'
+                                          : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#3B3B44] text-purple-700 dark:text-purple-300 hover:border-purple-500'
                                       }`}
                                     >
                                       {effectiveWhiteTarget === `gp${slotIdx}`
@@ -2446,7 +2446,7 @@ export default function InventoryModals({
                                       {gp.whiteSparks.map((gws) => (
                                         <span
                                           key={gws.name}
-                                          className="text-[9px] px-1.5 py-0.5 rounded bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#47554D] dark:text-[#CBD7CE] font-semibold"
+                                          className="text-[9px] px-1.5 py-0.5 rounded bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8] font-semibold"
                                         >
                                           <strong className="text-amber-600 dark:text-amber-300">
                                             {gws.stars}★
@@ -2456,7 +2456,7 @@ export default function InventoryModals({
                                       ))}
                                     </div>
                                   ) : (
-                                    <div className="text-[10px] text-[#7A8880] dark:text-[#8BA093] italic">
+                                    <div className="text-[10px] text-[#66776C] dark:text-[#A1A1AA] italic">
                                       Nenhuma spark cinza selecionada para o Avô {slotIdx + 1}.
                                     </div>
                                   )}
@@ -2473,15 +2473,15 @@ export default function InventoryModals({
                   <div ref={whiteSparkSectionRef} className="uma-subpanel p-3.5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <label className="text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2] uppercase block">
+                        <label className="text-[11px] font-bold text-[#1C261F] dark:text-[#F4F4F6] uppercase block">
                           Sparks Cinzas (White Sparks) por Parte do Legacy
                         </label>
-                        <p className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                        <p className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
                           Escolha abaixo qual Uma do legacy você está configurando e marque suas skills, cenários e G1 (1★–3★).
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D]">
+                        <span className="text-[10px] font-bold text-[#48584E] dark:text-[#D4D4D8]">
                           Padrão ao clicar:
                         </span>
                         {[1, 2, 3].map((st) => (
@@ -2492,7 +2492,7 @@ export default function InventoryModals({
                             className={`px-2 py-0.5 rounded-md border text-[10px] font-black ${
                               defaultWhiteSparkStars === st
                                 ? 'bg-purple-600 border-purple-700 text-white'
-                                : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE]'
+                                : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                             }`}
                           >
                             {st}★
@@ -2545,7 +2545,7 @@ export default function InventoryModals({
                             className={`px-3 py-2 rounded-xl border text-left transition-colors flex items-center justify-between gap-2 disabled:opacity-45 disabled:cursor-not-allowed ${
                               isActive
                                 ? 'bg-purple-600 border-purple-700 text-white shadow-sm'
-                                : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2D4036] text-[#24302A] dark:text-[#F1F5F2] hover:border-purple-400'
+                                : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31] text-[#1C261F] dark:text-[#F4F4F6] hover:border-purple-400'
                             }`}
                           >
                             <div className="min-w-0">
@@ -2564,7 +2564,7 @@ export default function InventoryModals({
                               className={`text-[10px] font-black px-2 py-0.5 rounded-lg shrink-0 ${
                                 isActive
                                   ? 'bg-white/20 text-white'
-                                  : 'bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#47554D] dark:text-[#CBD7CE]'
+                                  : 'bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#48584E] dark:text-[#D4D4D8]'
                               }`}
                             >
                               {slotBtn.count}
@@ -2579,13 +2579,13 @@ export default function InventoryModals({
                         <span className="font-extrabold text-purple-800 dark:text-purple-200">
                           Selecionadas em {activeTargetLabel}: {activeWhiteList.length}/24
                         </span>
-                        <span className="text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+                        <span className="text-[10px] text-[#48584E] dark:text-[#D4D4D8]">
                           Clique na estrela da tag para alternar entre 1★, 2★ e 3★
                         </span>
                       </div>
 
                       {activeWhiteList.length > 0 ? (
-                        <div className="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-white dark:bg-[#15201B] border border-purple-200 dark:border-purple-500/35">
+                        <div className="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-white dark:bg-[#18181B] border border-purple-200 dark:border-purple-500/35">
                           {activeWhiteList.map((ws) => (
                             <div
                               key={ws.name}
@@ -2598,7 +2598,7 @@ export default function InventoryModals({
                                   setWhiteSparkStars(ws.name, ws.stars >= 3 ? 1 : ws.stars + 1)
                                 }
                                 title="Clique para alternar estrelas (1★–3★)"
-                                className="px-1 rounded bg-white dark:bg-[#15201B] border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-black"
+                                className="px-1 rounded bg-white dark:bg-[#18181B] border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-black"
                               >
                                 {ws.stars}★
                               </button>
@@ -2614,15 +2614,15 @@ export default function InventoryModals({
                           ))}
                         </div>
                       ) : (
-                        <div className="text-[11px] text-[#6E7C73] dark:text-[#8BA093] bg-white/70 dark:bg-[#15201B] border border-dashed border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-2">
+                        <div className="text-[11px] text-[#66776C] dark:text-[#A1A1AA] bg-white/70 dark:bg-[#18181B] border border-dashed border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-3 py-2">
                           Nenhuma spark cinza selecionada para {activeTargetLabel}. Selecione na lista abaixo.
                         </div>
                       )}
                     </div>
 
                     {lineageSummary.whiteBreakdown.length > 0 && (
-                      <div className="bg-white/90 dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2D4036] rounded-xl p-2.5 space-y-1.5">
-                        <div className="text-[10px] font-black uppercase tracking-wide text-[#47554D] dark:text-[#CBD7CE]">
+                      <div className="bg-white/90 dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl p-2.5 space-y-1.5">
+                        <div className="text-[10px] font-black uppercase tracking-wide text-[#48584E] dark:text-[#D4D4D8]">
                           Soma da Linhagem ({lineageSummary.whiteBreakdown.length} sparks cinzas únicas)
                         </div>
                         <div className="flex flex-wrap gap-1">
@@ -2635,14 +2635,14 @@ export default function InventoryModals({
                               <span
                                 key={wb.name}
                                 title={parts.join(' + ')}
-                                className="text-[10px] px-2 py-0.5 rounded-md bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#24302A] dark:text-[#EAF2ED] font-semibold"
+                                className="text-[10px] px-2 py-0.5 rounded-md bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] text-[#1C261F] dark:text-[#F4F4F6] font-semibold"
                               >
                                 <strong className="text-amber-600 dark:text-amber-300">
                                   {wb.totalStars}★
                                 </strong>{' '}
                                 {wb.name}
                                 {parts.length > 1 && (
-                                  <span className="text-[9px] text-[#5D6B62] dark:text-[#96A99D] ml-1">
+                                  <span className="text-[9px] text-[#48584E] dark:text-[#D4D4D8] ml-1">
                                     ({parts.join(' + ')})
                                   </span>
                                 )}
@@ -2656,19 +2656,19 @@ export default function InventoryModals({
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <div className="relative flex-1 min-w-[200px]">
-                          <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2" />
+                          <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-3 top-2" />
                           <input
                             type="text"
                             value={whiteSparkSearch}
                             onChange={(e) => setWhiteSparkSearch(e.target.value)}
                             placeholder={`Filtrar ${allWhiteSparkCatalog.length} White Sparks (skills, cenários, G1)...`}
-                            className="w-full bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-7 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                            className="w-full bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl pl-8 pr-7 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-purple-500"
                           />
                           {whiteSparkSearch && (
                             <button
                               type="button"
                               onClick={() => setWhiteSparkSearch('')}
-                              className="absolute right-2 top-2 text-[#7A8880] dark:text-[#8BA093]"
+                              className="absolute right-2 top-2 text-[#66776C] dark:text-[#A1A1AA]"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -2693,7 +2693,7 @@ export default function InventoryModals({
                             className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors ${
                               whiteSparkCategory === tab.id
                                 ? 'bg-purple-600 border-purple-700 text-white'
-                                : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE] hover:border-purple-400'
+                                : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8] hover:border-purple-400'
                             }`}
                           >
                             {tab.label}
@@ -2701,9 +2701,9 @@ export default function InventoryModals({
                         ))}
                       </div>
 
-                      <div className="max-h-56 overflow-y-auto space-y-1 pr-1 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2D4036] rounded-xl p-2">
+                      <div className="max-h-56 overflow-y-auto space-y-1 pr-1 bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl p-2">
                         {filteredWhiteCatalog.length === 0 ? (
-                          <div className="text-xs text-center text-[#6E7C73] dark:text-[#8BA093] py-6">
+                          <div className="text-xs text-center text-[#66776C] dark:text-[#A1A1AA] py-6">
                             Nenhum White Spark encontrado para "{whiteSparkSearch}". Adicione manualmente abaixo se necessário.
                           </div>
                         ) : (
@@ -2719,7 +2719,7 @@ export default function InventoryModals({
                                 className={`w-full px-2.5 py-1.5 rounded-lg border flex items-center justify-between gap-2 text-left transition-colors ${
                                   isSelected
                                     ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-500 text-purple-950 dark:text-purple-100'
-                                    : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-transparent hover:border-[#C4D0BE] dark:hover:border-[#3B5246] text-[#24302A] dark:text-[#F1F5F2]'
+                                    : 'bg-[#F8F6F0] dark:bg-[#202025] border-transparent hover:border-[#C4D0BE] dark:hover:border-[#3B5246] text-[#1C261F] dark:text-[#F4F4F6]'
                                 }`}
                               >
                                 <div className="flex items-center gap-2 min-w-0">
@@ -2727,7 +2727,7 @@ export default function InventoryModals({
                                     className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
                                       isSelected
                                         ? 'bg-purple-600 border-purple-700 text-white'
-                                        : 'bg-white dark:bg-[#15201B] border-[#C4D0BE] dark:border-[#3B5246] text-transparent'
+                                        : 'bg-white dark:bg-[#18181B] border-[#C4D0BE] dark:border-[#3B5246] text-transparent'
                                     }`}
                                   >
                                     <Check className="w-3 h-3" />
@@ -2751,7 +2751,7 @@ export default function InventoryModals({
                                         ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200'
                                         : item.category === 'race'
                                           ? 'bg-pink-100 dark:bg-pink-900/50 text-pink-800 dark:text-pink-200'
-                                          : 'bg-[#ECEEE7] dark:bg-[#23332B] text-[#5D6B62] dark:text-[#96A99D]'
+                                          : 'bg-[#ECEAE0] dark:bg-[#23332B] text-[#48584E] dark:text-[#D4D4D8]'
                                     }`}
                                   >
                                     {WHITE_CATEGORY_LABELS[item.category] || 'Skill'}
@@ -2781,7 +2781,7 @@ export default function InventoryModals({
                           }
                         }}
                         placeholder="Não encontrou na lista? Digite o nome exato para adicionar..."
-                        className="flex-1 bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                        className="flex-1 bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-3 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-purple-500"
                       />
                       <button
                         type="button"
@@ -2795,7 +2795,7 @@ export default function InventoryModals({
 
                   {/* Nota / Trainer ID */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block mb-1">
+                    <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase block mb-1">
                       Nota / Trainer ID (opcional)
                     </label>
                     <input
@@ -2804,12 +2804,12 @@ export default function InventoryModals({
                       value={draft.note || ''}
                       onChange={(e) => updateDraft({ note: e.target.value })}
                       placeholder="Ex: ID 418920134 · Avós McQueen + Bourbon"
-                      className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-2 text-xs text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                      className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-3 py-2 text-xs text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-purple-500"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5EBE1] dark:border-[#26362E]">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5EBE1] dark:border-[#28282E]">
                   <button
                     type="button"
                     onClick={closeParentModal}

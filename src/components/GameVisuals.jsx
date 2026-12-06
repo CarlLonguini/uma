@@ -50,7 +50,7 @@ export function getAptitudeBadgeStyle(rank) {
     case 'D':
       return 'bg-sky-50 text-sky-700 border-sky-300 dark:bg-sky-950/50 dark:text-sky-200 dark:border-sky-500/40';
     default:
-      return 'bg-[#F3F4EF] text-[#7D8981] border-[#DCE2D7] dark:bg-[#19261F] dark:text-[#7D9185] dark:border-[#2C3E34]';
+      return 'bg-[#F1EFE6] text-[#66776C] border-[#DCE0D2] dark:bg-[#202025] dark:text-[#A1A1AA] dark:border-[#2E2E36]';
   }
 }
 
@@ -67,7 +67,7 @@ export function getAptitudeLetterClass(rank) {
     case 'D':
       return 'text-sky-600 dark:text-sky-400';
     default:
-      return 'text-[#7D8981] dark:text-[#7D9185]';
+      return 'text-[#66776C] dark:text-[#A1A1AA]';
   }
 }
 
@@ -85,18 +85,18 @@ export function UmaStarStatsBar({ master, starLevel }) {
   ];
 
   return (
-    <div className="grid grid-cols-5 gap-1.5 text-center pt-2.5 border-t border-[#E8EDE4] dark:border-[#26362E]">
+    <div className="grid grid-cols-5 gap-1.5 text-center pt-2.5 border-t border-[#E4E6DA] dark:border-[#28282E]">
       {rows.map((st) => {
         const gain = Number(gains[st.type]) || 0;
         const pct = Math.min(100, Math.max(12, Math.round(((Number(st.val) || 80) / 140) * 100)));
         return (
           <div
             key={st.label}
-            className="bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#E3E9DE] dark:border-[#2D4036] rounded-xl py-1.5 px-1 space-y-1"
+            className="bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl py-1.5 px-1 space-y-1"
           >
             <div className="flex items-center justify-center gap-1">
               <SupportTypeIcon type={st.type} size="2xs" />
-              <span className="text-[10px] font-extrabold text-[#47554D] dark:text-[#CBD7CE]">{st.label}</span>
+              <span className="text-[10px] font-extrabold text-[#48584E] dark:text-[#D4D4D8]">{st.label}</span>
             </div>
             <div className={`text-xs font-black tabular-nums ${st.text}`}>{st.val}</div>
             <div className="w-full h-1 bg-[#E7ECE3] dark:bg-[#101814] rounded-full overflow-hidden">
@@ -105,7 +105,7 @@ export function UmaStarStatsBar({ master, starLevel }) {
             {gain > 0 ? (
               <div className="text-[9px] font-extrabold text-amber-700 dark:text-amber-300 leading-none">+{gain}%</div>
             ) : (
-              <div className="text-[9px] text-[#9AA69E] dark:text-[#667B6E] leading-none">—</div>
+              <div className="text-[9px] text-[#819087] dark:text-[#8E8E98] leading-none">—</div>
             )}
           </div>
         );
@@ -126,7 +126,7 @@ export function UmaAptitudesPanel({ master, highlightDistance, highlightStyle })
   const renderGroup = (title, items, activeKey) => (
     <div className="space-y-1">
       {title && (
-        <div className="text-[10px] font-bold text-[#6E7C73] dark:text-[#8BA093] uppercase tracking-wider">
+        <div className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase tracking-wider">
           {title}
         </div>
       )}
@@ -140,9 +140,9 @@ export function UmaAptitudesPanel({ master, highlightDistance, highlightStyle })
               key={item.key}
               className={`px-2 py-0.5 rounded-lg border text-[11px] flex items-center gap-1.5 ${getAptitudeBadgeStyle(
                 rank
-              )} ${isHighlighted ? 'ring-2 ring-[#22A85B] ring-offset-1 dark:ring-offset-[#15201B]' : ''}`}
+              )} ${isHighlighted ? 'ring-2 ring-[#22A85B] ring-offset-1 dark:ring-offset-[#18181B]' : ''}`}
             >
-              <span className={isTopRank ? 'font-bold text-[#24302A] dark:text-[#F1F5F2]' : 'text-[#5D6B62] dark:text-[#96A99D]'}>
+              <span className={isTopRank ? 'font-bold text-[#1C261F] dark:text-[#F4F4F6]' : 'text-[#48584E] dark:text-[#D4D4D8]'}>
                 {item.label}
               </span>
               <span className={`font-black ${getAptitudeLetterClass(rank)}`}>{rank}</span>
@@ -154,9 +154,9 @@ export function UmaAptitudesPanel({ master, highlightDistance, highlightStyle })
   );
 
   return (
-    <div className="space-y-2 pt-2.5 border-t border-[#E8EDE4] dark:border-[#26362E]">
+    <div className="space-y-2 pt-2.5 border-t border-[#E4E6DA] dark:border-[#28282E]">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-bold text-[#6E7C73] dark:text-[#8BA093] uppercase tracking-wider">
+        <span className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase tracking-wider">
           Aptidões de Corrida
         </span>
         {renderGroup(
@@ -200,8 +200,8 @@ export function UmaAwakeningSkillsList({ master, potentialLevel, compact = false
   const currentLv = Number(potentialLevel) || 1;
 
   return (
-    <div className="space-y-1.5 pt-2.5 border-t border-[#E8EDE4] dark:border-[#26362E]">
-      <div className="text-[10px] font-bold text-[#6E7C73] dark:text-[#8BA093] uppercase tracking-wider">
+    <div className="space-y-1.5 pt-2.5 border-t border-[#E4E6DA] dark:border-[#28282E]">
+      <div className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase tracking-wider">
         Skills de Awakening &amp; Aprimoradas
       </div>
       <div className="grid grid-cols-2 gap-1.5">
@@ -223,7 +223,7 @@ export function UmaAwakeningSkillsList({ master, potentialLevel, compact = false
                     : sk.isGold
                       ? 'uma-skill-gold'
                       : 'bg-[#FAF5FF] border-purple-300 text-purple-950 dark:bg-purple-950/40 dark:border-purple-500/40 dark:text-purple-100'
-                  : 'bg-[#F4F5F0] border-[#E3E7DF] text-[#838F87] dark:bg-[#17221C] dark:border-[#26362E] dark:text-[#74877C] opacity-80'
+                  : 'bg-[#F4F5F0] border-[#E3E7DF] text-[#838F87] dark:bg-[#17221C] dark:border-[#28282E] dark:text-[#74877C] opacity-80'
               }`}
             >
               <div className="flex items-center gap-1.5 min-w-0">
@@ -727,8 +727,8 @@ export function UmaAvatar({ master, size = 'md', starLevel, potentialLevel }) {
 
   const portraitBackdrop =
     effectiveStar >= 3
-      ? 'bg-gradient-to-b from-pink-50 via-white to-emerald-50 dark:from-pink-950/60 dark:via-[#1C2A23] dark:to-emerald-950/60'
-      : 'bg-gradient-to-b from-slate-50 via-white to-stone-100 dark:from-[#1B2922] dark:via-[#15201B] dark:to-[#121B17]';
+      ? 'bg-gradient-to-b from-pink-50 via-white to-emerald-50 dark:from-pink-950/60 dark:via-[#202025] dark:to-emerald-950/60'
+      : 'bg-gradient-to-b from-slate-50 via-white to-stone-100 dark:from-[#202025] dark:via-[#18181B] dark:to-[#121B17]';
 
   const candidates = [master?.image, master?.thumb].filter(Boolean);
   const activeSrc = candidates.find((url) => !failedSrcs[url]);
@@ -822,7 +822,7 @@ export function SupportCardThumb({ master, size = 'md', uncapLevel, cardLevel })
   return (
     <div className={`${sizeClass} ${rarityFrame} p-[2px] shrink-0 relative`}>
       <div
-        className={`w-full h-full bg-[#F5F7F9] dark:bg-[#192620] ${innerRadiusClass} overflow-hidden relative flex items-center justify-center`}
+        className={`w-full h-full bg-[#F5F7F9] dark:bg-[#202025] ${innerRadiusClass} overflow-hidden relative flex items-center justify-center`}
       >
         {!activeSrc ? (
           <SupportDeckIcon className="w-5 h-5 text-sky-600 dark:text-sky-400" />
@@ -905,7 +905,7 @@ export function UmaDropdown({ value, onChange, ownedUmas, repoInstance }) {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D5DED0] dark:border-[#2F4338] hover:border-[#22A85B] dark:hover:border-[#22A85B] rounded-xl px-3 py-2 flex items-center justify-between gap-2.5 text-left transition-colors shadow-sm"
+        className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#303038] hover:border-[#22A85B] dark:hover:border-[#22A85B] rounded-xl px-3 py-2 flex items-center justify-between gap-2.5 text-left transition-colors shadow-sm"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <UmaAvatar
@@ -915,10 +915,10 @@ export function UmaDropdown({ value, onChange, ownedUmas, repoInstance }) {
             potentialLevel={selectedEntry?.potentialLevel}
           />
           <div className="min-w-0">
-            <div className="text-sm font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+            <div className="text-sm font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
               {selectedMaster?.name || 'Selecionar Cavalinha'}
             </div>
-            <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] truncate">
               {selectedMaster?.title && (
                 <span className="text-[#E02E78] dark:text-pink-400 font-semibold mr-1">
                   [{selectedMaster.title}]
@@ -936,28 +936,28 @@ export function UmaDropdown({ value, onChange, ownedUmas, repoInstance }) {
           </div>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-[#5D6B62] dark:text-[#96A99D] shrink-0 transition-transform ${
+          className={`w-4 h-4 text-[#48584E] dark:text-[#D4D4D8] shrink-0 transition-transform ${
             isOpen ? 'rotate-180' : ''
           }`}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#15201B] border border-[#CFD9CA] dark:border-[#33483D] rounded-2xl shadow-xl z-30 p-2.5 space-y-2">
+        <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-2xl shadow-xl z-30 p-2.5 space-y-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-3 top-2.5" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar cavalinha..."
-              className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-[#22A85B]"
+              className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6] placeholder:text-[#738379] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#22A85B]"
             />
           </div>
 
           <div className="max-h-56 overflow-y-auto space-y-1 pr-1">
             {filteredUmas.length === 0 ? (
-              <div className="text-xs text-[#6E7C73] dark:text-[#8BA093] text-center py-4">
+              <div className="text-xs text-[#66776C] dark:text-[#A1A1AA] text-center py-4">
                 Nenhuma cavalinha encontrada.
               </div>
             ) : (
@@ -975,7 +975,7 @@ export function UmaDropdown({ value, onChange, ownedUmas, repoInstance }) {
                     className={`w-full px-2.5 py-2 rounded-xl border flex items-center gap-2.5 text-left transition-all ${
                       isSelected
                         ? 'bg-[#EEF8F2] border-[#22A85B] dark:bg-emerald-950/60 dark:border-emerald-500'
-                        : 'bg-white border-transparent hover:bg-[#FAF9F4] hover:border-[#DCE4D7] dark:bg-[#15201B] dark:hover:bg-[#1B2922] dark:hover:border-[#2F4338]'
+                        : 'bg-white border-transparent hover:bg-[#F8F6F0] hover:border-[#DCE0D2] dark:bg-[#18181B] dark:hover:bg-[#202025] dark:hover:border-[#303038]'
                     }`}
                   >
                     <UmaAvatar
@@ -985,10 +985,10 @@ export function UmaDropdown({ value, onChange, ownedUmas, repoInstance }) {
                       potentialLevel={u.potentialLevel}
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                      <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                         {m?.name || u.umaId}
                       </div>
-                      <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                      <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                         {m?.title && (
                           <span className="text-[#E02E78] dark:text-pink-400 font-semibold mr-1">
                             [{m.title}]
@@ -1063,7 +1063,7 @@ export function SupportCardDropdown({ value, onChange, ownedCards, allCards }) {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D5DED0] dark:border-[#2F4338] hover:border-[#0284C7] dark:hover:border-[#38BDF8] rounded-xl p-2.5 flex items-center justify-between gap-3 text-left transition-colors shadow-sm"
+        className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#303038] hover:border-[#0284C7] dark:hover:border-[#38BDF8] rounded-xl p-2.5 flex items-center justify-between gap-3 text-left transition-colors shadow-sm"
       >
         <div className="flex items-center gap-3 min-w-0">
           <SupportCardThumb
@@ -1077,10 +1077,10 @@ export function SupportCardDropdown({ value, onChange, ownedCards, allCards }) {
                 [{selectedMaster.title}]
               </div>
             )}
-            <div className="text-sm font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+            <div className="text-sm font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
               {selectedMaster?.name || 'Selecionar carta'}
             </div>
-            <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] flex items-center gap-1.5 mt-0.5">
+            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1.5 mt-0.5">
               {selectedMaster?.cardType && (
                 <SupportTypeIcon type={selectedMaster.cardType} size="2xs" />
               )}
@@ -1094,22 +1094,22 @@ export function SupportCardDropdown({ value, onChange, ownedCards, allCards }) {
           </div>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-[#5D6B62] dark:text-[#96A99D] shrink-0 transition-transform ${
+          className={`w-4 h-4 text-[#48584E] dark:text-[#D4D4D8] shrink-0 transition-transform ${
             isOpen ? 'rotate-180' : ''
           }`}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 mt-2 bg-white dark:bg-[#15201B] border border-[#CFD9CA] dark:border-[#33483D] rounded-2xl shadow-xl z-30 p-3 space-y-2.5">
+        <div className="absolute left-0 right-0 mt-2 bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-2xl shadow-xl z-30 p-3 space-y-2.5">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-[#66776C] dark:text-[#A1A1AA] absolute left-3 top-2.5" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar por nome, título, tipo ou raridade..."
-              className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] placeholder:text-[#8A968E] dark:placeholder:text-[#6D8275] focus:outline-none focus:border-[#0284C7]"
+              className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#1C261F] dark:text-[#F4F4F6] placeholder:text-[#738379] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#0284C7]"
             />
           </div>
 
@@ -1122,7 +1122,7 @@ export function SupportCardDropdown({ value, onChange, ownedCards, allCards }) {
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
                   rarityFilter === rar
                     ? 'bg-[#0284C7] text-white border-[#0369A1]'
-                    : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2F4338] hover:border-[#A8B6A2] dark:hover:border-[#496557]'
+                    : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#303038] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 {rar === 'ALL' ? 'Todas' : rar}
@@ -1131,7 +1131,7 @@ export function SupportCardDropdown({ value, onChange, ownedCards, allCards }) {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="ml-auto bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] rounded-lg px-2 py-1 text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#0284C7]"
+              className="ml-auto bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#303038] rounded-lg px-2 py-1 text-[11px] font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#0284C7]"
             >
               <option value="ALL">Todos Tipos</option>
               {['Speed', 'Stamina', 'Power', 'Guts', 'Wisdom', 'Friend', 'Group'].map((t) => (
@@ -1144,7 +1144,7 @@ export function SupportCardDropdown({ value, onChange, ownedCards, allCards }) {
 
           <div className="max-h-72 overflow-y-auto space-y-1 pr-1">
             {sortedCards.length === 0 ? (
-              <div className="text-xs text-[#6E7C73] dark:text-[#8BA093] text-center py-6">
+              <div className="text-xs text-[#66776C] dark:text-[#A1A1AA] text-center py-6">
                 Nenhuma carta encontrada.
               </div>
             ) : (
@@ -1162,7 +1162,7 @@ export function SupportCardDropdown({ value, onChange, ownedCards, allCards }) {
                     className={`w-full p-2 rounded-xl border flex items-center gap-3 text-left transition-all ${
                       isSelected
                         ? 'bg-sky-50 border-sky-400 dark:bg-sky-950/60 dark:border-sky-500'
-                        : 'bg-white border-transparent hover:bg-[#FAF9F4] hover:border-[#DCE4D7] dark:bg-[#15201B] dark:hover:bg-[#1B2922] dark:hover:border-[#2F4338]'
+                        : 'bg-white border-transparent hover:bg-[#F8F6F0] hover:border-[#DCE0D2] dark:bg-[#18181B] dark:hover:bg-[#202025] dark:hover:border-[#303038]'
                     }`}
                   >
                     <SupportCardThumb master={c} size="xs" uncapLevel={lb} />
@@ -1172,8 +1172,8 @@ export function SupportCardDropdown({ value, onChange, ownedCards, allCards }) {
                           [{c.title}]
                         </div>
                       )}
-                      <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">{c.name}</div>
-                      <div className="flex items-center gap-1.5 mt-0.5 flex-wrap text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                      <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">{c.name}</div>
+                      <div className="flex items-center gap-1.5 mt-0.5 flex-wrap text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
                         <span
                           className={`text-[10px] px-1.5 py-0.2 rounded font-bold ${getRarityBadgeClass(
                             c.rarity
@@ -1296,15 +1296,15 @@ export function SupportCardStatsStrip({
 
     return (
       <div className={`space-y-1.5 ${className}`}>
-        <div className="grid grid-cols-4 gap-1.5 text-center">
+        <div className="grid grid-cols-4 rounded-xl border border-[#DCE0D2] dark:border-[#2B2B31] bg-[#F8F6F0] dark:bg-[#202025] overflow-hidden divide-x divide-y divide-[#E4E6DA] dark:divide-[#2B2B31] text-center">
           {cells.map((cell) => (
-            <div key={cell.label} className="uma-subpanel py-1 px-1">
-              <div className="text-[9px] text-[#6E7C73] dark:text-[#8BA093] font-bold">
+            <div key={cell.label} className="py-1.5 px-1">
+              <div className="text-[9px] text-[#66776C] dark:text-[#A1A1AA] font-bold">
                 {cell.label}
               </div>
               <div
                 className={`text-[11px] font-black tabular-nums ${
-                  cell.active ? cell.cls : 'text-[#9AA69E] dark:text-[#63786C]'
+                  cell.active ? cell.cls : 'text-[#8E9E95] dark:text-[#71717A]'
                 }`}
               >
                 {cell.value}
@@ -1370,13 +1370,13 @@ export function SupportCardStatsStrip({
       <div
         className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-bold tabular-nums ${className}`}
       >
-        <span className={friend > 0 ? 'text-[#B91C5C] dark:text-pink-300' : 'text-[#8A968E] dark:text-[#6D8275]'}>
+        <span className={friend > 0 ? 'text-[#B91C5C] dark:text-pink-300' : 'text-[#738379] dark:text-[#9CA3AF]'}>
           Friend {friend}%
         </span>
-        <span className={prio > 0 ? 'text-[#0369A1] dark:text-sky-300' : 'text-[#8A968E] dark:text-[#6D8275]'}>
+        <span className={prio > 0 ? 'text-[#0369A1] dark:text-sky-300' : 'text-[#738379] dark:text-[#9CA3AF]'}>
           Prio {prio}
         </span>
-        <span className={train > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-[#8A968E] dark:text-[#6D8275]'}>
+        <span className={train > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-[#738379] dark:text-[#9CA3AF]'}>
           Train {train}%
         </span>
         {mood > 0 && <span className="text-fuchsia-700 dark:text-fuchsia-300">Mood {mood}%</span>}
@@ -1401,7 +1401,7 @@ export function SupportCardStatsStrip({
         className={`px-1.5 py-0.5 rounded-md border ${
           friend > 0
             ? 'bg-pink-50 dark:bg-pink-950/45 text-[#B91C5C] dark:text-pink-200 border-pink-200 dark:border-pink-500/35'
-            : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#8A968E] dark:text-[#6D8275] border-[#DCE4D7] dark:border-[#2A3C33]'
+            : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#738379] dark:text-[#9CA3AF] border-[#DCE0D2] dark:border-[#2B2B31]'
         }`}
       >
         Friend {friend}%
@@ -1410,7 +1410,7 @@ export function SupportCardStatsStrip({
         className={`px-1.5 py-0.5 rounded-md border ${
           prio > 0
             ? 'bg-sky-50 dark:bg-sky-950/45 text-[#0369A1] dark:text-sky-200 border-sky-200 dark:border-sky-500/35'
-            : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#8A968E] dark:text-[#6D8275] border-[#DCE4D7] dark:border-[#2A3C33]'
+            : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#738379] dark:text-[#9CA3AF] border-[#DCE0D2] dark:border-[#2B2B31]'
         }`}
       >
         Prio {prio}
@@ -1419,7 +1419,7 @@ export function SupportCardStatsStrip({
         className={`px-1.5 py-0.5 rounded-md border ${
           train > 0
             ? 'bg-amber-50 dark:bg-amber-950/45 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-500/35'
-            : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#8A968E] dark:text-[#6D8275] border-[#DCE4D7] dark:border-[#2A3C33]'
+            : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#738379] dark:text-[#9CA3AF] border-[#DCE0D2] dark:border-[#2B2B31]'
         }`}
       >
         Train {train}%
@@ -1466,3 +1466,189 @@ export function SupportCardStatsStrip({
   );
 }
 
+const CAROTLABS_ICON_SRC = '/assets/aistudio/image_475e55a1.png';
+let cachedCarotLabsSpriteUrl = null;
+let carotLabsSpritePromise = null;
+
+function buildTransparentCarrotSprite() {
+  if (typeof window === 'undefined') return Promise.resolve(CAROTLABS_ICON_SRC);
+  if (cachedCarotLabsSpriteUrl) return Promise.resolve(cachedCarotLabsSpriteUrl);
+  if (carotLabsSpritePromise) return carotLabsSpritePromise;
+
+  carotLabsSpritePromise = new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) {
+          resolve(CAROTLABS_ICON_SRC);
+          return;
+        }
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, 0, 0, size, size);
+
+        const imgData = ctx.getImageData(0, 0, size, size);
+        const { data } = imgData;
+        const visited = new Uint8Array(size * size);
+        const queue = new Int32Array(size * size);
+        let head = 0;
+        let tail = 0;
+
+        const isNeutralBg = (idx) => {
+          const p = idx * 4;
+          const r = data[p];
+          const g = data[p + 1];
+          const b = data[p + 2];
+          const a = data[p + 3];
+          if (a < 20) return true;
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          return min >= 186 && max - min <= 24;
+        };
+
+        const enqueue = (x, y) => {
+          if (x < 0 || x >= size || y < 0 || y >= size) return;
+          const idx = y * size + x;
+          if (visited[idx]) return;
+          if (!isNeutralBg(idx)) return;
+          visited[idx] = 1;
+          queue[tail++] = idx;
+        };
+
+        for (let x = 0; x < size; x += 1) {
+          enqueue(x, 0);
+          enqueue(x, size - 1);
+        }
+        for (let y = 1; y < size - 1; y += 1) {
+          enqueue(0, y);
+          enqueue(size - 1, y);
+        }
+
+        while (head < tail) {
+          const idx = queue[head++];
+          data[idx * 4 + 3] = 0;
+          const x = idx % size;
+          const y = (idx - x) / size;
+          enqueue(x + 1, y);
+          enqueue(x - 1, y);
+          enqueue(x, y + 1);
+          enqueue(x, y - 1);
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+
+        let minX = size;
+        let minY = size;
+        let maxX = 0;
+        let maxY = 0;
+        for (let y = 0; y < size; y += 1) {
+          for (let x = 0; x < size; x += 1) {
+            if (data[(y * size + x) * 4 + 3] > 20) {
+              if (x < minX) minX = x;
+              if (y < minY) minY = y;
+              if (x > maxX) maxX = x;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        if (maxX > minX && maxY > minY) {
+          const pad = 10;
+          const cropW = maxX - minX + 1;
+          const cropH = maxY - minY + 1;
+          const box = Math.max(cropW, cropH) + pad * 2;
+          const out = document.createElement('canvas');
+          out.width = 128;
+          out.height = 128;
+          const octx = out.getContext('2d');
+          if (octx) {
+            octx.imageSmoothingEnabled = false;
+            const drawX = Math.round(((box - cropW) / 2 / box) * 128);
+            const drawY = Math.round(((box - cropH) / 2 / box) * 128);
+            const drawW = Math.round((cropW / box) * 128);
+            const drawH = Math.round((cropH / box) * 128);
+            octx.drawImage(canvas, minX, minY, cropW, cropH, drawX, drawY, drawW, drawH);
+            const resultUrl = out.toDataURL('image/png');
+            cachedCarotLabsSpriteUrl = resultUrl;
+            const iconLink = document.querySelector('link[rel="icon"]');
+            if (iconLink) iconLink.setAttribute('href', resultUrl);
+            resolve(resultUrl);
+            return;
+          }
+        }
+
+        const fallbackUrl = canvas.toDataURL('image/png');
+        cachedCarotLabsSpriteUrl = fallbackUrl;
+        resolve(fallbackUrl);
+      } catch {
+        resolve(CAROTLABS_ICON_SRC);
+      }
+    };
+    img.onerror = () => resolve(CAROTLABS_ICON_SRC);
+    img.src = CAROTLABS_ICON_SRC;
+  });
+
+  return carotLabsSpritePromise;
+}
+
+export function CarotLabsIcon({ className = 'w-9 h-9' }) {
+  const [src, setSrc] = useState(() => cachedCarotLabsSpriteUrl || CAROTLABS_ICON_SRC);
+
+  useEffect(() => {
+    let active = true;
+    buildTransparentCarrotSprite().then((url) => {
+      if (active && url) setSrc(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <img
+      src={src}
+      alt="CarotLabs"
+      referrerPolicy="no-referrer"
+      className={`${className} pixelated object-contain select-none`}
+    />
+  );
+}
+
+export function CarotLabsWordmark({ className = 'text-xl sm:text-2xl' }) {
+  return (
+    <span
+      className={`font-pixel font-bold tracking-wide leading-none inline-flex items-baseline select-none whitespace-nowrap ${className}`}
+    >
+      <span className="text-[#EA580C] dark:text-[#FB923C] [text-shadow:2px_2px_0_rgba(28,38,31,0.16)] dark:[text-shadow:2px_2px_0_rgba(0,0,0,0.85)]">
+        Carot
+      </span>
+      <span className="text-[#168446] dark:text-[#34D399] [text-shadow:2px_2px_0_rgba(28,38,31,0.16)] dark:[text-shadow:2px_2px_0_rgba(0,0,0,0.85)]">
+        Labs
+      </span>
+    </span>
+  );
+}
+
+export function CarotLabsLogo({ size = 'md', className = '' }) {
+  if (size === 'sm') {
+    return (
+      <span className={`inline-flex items-center gap-1.5 select-none whitespace-nowrap ${className}`}>
+        <CarotLabsIcon className="w-5 h-5 shrink-0 drop-shadow-[1px_1px_0_rgba(28,38,31,0.14)] dark:drop-shadow-[1px_1px_0_rgba(0,0,0,0.8)]" />
+        <CarotLabsWordmark className="text-sm" />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#DCE0D2] dark:border-[#32323A] bg-[#F8F6F0] dark:bg-[#202025] shadow-[2px_2px_0_#D8DDD0] dark:shadow-[2px_2px_0_#09090B] group-hover:border-[#EA580C] dark:group-hover:border-orange-400 transition-colors select-none whitespace-nowrap ${className}`}
+    >
+      <CarotLabsIcon className="w-8 h-8 sm:w-9 sm:h-9 -my-1 -ml-0.5 shrink-0 drop-shadow-[1px_1px_0_rgba(28,38,31,0.15)] dark:drop-shadow-[1px_1px_0_rgba(0,0,0,0.85)] transition-transform duration-150 group-hover:scale-105" />
+      <CarotLabsWordmark className="text-xl sm:text-2xl" />
+    </span>
+  );
+}

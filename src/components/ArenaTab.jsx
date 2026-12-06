@@ -160,7 +160,7 @@ export default function ArenaTab({
     },
     different: {
       label: 'Alternativa do Inventário',
-      cls: 'bg-[#F3F4EF] dark:bg-[#17231D] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2A3C33]',
+      cls: 'bg-[#F1EFE6] dark:bg-[#17231D] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31]',
     },
   };
 
@@ -169,10 +169,10 @@ export default function ArenaTab({
       {/* HEADER TEAM TRIALS */}
       <div className="flex flex-wrap justify-between items-start gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+          <h2 className="text-2xl font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
             Otimizador de Team Trials (Class 5 / Class 6)
           </h2>
-          <p className="text-[#5D6B62] dark:text-[#96A99D] text-sm">
+          <p className="text-[#48584E] dark:text-[#D4D4D8] text-sm">
             Recomenda suas melhores cavalinhas, cartas e habilidades e compara diretamente com os
             decks e builds do Meta atual.
           </p>
@@ -182,7 +182,7 @@ export default function ArenaTab({
           <select
             value={arenaScenarioId}
             onChange={(e) => setArenaScenarioId(e.target.value)}
-            className="bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-2 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#22A85B] shadow-sm"
+            className="bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl px-3 py-2 text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#22A85B] shadow-sm"
           >
             {allScenarios.map((s) => (
               <option key={s.id} value={s.id}>
@@ -200,7 +200,7 @@ export default function ArenaTab({
           </button>
 
           <div className="uma-panel px-4 py-1.5 text-right">
-            <span className="text-[10px] text-[#6E7C73] dark:text-[#8BA093] uppercase font-bold block">
+            <span className="text-[10px] text-[#66776C] dark:text-[#A1A1AA] uppercase font-bold block">
               Seu Score ({allAssignedSlots.length}/15)
             </span>
             <span className="text-lg font-black text-amber-700 dark:text-amber-300 tabular-nums">
@@ -212,38 +212,38 @@ export default function ArenaTab({
 
       {/* COMPARATIVO COM O META ATUAL */}
       {metaBenchmark && (
-        <div className="uma-panel bg-gradient-to-r from-white via-[#FAF9F4] to-emerald-50/70 dark:from-[#15201B] dark:via-[#18241E] dark:to-emerald-950/35 border-[#D4DDD0] dark:border-[#33483D] p-4 sm:p-5 space-y-3">
+        <div className="uma-panel bg-gradient-to-r from-white via-[#F8F6F0] to-emerald-50/70 dark:from-[#18181B] dark:via-[#18241E] dark:to-emerald-950/35 border-[#C7CEBE] dark:border-[#3B3B44] p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
               <div className="text-xs font-extrabold text-[#157A3F] dark:text-emerald-400 uppercase tracking-wide">
                 Comparativo com o Meta Atual do Team Trials (
                 {repo.getScenario(arenaScenarioId)?.name})
               </div>
-              <div className="text-base font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+              <div className="text-base font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                 {metaBenchmark.tierProjection}
               </div>
             </div>
 
             <div className="flex items-center gap-4 text-right">
               <div>
-                <span className="text-[10px] text-[#6E7C73] dark:text-[#8BA093] font-bold uppercase block">
+                <span className="text-[10px] text-[#66776C] dark:text-[#A1A1AA] font-bold uppercase block">
                   Seu Time
                 </span>
-                <span className="text-base font-black text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                <span className="text-base font-black text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                   {metaBenchmark.totalUserScore.toLocaleString()} pts
                 </span>
               </div>
-              <div className="text-[#9AA69E] dark:text-[#6D8275] font-bold">vs</div>
+              <div className="text-[#819087] dark:text-[#9CA3AF] font-bold">vs</div>
               <div>
-                <span className="text-[10px] text-[#6E7C73] dark:text-[#8BA093] font-bold uppercase block">
+                <span className="text-[10px] text-[#66776C] dark:text-[#A1A1AA] font-bold uppercase block">
                   Meta Class 6 (MLB)
                 </span>
                 <span className="text-base font-black text-amber-700 dark:text-amber-300 tabular-nums">
                   {metaBenchmark.metaTotalScore.toLocaleString()} pts
                 </span>
               </div>
-              <div className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#15201B] border border-pink-300 dark:border-pink-500/40 shadow-sm">
-                <span className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] font-bold block">Força vs Meta</span>
+              <div className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#18181B] border border-pink-300 dark:border-pink-500/40 shadow-sm">
+                <span className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] font-bold block">Força vs Meta</span>
                 <span className="text-lg font-black text-[#E02E78] dark:text-pink-400 tabular-nums">
                   {metaBenchmark.overallMetaPercent}%
                 </span>
@@ -251,7 +251,7 @@ export default function ArenaTab({
             </div>
           </div>
 
-          <div className="w-full h-2.5 bg-[#E6ECE2] dark:bg-[#101814] rounded-full overflow-hidden border border-[#DCE4D7] dark:border-[#2A3C33]">
+          <div className="w-full h-2.5 bg-[#E6ECE2] dark:bg-[#101814] rounded-full overflow-hidden border border-[#DCE0D2] dark:border-[#2B2B31]">
             <div
               className="h-full bg-gradient-to-r from-[#E02E78] via-amber-400 to-[#22A85B] rounded-full transition-all"
               style={{ width: `${metaBenchmark.overallMetaPercent}%` }}
@@ -265,7 +265,7 @@ export default function ArenaTab({
           {arenaTeam.recommendations.map((rec, idx) => (
             <div
               key={idx}
-              className="uma-panel px-4 py-3 flex items-start gap-2.5 text-xs text-[#47554D] dark:text-[#CBD7CE] font-medium"
+              className="uma-panel px-4 py-3 flex items-start gap-2.5 text-xs text-[#48584E] dark:text-[#D4D4D8] font-medium"
             >
               <Sparkles className="w-4 h-4 text-[#E02E78] dark:text-pink-400 shrink-0 mt-0.5" />
               <span>{rec}</span>
@@ -275,7 +275,7 @@ export default function ArenaTab({
       )}
 
       {/* SUB-TABS TEAM TRIALS */}
-      <div className="flex flex-wrap gap-1.5 bg-white dark:bg-[#15201B] p-1.5 rounded-2xl border border-[#DCE4D7] dark:border-[#2A3C33] w-fit shadow-sm">
+      <div className="flex flex-wrap gap-1.5 bg-white dark:bg-[#18181B] p-1.5 rounded-2xl border border-[#DCE0D2] dark:border-[#2B2B31] w-fit shadow-sm">
         {[
           {
             id: 'lineup',
@@ -301,7 +301,7 @@ export default function ArenaTab({
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
               arenaSubTab === tab.id
                 ? 'bg-[#22A85B] text-white shadow-sm'
-                : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2] hover:bg-[#FAF9F4] dark:hover:bg-[#1E2E26]'
+                : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6] hover:bg-[#F8F6F0] dark:hover:bg-[#24242A]'
             }`}
           >
             {tab.label}
@@ -332,7 +332,7 @@ export default function ArenaTab({
                 className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
                   customStyleCount === 0
                     ? 'bg-[#E02E78] text-white border-[#B91C5C]'
-                    : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#47554D] dark:text-[#CBD7CE] border-[#D4DDD0] dark:border-[#33483D] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                    : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#C7CEBE] dark:border-[#3B3B44] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 Auto (Otimizado)
@@ -349,7 +349,7 @@ export default function ArenaTab({
                     className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
                       allMatch
                         ? 'bg-[#E02E78] text-white border-[#B91C5C]'
-                        : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#47554D] dark:text-[#CBD7CE] border-[#D4DDD0] dark:border-[#33483D] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                        : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#C7CEBE] dark:border-[#3B3B44] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                     }`}
                   >
                     Todas: {opt.label}
@@ -382,7 +382,7 @@ export default function ArenaTab({
 
                   <div className="p-3.5 space-y-2.5 flex-1">
                     {slots.length === 0 ? (
-                      <div className="text-xs text-[#6E7C73] dark:text-[#8BA093] py-6 text-center uma-subpanel">
+                      <div className="text-xs text-[#66776C] dark:text-[#A1A1AA] py-6 text-center uma-subpanel">
                         Nenhuma cavalinha alocada
                       </div>
                     ) : (
@@ -413,12 +413,12 @@ export default function ArenaTab({
                             className={`w-full text-left p-3 rounded-xl border transition-all space-y-2 cursor-pointer ${
                               isSelected
                                 ? 'bg-pink-50/90 dark:bg-pink-950/50 border-[#E02E78] ring-1 ring-[#E02E78]/30 shadow-sm'
-                                : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                                : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                             }`}
                           >
                             <div className="flex justify-between items-center gap-2">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="text-xs font-black text-[#6E7C73] dark:text-[#8BA093] w-4 shrink-0">
+                                <span className="text-xs font-black text-[#66776C] dark:text-[#A1A1AA] w-4 shrink-0">
                                   #{slot.slotIndex}
                                 </span>
                                 <UmaAvatar
@@ -428,10 +428,10 @@ export default function ArenaTab({
                                   potentialLevel={slot.umaInstance.potentialLevel}
                                 />
                                 <div className="min-w-0">
-                                  <div className="font-extrabold text-sm text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                  <div className="font-extrabold text-sm text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                     {master?.name || slot.umaInstance.umaId}
                                   </div>
-                                  <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] flex items-center gap-1 flex-wrap">
+                                  <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1 flex-wrap">
                                     <span className="font-semibold">
                                       {styleLabelMap[slot.assignedStyle] || slot.assignedStyle}
                                     </span>
@@ -445,7 +445,7 @@ export default function ArenaTab({
                                       {slot.suitabilityScore}%
                                     </span>
                                   </div>
-                                  <div className="text-[10px] text-[#6E7C73] dark:text-[#8BA093]">
+                                  <div className="text-[10px] text-[#66776C] dark:text-[#A1A1AA]">
                                     {slot.surface} {slot.surfaceRank} · {slot.distance}{' '}
                                     {slot.distanceRank} · Pos {slot.styleRank}
                                   </div>
@@ -456,17 +456,17 @@ export default function ArenaTab({
                                 <div className="text-xs font-black text-amber-700 dark:text-amber-300 tabular-nums">
                                   {slot.estimatedScore.toLocaleString()}
                                 </div>
-                                <div className="text-[10px] text-[#6E7C73] dark:text-[#8BA093] font-semibold tabular-nums">
+                                <div className="text-[10px] text-[#66776C] dark:text-[#A1A1AA] font-semibold tabular-nums">
                                   Deck {slot.deckScore}
                                 </div>
                               </div>
                             </div>
 
                             <div
-                              className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E6ECE2] dark:border-[#26362E]"
+                              className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E6ECE2] dark:border-[#28282E]"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <span className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D] shrink-0">
+                              <span className="text-[10px] font-bold text-[#48584E] dark:text-[#D4D4D8] shrink-0">
                                 Posição:
                               </span>
                               <select
@@ -475,7 +475,7 @@ export default function ArenaTab({
                                   handleSetArenaUmaStyle(slot.umaInstance.umaId, e.target.value);
                                   setArenaSelectedUmaId(slot.umaInstance.umaId);
                                 }}
-                                className="bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2 py-1 text-[10px] font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#E02E78] w-full max-w-[185px]"
+                                className="bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-2 py-1 text-[10px] font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#E02E78] w-full max-w-[185px]"
                               >
                                 <option value="AUTO">Auto (Ideal)</option>
                                 {styleOptions.map((opt) => (
@@ -487,7 +487,7 @@ export default function ArenaTab({
                             </div>
 
                             {(ownedCardThumbs.length > 0 || topSkills.length > 0) && (
-                              <div className="pt-1.5 border-t border-[#E6ECE2] dark:border-[#26362E] space-y-1">
+                              <div className="pt-1.5 border-t border-[#E6ECE2] dark:border-[#28282E] space-y-1">
                                 {ownedCardThumbs.length > 0 && (
                                   <div className="text-[10px] text-[#0369A1] dark:text-sky-300 font-semibold truncate">
                                     Cartas:{' '}
@@ -517,7 +517,7 @@ export default function ArenaTab({
           {/* GUIA COMPLETO DA CAVALINHA SELECIONADA */}
           {selectedArenaSlot && selectedArenaMaster && (
             <div ref={arenaDetailRef} className="uma-panel p-5 sm:p-6 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8EDE4] dark:border-[#26362E] pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E6DA] dark:border-[#28282E] pb-4">
                 <div className="flex items-center gap-3.5 min-w-0">
                   <UmaAvatar
                     master={selectedArenaMaster}
@@ -532,12 +532,12 @@ export default function ArenaTab({
                         ? 'Reserva (Prévia de Build)'
                         : `Vaga #${selectedArenaSlot.slotIndex}`}
                     </div>
-                    <h3 className="text-xl font-black text-[#24302A] dark:text-[#F1F5F2] truncate">
+                    <h3 className="text-xl font-black text-[#1C261F] dark:text-[#F4F4F6] truncate">
                       {selectedArenaMaster.name} — Guia Completo &amp; Build
                     </h3>
-                    <div className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                    <div className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                       Posição:{' '}
-                      <span className="text-[#24302A] dark:text-[#F1F5F2] font-bold">
+                      <span className="text-[#1C261F] dark:text-[#F4F4F6] font-bold">
                         {styleLabelMap[selectedArenaSlot.assignedStyle] ||
                           selectedArenaSlot.assignedStyle}
                       </span>{' '}
@@ -597,7 +597,7 @@ export default function ArenaTab({
 
               {/* SELETOR DE POSIÇÃO PARA ESTA UMA */}
               <div className="uma-subpanel p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]">
+                <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6]">
                   Posição que você quer correr com {selectedArenaMaster.name}:
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -607,7 +607,7 @@ export default function ArenaTab({
                     className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
                       !arenaStyleOverrides[selectedArenaSlot.umaInstance.umaId]
                         ? 'bg-[#E02E78] text-white border-[#B91C5C]'
-                        : 'bg-white dark:bg-[#15201B] text-[#47554D] dark:text-[#CBD7CE] border-[#D4DDD0] dark:border-[#33483D] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                        : 'bg-white dark:bg-[#18181B] text-[#48584E] dark:text-[#D4D4D8] border-[#C7CEBE] dark:border-[#3B3B44] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                     }`}
                   >
                     Auto (Ideal)
@@ -632,7 +632,7 @@ export default function ArenaTab({
                             ? 'bg-[#E02E78] text-white border-[#B91C5C]'
                             : isActive
                               ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 text-[#157A3F] dark:text-emerald-400 border-emerald-400 dark:border-emerald-500/50'
-                              : 'bg-white dark:bg-[#15201B] text-[#47554D] dark:text-[#CBD7CE] border-[#D4DDD0] dark:border-[#33483D] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                              : 'bg-white dark:bg-[#18181B] text-[#48584E] dark:text-[#D4D4D8] border-[#C7CEBE] dark:border-[#3B3B44] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                         }`}
                       >
                         <span>{opt.label}</span>
@@ -652,10 +652,10 @@ export default function ArenaTab({
               {selectedArenaSlot.metaComparison && (
                 <div className="uma-subpanel p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="space-y-0.5">
-                    <div className="font-bold text-[#24302A] dark:text-[#F1F5F2]">
+                    <div className="font-bold text-[#1C261F] dark:text-[#F4F4F6]">
                       Comparação Rápida com a Build Meta ({selectedArenaSlot.divisionLabel})
                     </div>
-                    <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                    <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
                       Seu Deck ({selectedArenaSlot.deckScore} pts) vs Deck Meta MLB (
                       {selectedArenaSlot.metaComparison.metaDeckScore} pts) ·{' '}
                       {selectedArenaSlot.metaComparison.matchedMetaCardsCount}/6 cartas do meta
@@ -667,7 +667,7 @@ export default function ArenaTab({
                   </div>
                   {selectedArenaSlot.metaComparison.missingMetaSkills.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1">
-                      <span className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] font-bold mr-1">
+                      <span className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] font-bold mr-1">
                         Skills Meta faltando:
                       </span>
                       {selectedArenaSlot.metaComparison.missingMetaSkills.slice(0, 3).map((ms) => (
@@ -702,7 +702,7 @@ export default function ArenaTab({
                             ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-500/40'
                             : step.status === 'ok'
                               ? 'bg-emerald-50 dark:bg-emerald-950/45 border-emerald-300 dark:border-emerald-500/40'
-                              : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33]'
+                              : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31]'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -713,11 +713,11 @@ export default function ArenaTab({
                           ) : (
                             <Sparkles className="w-4 h-4 text-[#0284C7] dark:text-sky-400 shrink-0" />
                           )}
-                          <span className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                          <span className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                             {step.title}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] leading-relaxed">
+                        <p className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
                           {step.description}
                         </p>
                       </div>
@@ -761,7 +761,7 @@ export default function ArenaTab({
                         <div key={st.label} className="uma-subpanel p-2.5">
                           <div className="flex items-center justify-center gap-1 mb-0.5">
                             <SupportTypeIcon type={st.type} size="2xs" />
-                            <span className="text-[10px] font-extrabold text-[#47554D] dark:text-[#CBD7CE]">
+                            <span className="text-[10px] font-extrabold text-[#48584E] dark:text-[#D4D4D8]">
                               {st.label}
                             </span>
                           </div>
@@ -793,7 +793,7 @@ export default function ArenaTab({
                         className={`p-3 rounded-2xl border space-y-2 ${
                           item.isRental
                             ? 'bg-[#F8F5FF] dark:bg-purple-950/35 border-purple-300 dark:border-purple-500/40'
-                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33]'
+                            : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31]'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -805,7 +805,7 @@ export default function ArenaTab({
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex justify-between text-[10px] font-bold">
-                              <span className="text-[#6E7C73] dark:text-[#8BA093]">SLOT {idx + 1}</span>
+                              <span className="text-[#66776C] dark:text-[#A1A1AA]">SLOT {idx + 1}</span>
                               {item.isRental ? (
                                 <span className="text-purple-700 dark:text-purple-300 font-black">EMPRÉSTIMO MLB</span>
                               ) : (
@@ -814,10 +814,10 @@ export default function ArenaTab({
                                 </span>
                               )}
                             </div>
-                            <div className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                            <div className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                               {cardMaster?.name || item.cardId}
                             </div>
-                            <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] flex items-center gap-1.5">
+                            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1.5">
                               {cardMaster?.cardType && (
                                 <SupportTypeIcon type={cardMaster.cardType} size="2xs" />
                               )}
@@ -828,16 +828,16 @@ export default function ArenaTab({
                           </div>
                         </div>
                         {item.reason && (
-                          <div className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] leading-snug">
+                          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-snug">
                             {item.reason}
                           </div>
                         )}
                         {item.matchedHints && item.matchedHints.length > 0 && (
-                          <div className="flex flex-wrap gap-1 pt-1 border-t border-[#E6ECE2] dark:border-[#26362E]">
+                          <div className="flex flex-wrap gap-1 pt-1 border-t border-[#E6ECE2] dark:border-[#28282E]">
                             {item.matchedHints.slice(0, 3).map((h) => (
                               <span
                                 key={h}
-                                className="text-[10px] px-1.5 py-0.5 rounded-md bg-white dark:bg-[#15201B] text-[#47554D] dark:text-[#CBD7CE] border border-[#DCE4D7] dark:border-[#2A3C33] font-semibold"
+                                className="text-[10px] px-1.5 py-0.5 rounded-md bg-white dark:bg-[#18181B] text-[#48584E] dark:text-[#D4D4D8] border border-[#DCE0D2] dark:border-[#2B2B31] font-semibold"
                               >
                                 {h}
                               </span>
@@ -889,7 +889,7 @@ export default function ArenaTab({
                                 <div className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300">
                                   {par.slotLabel} · {par.owned ? 'No Inventário' : 'Empréstimo'}
                                 </div>
-                                <div className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                <div className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                   {par.uma.name}
                                   {par.uma.title ? (
                                     <span className="text-[11px] text-[#E02E78] dark:text-pink-400 font-semibold ml-1.5">
@@ -904,7 +904,7 @@ export default function ArenaTab({
                             </div>
                           </div>
 
-                          <div className="text-xs text-sky-900 dark:text-sky-100 bg-white dark:bg-[#15201B] border border-sky-200 dark:border-sky-500/35 rounded-xl px-3 py-1.5 font-semibold">
+                          <div className="text-xs text-sky-900 dark:text-sky-100 bg-white dark:bg-[#18181B] border border-sky-200 dark:border-sky-500/35 rounded-xl px-3 py-1.5 font-semibold">
                             Sparks neste Parent: {par.sparksToCarry}
                           </div>
 
@@ -934,7 +934,7 @@ export default function ArenaTab({
                             </div>
                           )}
 
-                          <div className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] leading-snug">
+                          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-snug">
                             {par.reason}
                           </div>
                         </div>
@@ -950,16 +950,16 @@ export default function ArenaTab({
                           {selectedArenaSlot.guide.savedParentsMatch.map((sp) => (
                             <div
                               key={sp.id}
-                              className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-xl p-2.5 space-y-1.5"
+                              className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl p-2.5 space-y-1.5"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 min-w-0">
                                   <UmaAvatar master={sp.uma} size="xs" />
                                   <div className="min-w-0">
-                                    <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                    <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                       {sp.uma.name}
                                     </div>
-                                    <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                                    <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                                       {sp.source === 'friend' ? 'Empréstimo' : 'Meu Legado'} · Afinidade +{sp.aff2ToTarget}
                                       {sp.lineageAffinity?.grandparentBonus > 0
                                         ? ` (+${sp.lineageAffinity.grandparentBonus} Avós)`
@@ -983,7 +983,7 @@ export default function ArenaTab({
                                 </span>
                               </div>
                               {Array.isArray(sp.legacyOrigin) && sp.legacyOrigin.length > 0 && (
-                                <div className="flex flex-wrap items-center gap-1 text-[10px] text-purple-800 dark:text-purple-200 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#E3E9DE] dark:border-[#2D4036] rounded-lg px-2 py-1">
+                                <div className="flex flex-wrap items-center gap-1 text-[10px] text-purple-800 dark:text-purple-200 bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-lg px-2 py-1">
                                   <span className="font-black uppercase text-[9px] text-purple-700 dark:text-purple-300 mr-0.5">
                                     Avós:
                                   </span>
@@ -1017,7 +1017,7 @@ export default function ArenaTab({
                                         className={`text-[9px] px-1.5 py-0.5 rounded border font-semibold ${
                                           matched
                                             ? 'bg-emerald-100 dark:bg-emerald-900/50 border-emerald-400 dark:border-emerald-500/50 text-emerald-900 dark:text-emerald-100'
-                                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D]'
+                                            : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                                         }`}
                                       >
                                         <strong className="text-amber-600 dark:text-amber-300">{wsStars}★</strong> {wsName}
@@ -1034,14 +1034,14 @@ export default function ArenaTab({
 
                     {selectedArenaSlot.guide.ownedBackupParents?.length > 0 && (
                       <div className="uma-subpanel p-3.5 space-y-2">
-                        <div className="text-xs font-bold text-[#47554D] dark:text-[#CBD7CE]">
+                        <div className="text-xs font-bold text-[#48584E] dark:text-[#D4D4D8]">
                           Opções do seu inventário com boa afinidade para usar como Parent:
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {selectedArenaSlot.guide.ownedBackupParents.map((bp) => (
                             <div
                               key={bp.uma.id}
-                              className="flex items-center gap-2 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-xl px-2.5 py-1.5 text-xs"
+                              className="flex items-center gap-2 bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl px-2.5 py-1.5 text-xs"
                             >
                               <UmaAvatar
                                 master={bp.uma}
@@ -1049,10 +1049,10 @@ export default function ArenaTab({
                                 starLevel={bp.instance.starUnlock}
                               />
                               <div className="min-w-0">
-                                <div className="font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                <div className="font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                   {bp.uma.name}
                                 </div>
-                                <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                                <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                                   {bp.uniqueSkillName} · Afinidade {bp.affinityScore}%
                                 </div>
                               </div>
@@ -1080,14 +1080,14 @@ export default function ArenaTab({
                           <span className="text-xs font-black uppercase text-sky-800 dark:text-sky-200">
                             Sparks Azuis (Atributos)
                           </span>
-                          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-white dark:bg-[#15201B] text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40">
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-white dark:bg-[#18181B] text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40">
                             {selectedArenaSlot.guide.sparkPlan.blue.starsLayout}
                           </span>
                         </div>
-                        <div className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                        <div className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                           {selectedArenaSlot.guide.sparkPlan.blue.summary}
                         </div>
-                        <p className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] leading-relaxed">
+                        <p className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
                           {selectedArenaSlot.guide.sparkPlan.blue.reason}
                         </p>
                       </div>
@@ -1097,13 +1097,13 @@ export default function ArenaTab({
                           <span className="text-xs font-black uppercase text-[#B91C5C] dark:text-pink-300">
                             Sparks Rosas (Aptidão)
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white dark:bg-[#15201B] text-[#B91C5C] dark:text-pink-300 border border-pink-300 dark:border-pink-500/40">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white dark:bg-[#18181B] text-[#B91C5C] dark:text-pink-300 border border-pink-300 dark:border-pink-500/40">
                             {selectedArenaSlot.guide.sparkPlan.pink.hasUrgentFix
                               ? 'Correção Necessária'
                               : 'Busca Rank S'}
                           </span>
                         </div>
-                        <div className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                        <div className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                           {selectedArenaSlot.guide.sparkPlan.pink.priorityTarget}
                         </div>
                         <div className="text-[11px] text-[#B91C5C] dark:text-pink-300 font-bold">
@@ -1115,7 +1115,7 @@ export default function ArenaTab({
                               key={pk.category}
                               className="flex items-center justify-between text-[10px] gap-2"
                             >
-                              <span className="text-[#47554D] dark:text-[#CBD7CE]">
+                              <span className="text-[#48584E] dark:text-[#D4D4D8]">
                                 {pk.category}: <strong>{pk.target}</strong>
                               </span>
                               <span
@@ -1131,17 +1131,17 @@ export default function ArenaTab({
                       </div>
 
                       <div className="uma-subpanel p-3.5 space-y-2">
-                        <div className="text-xs font-black uppercase text-[#24302A] dark:text-[#F1F5F2]">
+                        <div className="text-xs font-black uppercase text-[#1C261F] dark:text-[#F4F4F6]">
                           Sparks Brancos (Skills &amp; Cenário)
                         </div>
                         <div className="space-y-1.5">
                           {selectedArenaSlot.guide.sparkPlan.white.skills.map((ws) => (
                             <div
                               key={ws.name}
-                              className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-xl px-2.5 py-1.5"
+                              className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl px-2.5 py-1.5"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2]">
+                                <span className="text-[11px] font-bold text-[#1C261F] dark:text-[#F4F4F6]">
                                   {ws.name}
                                 </span>
                                 <span
@@ -1154,13 +1154,13 @@ export default function ArenaTab({
                                   {ws.inDeckOrUma ? 'Desconto SP' : 'Faltando no Deck'}
                                 </span>
                               </div>
-                              <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] leading-snug mt-0.5">
+                              <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] leading-snug mt-0.5">
                                 {ws.note}
                               </div>
                             </div>
                           ))}
                         </div>
-                        <div className="pt-1 border-t border-[#E3E9DE] dark:border-[#2D4036] space-y-0.5">
+                        <div className="pt-1 border-t border-[#DCE0D2] dark:border-[#2B2B31] space-y-0.5">
                           {selectedArenaSlot.guide.sparkPlan.white.scenarioAndRaces.map((sr) => (
                             <div key={sr} className="text-[10px] text-[#157A3F] dark:text-emerald-400 font-semibold">
                               · {sr}
@@ -1200,7 +1200,7 @@ export default function ArenaTab({
                                 <div className="text-xs font-black truncate">
                                   {ult.uniqueSkillName}
                                 </div>
-                                <div className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] truncate">
+                                <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                                   De: <strong>{ult.umaName}</strong> · {ult.role}
                                 </div>
                               </div>
@@ -1212,7 +1212,7 @@ export default function ArenaTab({
                                     ? 'bg-[#E02E78] text-white'
                                     : ult.priority === 'Alta'
                                       ? 'bg-[#22A85B] text-white'
-                                      : 'bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE]'
+                                      : 'bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                                 }`}
                               >
                                 {ult.priority}
@@ -1226,7 +1226,7 @@ export default function ArenaTab({
                               </span>
                             </div>
                           </div>
-                          <p className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] leading-snug">{ult.reason}</p>
+                          <p className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-snug">{ult.reason}</p>
                         </div>
                       ))}
                     </div>
@@ -1260,7 +1260,7 @@ export default function ArenaTab({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-extrabold truncate">{sk.skillName}</span>
-                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-white/85 dark:bg-[#15201B]/85 text-[#157A3F] dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40 shrink-0 tabular-nums">
+                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-white/85 dark:bg-[#18181B]/85 text-[#157A3F] dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40 shrink-0 tabular-nums">
                           {sk.arenaScore} pts
                         </span>
                       </div>
@@ -1323,12 +1323,12 @@ export default function ArenaTab({
                           ? 'bg-pink-50 dark:bg-pink-950/45 border-[#E02E78]'
                           : item.assignedSlot
                             ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-500/40 hover:border-emerald-400'
-                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                            : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2.5">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-xs font-black text-[#6E7C73] dark:text-[#8BA093] w-5 shrink-0">
+                          <span className="text-xs font-black text-[#66776C] dark:text-[#A1A1AA] w-5 shrink-0">
                             #{idx + 1}
                           </span>
                           <UmaAvatar
@@ -1337,10 +1337,10 @@ export default function ArenaTab({
                             starLevel={item.umaInstance.starUnlock}
                           />
                           <div className="min-w-0">
-                            <div className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                            <div className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                               {item.master.name}
                             </div>
-                            <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                            <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
                               {item.assignedSlot
                                 ? `Escalado: ${item.assignedSlot.divisionLabel}`
                                 : `Reserva · Melhor: ${item.bestDivision.label}`}
@@ -1350,8 +1350,8 @@ export default function ArenaTab({
                         <span
                           className={`text-[10px] font-black px-2 py-0.5 rounded-md shrink-0 ${
                             item.assignedSlot
-                              ? 'bg-white dark:bg-[#15201B] text-[#157A3F] dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40'
-                              : 'bg-white dark:bg-[#15201B] text-[#5D6B62] dark:text-[#96A99D] border border-[#DCE4D7] dark:border-[#2A3C33]'
+                              ? 'bg-white dark:bg-[#18181B] text-[#157A3F] dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40'
+                              : 'bg-white dark:bg-[#18181B] text-[#48584E] dark:text-[#D4D4D8] border border-[#DCE0D2] dark:border-[#2B2B31]'
                           }`}
                         >
                           {item.suitability}%
@@ -1362,7 +1362,7 @@ export default function ArenaTab({
                         className="flex items-center justify-between gap-2 pt-1.5 border-t border-black/5 dark:border-white/10"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <span className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] font-bold shrink-0">
+                        <span className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] font-bold shrink-0">
                           Posição:
                         </span>
                         <select
@@ -1371,7 +1371,7 @@ export default function ArenaTab({
                             handleSetArenaUmaStyle(item.umaInstance.umaId, e.target.value);
                             setArenaSelectedUmaId(item.umaInstance.umaId);
                           }}
-                          className="bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2 py-1 text-[10px] font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#E02E78] w-full max-w-[180px]"
+                          className="bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-lg px-2 py-1 text-[10px] font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#E02E78] w-full max-w-[180px]"
                         >
                           <option value="AUTO">
                             Auto ({styleLabelMap[item.bestStyle] || item.bestStyle})
@@ -1397,10 +1397,10 @@ export default function ArenaTab({
         <div className="space-y-6">
           <div className="uma-panel p-5 space-y-4">
             <div>
-              <h3 className="text-base font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+              <h3 className="text-base font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                 Meu Deck &amp; Build vs Build Meta do Team Trials (por Divisão)
               </h3>
-              <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+              <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                 Compare suas cavalinhas, deck de cartas que você possui e skills contra a build Meta
                 atual (SSR MLB) em cada uma das 5 divisões.
               </p>
@@ -1417,11 +1417,11 @@ export default function ArenaTab({
                     className={`p-3 rounded-xl border text-left transition-all space-y-1.5 ${
                       isActive
                         ? 'bg-pink-50 dark:bg-pink-950/45 border-[#E02E78] shadow-sm'
-                        : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                        : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                      <span className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                         {divComp.label}
                       </span>
                       <span className="text-[11px] font-black text-[#E02E78] dark:text-pink-400 shrink-0 tabular-nums">
@@ -1434,7 +1434,7 @@ export default function ArenaTab({
                         style={{ width: `${divComp.divMetaPercent}%` }}
                       />
                     </div>
-                    <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] flex justify-between font-semibold">
+                    <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] flex justify-between font-semibold">
                       <span>Deck: {divComp.deckMetaPercent}%</span>
                       <span>{divComp.slotsCount}/3 Umas</span>
                     </div>
@@ -1444,25 +1444,25 @@ export default function ArenaTab({
             </div>
 
             {activeMetaDiv && (
-              <div className="space-y-5 pt-3 border-t border-[#E8EDE4] dark:border-[#26362E]">
+              <div className="space-y-5 pt-3 border-t border-[#E4E6DA] dark:border-[#28282E]">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div className="uma-subpanel p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-black text-[#0369A1] dark:text-sky-300 uppercase">
                         Sua Build Atual ({activeMetaDiv.label})
                       </span>
-                      <span className="text-xs font-black text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                      <span className="text-xs font-black text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
                         {activeMetaDiv.myDivScore.toLocaleString()} pts · Deck{' '}
                         {activeMetaDiv.myAvgDeckScore}
                       </span>
                     </div>
-                    <div className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                    <div className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                       Formato do Deck:{' '}
-                      <strong className="text-[#24302A] dark:text-[#F1F5F2]">{activeMetaDiv.myPrimaryRatio}</strong>
+                      <strong className="text-[#1C261F] dark:text-[#F4F4F6]">{activeMetaDiv.myPrimaryRatio}</strong>
                     </div>
                     <div className="space-y-1.5">
                       {activeMetaDiv.mySlots.length === 0 ? (
-                        <div className="text-xs text-[#6E7C73] dark:text-[#8BA093] py-2">
+                        <div className="text-xs text-[#66776C] dark:text-[#A1A1AA] py-2">
                           Nenhuma cavalinha sua alocada nesta divisão.
                         </div>
                       ) : (
@@ -1471,7 +1471,7 @@ export default function ArenaTab({
                           return (
                             <div
                               key={sl.slotIndex}
-                              className="flex items-center justify-between gap-2 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-xl px-2.5 py-1.5 text-xs"
+                              className="flex items-center justify-between gap-2 bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl px-2.5 py-1.5 text-xs"
                             >
                               <div className="flex items-center gap-2 min-w-0">
                                 <UmaAvatar
@@ -1479,8 +1479,8 @@ export default function ArenaTab({
                                   size="xs"
                                   starLevel={sl.umaInstance.starUnlock}
                                 />
-                                <span className="font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">{m?.name}</span>
-                                <span className="text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+                                <span className="font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">{m?.name}</span>
+                                <span className="text-[10px] text-[#48584E] dark:text-[#D4D4D8]">
                                   ({styleLabelMap[sl.assignedStyle] || sl.assignedStyle})
                                 </span>
                               </div>
@@ -1511,15 +1511,15 @@ export default function ArenaTab({
                       {activeMetaDiv.metaUmas.map((mu, idx) => (
                         <div
                           key={mu.uma.id}
-                          className="flex items-center justify-between gap-2 bg-white dark:bg-[#15201B] border border-amber-200 dark:border-amber-500/35 rounded-xl px-2.5 py-1.5 text-xs"
+                          className="flex items-center justify-between gap-2 bg-white dark:bg-[#18181B] border border-amber-200 dark:border-amber-500/35 rounded-xl px-2.5 py-1.5 text-xs"
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="text-[10px] font-black text-amber-700 dark:text-amber-300">
                               #{idx + 1}
                             </span>
                             <UmaAvatar master={mu.uma} size="xs" starLevel={5} />
-                            <span className="font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">{mu.uma.name}</span>
-                            <span className="text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+                            <span className="font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">{mu.uma.name}</span>
+                            <span className="text-[10px] text-[#48584E] dark:text-[#D4D4D8]">
                               ({styleLabelMap[mu.assignedStyle] || mu.assignedStyle})
                             </span>
                           </div>
@@ -1558,7 +1558,7 @@ export default function ArenaTab({
                       return (
                         <div key={pair.slotIndex} className="uma-subpanel p-3 space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] font-black text-[#6E7C73] dark:text-[#8BA093]">
+                            <span className="text-[10px] font-black text-[#66776C] dark:text-[#A1A1AA]">
                               SLOT {pair.slotIndex}
                             </span>
                             <span
@@ -1569,7 +1569,7 @@ export default function ArenaTab({
                           </div>
 
                           <div className="grid grid-cols-2 gap-2.5 items-center">
-                            <div className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-xl p-2 flex items-center gap-2 min-w-0">
+                            <div className="bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl p-2 flex items-center gap-2 min-w-0">
                               {pair.myCard?.master ? (
                                 <>
                                   <SupportCardThumb
@@ -1585,10 +1585,10 @@ export default function ArenaTab({
                                     <div className="text-[9px] font-black text-[#0284C7] dark:text-sky-400 uppercase">
                                       Sua Carta
                                     </div>
-                                    <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                    <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                       {pair.myCard.master.name}
                                     </div>
-                                    <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+                                    <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8]">
                                       {pair.myCard.isRental
                                         ? 'Empréstimo MLB'
                                         : pair.myCard.uncapLevel === 4
@@ -1599,7 +1599,7 @@ export default function ArenaTab({
                                   </div>
                                 </>
                               ) : (
-                                <div className="text-[11px] text-[#6E7C73] dark:text-[#8BA093]">Sem carta</div>
+                                <div className="text-[11px] text-[#66776C] dark:text-[#A1A1AA]">Sem carta</div>
                               )}
                             </div>
 
@@ -1615,7 +1615,7 @@ export default function ArenaTab({
                                     <div className="text-[9px] font-black text-amber-800 dark:text-amber-200 uppercase">
                                       Meta MLB
                                     </div>
-                                    <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                    <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                       {pair.metaCard.master.name}
                                     </div>
                                     <div className="text-[10px] text-amber-900 dark:text-amber-100">
@@ -1648,14 +1648,14 @@ export default function ArenaTab({
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {activeMetaDiv.mySlots[0].metaComparison.matchedMetaSkills.length === 0 ? (
-                          <span className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                          <span className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                             Nenhuma skill meta em comum ainda.
                           </span>
                         ) : (
                           activeMetaDiv.mySlots[0].metaComparison.matchedMetaSkills.map((sk) => (
                             <span
                               key={sk.skillName}
-                              className="text-[11px] px-2 py-0.5 rounded-lg bg-white dark:bg-[#15201B] text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 font-bold"
+                              className="text-[11px] px-2 py-0.5 rounded-lg bg-white dark:bg-[#18181B] text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 font-bold"
                             >
                               {sk.skillName}
                             </span>
@@ -1678,7 +1678,7 @@ export default function ArenaTab({
                           activeMetaDiv.mySlots[0].metaComparison.missingMetaSkills.map((sk) => (
                             <span
                               key={sk.skillName}
-                              className="text-[11px] px-2 py-0.5 rounded-lg bg-white dark:bg-[#15201B] text-amber-900 dark:text-amber-100 border border-amber-300 dark:border-amber-500/40 font-bold"
+                              className="text-[11px] px-2 py-0.5 rounded-lg bg-white dark:bg-[#18181B] text-amber-900 dark:text-amber-100 border border-amber-300 dark:border-amber-500/40 font-bold"
                             >
                               {sk.skillName}
                             </span>
@@ -1730,10 +1730,10 @@ export default function ArenaTab({
                       <div className="flex items-center gap-3 min-w-0">
                         <SupportCardThumb master={mc.master} size="sm" uncapLevel={4} />
                         <div className="min-w-0">
-                          <div className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                          <div className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                             {mc.master.name}
                           </div>
-                          <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] flex items-center gap-1.5">
+                          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1.5">
                             <SupportTypeIcon type={mc.master.cardType} size="2xs" />
                             <span>
                               {mc.master.cardType} · Meta Power {mc.metaPowerScore} ·{' '}
@@ -1750,8 +1750,8 @@ export default function ArenaTab({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-xl px-3 py-2 text-xs">
-                      <span className="text-[#5D6B62] dark:text-[#96A99D]">
+                    <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] rounded-xl px-3 py-2 text-xs">
+                      <span className="text-[#48584E] dark:text-[#D4D4D8]">
                         Sua melhor opção ({mc.master.cardType}):
                       </span>
                       {mc.exactOwned ? (
@@ -1803,17 +1803,17 @@ export default function ArenaTab({
       {arenaSubTab === 'cards' && (
         <div className="uma-panel p-5 space-y-4">
           <div>
-            <h3 className="text-base font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+            <h3 className="text-base font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
               Melhores Cartas do Seu Inventário para Team Trials
             </h3>
-            <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+            <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
               Ranqueadas pelo seu Limit Break atual, poder de treino e quantas divisões do seu time
               usam cada carta.
             </p>
           </div>
 
           {bestCardsRanking.length === 0 ? (
-            <div className="text-xs text-[#6E7C73] dark:text-[#8BA093] py-8 text-center uma-subpanel">
+            <div className="text-xs text-[#66776C] dark:text-[#A1A1AA] py-8 text-center uma-subpanel">
               Adicione cartas no Meu Inventário para receber recomendações de deck na Arena.
             </div>
           ) : (
@@ -1824,11 +1824,11 @@ export default function ArenaTab({
                   className={`p-3.5 rounded-2xl border flex gap-3 items-start ${
                     cardItem.divisionsCount > 0
                       ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-500/40'
-                      : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33]'
+                      : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31]'
                   }`}
                 >
                   <div className="flex flex-col items-center gap-1 shrink-0">
-                    <span className="text-[11px] font-black text-[#6E7C73] dark:text-[#8BA093]">#{idx + 1}</span>
+                    <span className="text-[11px] font-black text-[#66776C] dark:text-[#A1A1AA]">#{idx + 1}</span>
                     <SupportCardThumb
                       master={cardItem.master}
                       size="sm"
@@ -1840,10 +1840,10 @@ export default function ArenaTab({
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                        <div className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                           {cardItem.master.name}
                         </div>
-                        <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] flex items-center gap-1.5">
+                        <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1.5">
                           <SupportTypeIcon type={cardItem.master.cardType} size="2xs" />
                           <span>
                             {cardItem.master.cardType} · {cardItem.master.rarity} ·{' '}
@@ -1867,14 +1867,14 @@ export default function ArenaTab({
                         {cardItem.divisionsUsed.map((divLabel) => (
                           <span
                             key={divLabel}
-                            className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white dark:bg-[#15201B] text-[#B91C5C] dark:text-pink-300 border border-pink-200 dark:border-pink-500/35"
+                            className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white dark:bg-[#18181B] text-[#B91C5C] dark:text-pink-300 border border-pink-200 dark:border-pink-500/35"
                           >
                             {divLabel}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <div className="text-[11px] text-[#6E7C73] dark:text-[#8BA093]">
+                      <div className="text-[11px] text-[#66776C] dark:text-[#A1A1AA]">
                         Carta reserva / fora dos 5 slots principais atuais
                       </div>
                     )}
@@ -1884,7 +1884,7 @@ export default function ArenaTab({
                         {cardItem.topHints.map((hint) => (
                           <span
                             key={hint}
-                            className="text-[10px] px-1.5 py-0.5 rounded-md bg-white dark:bg-[#15201B] text-[#47554D] dark:text-[#CBD7CE] border border-[#DCE4D7] dark:border-[#2A3C33] font-semibold"
+                            className="text-[10px] px-1.5 py-0.5 rounded-md bg-white dark:bg-[#18181B] text-[#48584E] dark:text-[#D4D4D8] border border-[#DCE0D2] dark:border-[#2B2B31] font-semibold"
                           >
                             {hint}
                           </span>
@@ -1904,10 +1904,10 @@ export default function ArenaTab({
         <div className="uma-panel p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+              <h3 className="text-base font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                 Melhores Habilidades para Usar (Baseado nas Suas Umas &amp; Cartas)
               </h3>
-              <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+              <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                 Skills disponíveis no seu inventário com maior consistência de ativação e pontuação
                 no Team Trials.
               </p>
@@ -1929,7 +1929,7 @@ export default function ArenaTab({
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
                     arenaSkillDivFilter === div
                       ? 'bg-[#22A85B] text-white border-[#188345]'
-                      : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                      : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                   }`}
                 >
                   {div === 'ALL' ? 'Todas Divisões' : div}
@@ -1939,7 +1939,7 @@ export default function ArenaTab({
           </div>
 
           {filteredArenaSkills.length === 0 ? (
-            <div className="text-xs text-[#6E7C73] dark:text-[#8BA093] py-8 text-center uma-subpanel">
+            <div className="text-xs text-[#66776C] dark:text-[#A1A1AA] py-8 text-center uma-subpanel">
               Nenhuma habilidade encontrada para esta divisão com o inventário atual.
             </div>
           ) : (
@@ -1962,7 +1962,7 @@ export default function ArenaTab({
                       </span>
                       <span className="text-sm font-extrabold truncate">{sk.skillName}</span>
                     </div>
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-white/85 dark:bg-[#15201B]/85 text-[#157A3F] dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40 shrink-0 tabular-nums">
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-white/85 dark:bg-[#18181B]/85 text-[#157A3F] dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40 shrink-0 tabular-nums">
                       {sk.arenaScore} pts
                     </span>
                   </div>
@@ -1977,13 +1977,13 @@ export default function ArenaTab({
                   <div className="text-[11px] opacity-85 leading-snug">{sk.reason}</div>
 
                   <div className="flex flex-wrap gap-1">
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/80 dark:bg-[#15201B]/80 text-[#47554D] dark:text-[#CBD7CE] border border-black/10 dark:border-white/10 font-bold">
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/80 dark:bg-[#18181B]/80 text-[#48584E] dark:text-[#D4D4D8] border border-black/10 dark:border-white/10 font-bold">
                       {sk.role}
                     </span>
                     {sk.divisions.map((d) => (
                       <span
                         key={d}
-                        className="text-[10px] px-2 py-0.5 rounded-md bg-white/80 dark:bg-[#15201B]/80 text-[#B91C5C] dark:text-pink-300 border border-pink-200 dark:border-pink-500/35 font-bold"
+                        className="text-[10px] px-2 py-0.5 rounded-md bg-white/80 dark:bg-[#18181B]/80 text-[#B91C5C] dark:text-pink-300 border border-pink-200 dark:border-pink-500/35 font-bold"
                       >
                         {d}
                       </span>

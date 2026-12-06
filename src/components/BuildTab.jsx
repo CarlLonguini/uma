@@ -6,10 +6,12 @@ import {
   Zap,
   AlertCircle,
   CheckCircle2,
-  TrendingUp,
-  Layers,
   ArrowLeftRight,
   RotateCcw,
+  ChevronDown,
+  ChevronUp,
+  Award,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   UmaAvatar,
@@ -21,7 +23,10 @@ import {
   SupportCardStatsStrip,
   getAptitudeBadgeStyle,
 } from './GameVisuals';
-import { recommendSkillsForBuild } from '../engine/SkillRecommender';
+import {
+  evaluateCardGoldSkillsForBuild,
+  recommendSkillsForBuild,
+} from '../engine/SkillRecommender';
 import UmaMoeParentsPanel from './UmaMoeParentsPanel';
 import SectionDrawer from './SectionDrawer';
 
@@ -43,16 +48,9 @@ export default function BuildTab({
   skillRoleFilter,
   setSkillRoleFilter,
   handleSelectBuildUma,
-  copiedUmaMoeKey,
-  handleCopyUmaMoeId,
-  savedTrainerIds,
-  trainerIdDraft,
-  setTrainerIdDraft,
-  trainerNoteDraft,
-  setTrainerNoteDraft,
-  handleSaveTrainerId,
-  handleRemoveTrainerId,
 }) {
+  const [expandedSwapSlot, setExpandedSwapSlot] = useState(null);
+
   const ownedUmaMap = new Map(ownedUmas.map((u) => [u.umaId, u]));
   const dropdownPool =
     buildParams.sourceMode === 'all' || ownedUmas.length === 0
@@ -124,6 +122,22 @@ export default function BuildTab({
   const activeBuildBundle = activeReport?.buildBundle || null;
   const decks = activeBuildBundle?.decks || [];
   const activeDeck = decks[selectedDeckIndex] || decks[0] || null;
+  const activeScenario = repo.getScenario(buildParams.scenarioId);
+  const scenarioLinkMaster = activeScenario?.linkCardId
+    ? repo.getSupportCard(activeScenario.linkCardId)
+    : null;
+  const metaReferenceDeck =
+    targetMaster && activeUmaId
+      ? engine.generateMetaReferenceDeck(
+          activeUmaId,
+          buildParams.scenarioId,
+          buildParams.distance,
+          buildParams.style,
+          buildParams.surface,
+          buildParams.goalMode || 'career',
+          ownedCards
+        )
+      : null;
 
   const deckContextKey = `${activeUmaId || ''}|${buildParams.scenarioId}|${buildParams.surface}|${buildParams.distance}|${buildParams.style}|${buildParams.goalMode || 'career'}|${selectedDeckIndex}`;
   const [slotOverrideState, setSlotOverrideState] = useState({ key: '', slots: {} });
@@ -154,12 +168,32 @@ export default function BuildTab({
     : activeDeck?.deckScore || 0;
   const activeDeckCardIdSet = new Set(displayedDeck.map((c) => c.cardId));
 
+  const activeHarmony =
+    hasSlotOverrides && targetMaster && activeScenario
+      ? engine.analyzeDeckHarmony({
+          uma: targetMaster,
+          umaInstance: effectiveInstance,
+          scenario: activeScenario,
+          deckCards: displayedDeck.map((c) => ({
+            ...c,
+            master: repo.getSupportCard(c.cardId),
+          })),
+          distance: buildParams.distance,
+          style: buildParams.style,
+          surface: buildParams.surface,
+          goalMode: buildParams.goalMode || 'career',
+        })
+      : activeDeck?.harmonySummary || null;
+
   const handleSwapSlotCard = (slotIndex, altCard) => {
+    const targetSlot = activeDeck?.recommendedDeck?.[slotIndex];
+    if (!targetSlot?.isRental && altCard?.inInventory === false) return;
     setSlotOverrideState((prev) => {
       const baseSlots = prev.key === deckContextKey ? { ...prev.slots } : {};
       baseSlots[slotIndex] = altCard;
       return { key: deckContextKey, slots: baseSlots };
     });
+    setExpandedSwapSlot(null);
   };
 
   const handleResetSlotCard = (slotIndex) => {
@@ -173,6 +207,7 @@ export default function BuildTab({
 
   const handleResetAllSlots = () => {
     setSlotOverrideState({ key: deckContextKey, slots: {} });
+    setExpandedSwapSlot(null);
   };
 
   const verdictStyles = {
@@ -232,20 +267,87 @@ export default function BuildTab({
     'Passiva (Verde)',
   ].filter((role) => role === 'ALL' || allSkills.some((sk) => sk.role === role));
 
+  const normalizedDetailTab =
+    buildDetailTab === 'skills' ||
+    buildDetailTab === 'parents' ||
+    buildDetailTab === 'uma'
+      ? buildDetailTab
+      : 'deck';
+
+  const isAlreadyBestFit = Boolean(
+    activeAnalysis &&
+      buildParams.surface === activeAnalysis.verdict.bestFit.surface &&
+      buildParams.distance === activeAnalysis.verdict.bestFit.distance &&
+      buildParams.style === activeAnalysis.verdict.bestFit.style
+  );
+
+  const renderCardGoldLine = (cardMaster, itemGoldSummary) => {
+    const goldSummary =
+      itemGoldSummary ||
+      evaluateCardGoldSkillsForBuild(cardMaster, {
+        distance: buildParams.distance,
+        style: buildParams.style,
+        surface: buildParams.surface,
+        goalMode: buildParams.goalMode || 'career',
+      });
+
+    if (goldSummary?.bestCompatibleGold) {
+      const g = goldSummary.bestCompatibleGold;
+      return (
+        <div
+          title={g.reason}
+          className={`rounded-xl px-2.5 py-1.5 border text-[11px] flex items-center justify-between gap-2 ${
+            goldSummary.isGuaranteed
+              ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-300 dark:border-amber-500/45 text-amber-950 dark:text-amber-100'
+              : 'bg-orange-50/80 dark:bg-orange-950/35 border-orange-300/80 dark:border-orange-500/40 text-orange-950 dark:text-orange-100'
+          }`}
+        >
+          <span className="font-extrabold truncate">
+            ★ {g.skillName}
+          </span>
+          <span className="text-[10px] font-bold shrink-0 opacity-90">
+            {g.tier} · {goldSummary.isGuaranteed ? 'Garantida' : 'RNG'}
+          </span>
+        </div>
+      );
+    }
+
+    if (goldSummary?.primaryGold) {
+      const p = goldSummary.primaryGold;
+      const scopeHint = p.stylesLabel !== 'Todas' ? p.stylesLabel : p.distancesLabel;
+      return (
+        <div className="rounded-xl px-2.5 py-1.5 border border-[#E6ECE2] dark:border-[#28282E] bg-white/70 dark:bg-[#141417] text-[10px] text-[#66776C] dark:text-[#A1A1AA] flex items-center justify-between gap-2">
+          <span className="font-semibold truncate">★ {p.skillName}</span>
+          <span className="shrink-0 font-bold">Foco: {scopeHint}</span>
+        </div>
+      );
+    }
+
+    return (
+      <div className="text-[10px] text-[#66776C] dark:text-[#A1A1AA] px-1">
+        Sem Gold Skill de evento (foco em atributos/hints)
+      </div>
+    );
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      {/* PAINEL ESQUERDO: SELEÇÃO DA CAVALINHA & CORRIDA */}
+      {/* COLUNA ESQUERDA: CONFIGURAÇÃO DA BUILD */}
       <div className="uma-panel p-5 space-y-4 h-fit">
-        <div className="flex items-center justify-between border-b border-[#E8EDE4] dark:border-[#26362E] pb-3">
-          <h3 className="font-extrabold text-lg text-[#24302A] dark:text-[#F1F5F2]">Cavalinha &amp; Corrida</h3>
-          <div className="flex gap-1 bg-[#FAF9F4] dark:bg-[#1B2922] p-1 rounded-xl border border-[#DCE4D7] dark:border-[#2A3C33] text-[11px] font-bold">
+        <div className="flex items-center justify-between border-b border-[#E4E6DA] dark:border-[#28282E] pb-3">
+          <div>
+            <h3 className="font-extrabold text-lg text-[#1C261F] dark:text-[#F4F4F6]">
+              Configuração da Build
+            </h3>
+          </div>
+          <div className="flex gap-1 bg-[#F8F6F0] dark:bg-[#202025] p-1 rounded-xl border border-[#DCE0D2] dark:border-[#2B2B31] text-[11px] font-bold shrink-0">
             <button
               type="button"
               onClick={() => setBuildParams((prev) => ({ ...prev, sourceMode: 'owned' }))}
               className={`px-2.5 py-1 rounded-lg transition-colors ${
                 buildParams.sourceMode === 'owned'
                   ? 'bg-[#E02E78] text-white shadow-sm'
-                  : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                  : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
               }`}
             >
               Minhas ({ownedUmas.length})
@@ -256,7 +358,7 @@ export default function BuildTab({
               className={`px-2.5 py-1 rounded-lg transition-colors ${
                 buildParams.sourceMode === 'all'
                   ? 'bg-[#E02E78] text-white shadow-sm'
-                  : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                  : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
               }`}
             >
               Catálogo ({allMasterUmas.length})
@@ -265,18 +367,21 @@ export default function BuildTab({
         </div>
 
         <div className="space-y-2.5">
-          <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block">
-            Selecionar Cavalinha
+          <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase block">
+            Uma em Treino
           </label>
           <UmaDropdown
             value={activeUmaId}
-            onChange={(umaId) => handleSelectBuildUma(umaId)}
+            onChange={(umaId) => {
+              setExpandedSwapSlot(null);
+              handleSelectBuildUma(umaId);
+            }}
             ownedUmas={dropdownPool}
             repoInstance={repo}
           />
           {!targetOwned && targetMaster && (
             <div className="text-xs text-amber-900 dark:text-amber-100 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-500/40 rounded-xl px-3 py-2 font-medium">
-              Fora do seu inventário (simulando {effectiveInstance.starUnlock}★ · Awakening Lv{' '}
+              Simulação de catálogo ({effectiveInstance.starUnlock}★ · Awakening Lv{' '}
               {effectiveInstance.potentialLevel}).
             </div>
           )}
@@ -300,10 +405,10 @@ export default function BuildTab({
           )}
         </div>
 
-        <div className="space-y-3 pt-3 border-t border-[#E8EDE4] dark:border-[#26362E]">
+        <div className="space-y-3 pt-3 border-t border-[#E4E6DA] dark:border-[#28282E]">
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block">
-              Objetivo da Build
+            <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase block">
+              Objetivo
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -311,19 +416,20 @@ export default function BuildTab({
                 onClick={() => {
                   setBuildParams((prev) => ({ ...prev, goalMode: 'career' }));
                   setSelectedDeckIndex(0);
+                  setExpandedSwapSlot(null);
                 }}
                 className={`p-2.5 rounded-xl border text-left transition-all space-y-0.5 ${
                   buildParams.goalMode !== 'team_trials'
-                    ? 'bg-pink-50 dark:bg-pink-950/45 border-[#E02E78] text-[#24302A] dark:text-[#F1F5F2] shadow-sm'
-                    : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                    ? 'bg-pink-50 dark:bg-pink-950/45 border-[#E02E78] text-[#1C261F] dark:text-[#F4F4F6] shadow-sm'
+                    : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 <div className="flex items-center gap-1.5 text-xs font-extrabold">
                   <Sparkles className="w-3.5 h-3.5 text-[#E02E78] dark:text-pink-400 shrink-0" />
                   <span>Modo Carreira</span>
                 </div>
-                <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] leading-tight">
-                  Vencer o cenário e finais
+                <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] leading-tight">
+                  Consistência e finais
                 </div>
               </button>
 
@@ -332,26 +438,27 @@ export default function BuildTab({
                 onClick={() => {
                   setBuildParams((prev) => ({ ...prev, goalMode: 'team_trials' }));
                   setSelectedDeckIndex(0);
+                  setExpandedSwapSlot(null);
                 }}
                 className={`p-2.5 rounded-xl border text-left transition-all space-y-0.5 ${
                   buildParams.goalMode === 'team_trials'
-                    ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-400 text-[#24302A] dark:text-[#F1F5F2] shadow-sm'
-                    : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                    ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-400 text-[#1C261F] dark:text-[#F4F4F6] shadow-sm'
+                    : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                 }`}
               >
                 <div className="flex items-center gap-1.5 text-xs font-extrabold">
                   <Trophy className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                   <span>Team Trials</span>
                 </div>
-                <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] leading-tight">
-                  Wit alto, Golds &amp; Arena
+                <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] leading-tight">
+                  Wit alto &amp; Gold Skills
                 </div>
               </button>
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+            <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
               Cenário de Treino
             </label>
             <select
@@ -359,8 +466,9 @@ export default function BuildTab({
               onChange={(e) => {
                 setBuildParams({ ...buildParams, scenarioId: e.target.value });
                 setSelectedDeckIndex(0);
+                setExpandedSwapSlot(null);
               }}
-              className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-2.5 text-sm font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#22A85B]"
+              className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-2.5 text-sm font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#22A85B]"
             >
               {allScenarios.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -368,11 +476,19 @@ export default function BuildTab({
                 </option>
               ))}
             </select>
+            {scenarioLinkMaster && (
+              <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] px-0.5">
+                Carta Link do cenário:{' '}
+                <span className="font-bold text-amber-700 dark:text-amber-300">
+                  {scenarioLinkMaster.name}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
-              Pista (Superfície)
+            <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
+              Pista
             </label>
             <div className="grid grid-cols-2 gap-2">
               {['Turf', 'Dirt'].map((surf) => {
@@ -384,13 +500,14 @@ export default function BuildTab({
                     onClick={() => {
                       setBuildParams((prev) => ({ ...prev, surface: surf }));
                       setSelectedDeckIndex(0);
+                      setExpandedSwapSlot(null);
                     }}
                     className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
                       active
                         ? surf === 'Turf'
                           ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 border-[#22A85B] text-[#157A3F] dark:text-emerald-400'
                           : 'bg-amber-50 dark:bg-amber-950/40 border-amber-400 text-amber-900 dark:text-amber-100'
-                        : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                        : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                     }`}
                   >
                     {surf} ({targetMaster?.surfaceAptitude?.[surf] || 'G'})
@@ -400,48 +517,52 @@ export default function BuildTab({
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
-              Distância Alvo
-            </label>
-            <select
-              value={buildParams.distance}
-              onChange={(e) => {
-                setBuildParams({ ...buildParams, distance: e.target.value });
-                setSelectedDeckIndex(0);
-              }}
-              className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-2.5 text-sm font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#22A85B]"
-            >
-              {['Sprint', 'Mile', 'Medium', 'Long'].map((d) => (
-                <option key={d} value={d}>
-                  {d} (Aptidão: {targetMaster?.distanceAptitude?.[d] || 'G'})
-                </option>
-              ))}
-            </select>
-          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            <div className="space-y-1">
+              <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
+                Distância Alvo
+              </label>
+              <select
+                value={buildParams.distance}
+                onChange={(e) => {
+                  setBuildParams({ ...buildParams, distance: e.target.value });
+                  setSelectedDeckIndex(0);
+                  setExpandedSwapSlot(null);
+                }}
+                className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-2.5 text-sm font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#22A85B]"
+              >
+                {['Sprint', 'Mile', 'Medium', 'Long'].map((d) => (
+                  <option key={d} value={d}>
+                    {d} (Aptidão {targetMaster?.distanceAptitude?.[d] || 'G'})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
-              Estratégia em Foco
-            </label>
-            <select
-              value={buildParams.style}
-              onChange={(e) => {
-                setBuildParams({ ...buildParams, style: e.target.value });
-                setSelectedDeckIndex(0);
-              }}
-              className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-2.5 text-sm font-bold text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#22A85B]"
-            >
-              {strategyDefs.map((st) => (
-                <option key={st.id} value={st.id}>
-                  {st.label} ({st.jp}) · Aptidão: {targetMaster?.styleAptitude?.[st.id] || 'G'}
-                </option>
-              ))}
-            </select>
+            <div className="space-y-1">
+              <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
+                Estratégia
+              </label>
+              <select
+                value={buildParams.style}
+                onChange={(e) => {
+                  setBuildParams({ ...buildParams, style: e.target.value });
+                  setSelectedDeckIndex(0);
+                  setExpandedSwapSlot(null);
+                }}
+                className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-2.5 text-sm font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#22A85B]"
+              >
+                {strategyDefs.map((st) => (
+                  <option key={st.id} value={st.id}>
+                    {st.label} · Aptidão {targetMaster?.styleAptitude?.[st.id] || 'G'}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
-        {activeAnalysis && (
+        {activeAnalysis && !isAlreadyBestFit && (
           <button
             type="button"
             onClick={() => {
@@ -452,308 +573,254 @@ export default function BuildTab({
                 style: activeAnalysis.verdict.bestFit.style,
               }));
               setSelectedDeckIndex(0);
+              setExpandedSwapSlot(null);
             }}
             className="w-full uma-btn-turf py-2.5 px-3 text-xs"
           >
-            Aplicar Melhor Aptidão ({activeAnalysis.verdict.bestFit.surface} ·{' '}
+            Aplicar Melhor Fit ({activeAnalysis.verdict.bestFit.surface} ·{' '}
             {activeAnalysis.verdict.bestFit.distance} ·{' '}
             {activeAnalysis.verdict.bestFit.styleLabel})
           </button>
         )}
       </div>
 
-      {/* COLUNA DIREITA: ANÁLISE, ESTRATÉGIAS E DETALHES */}
+      {/* COLUNA DIREITA: RESUMO HARMÔNICO & WORKSPACE */}
       {targetMaster && activeAnalysis && activeDeck && (
-        <div className="lg:col-span-2 space-y-6">
-          {/* HERO HEADER DA UMA + VEREDITO */}
+        <div className="lg:col-span-2 space-y-5">
+          {/* HERO UNIFICADO: UMA + META STATS + HARMONIA DA BUILD */}
           <div className="uma-panel p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-4 min-w-0">
+              <div className="flex items-center gap-3.5 min-w-0">
                 <UmaAvatar
                   master={targetMaster}
                   size="md"
                   starLevel={effectiveInstance.starUnlock}
                   potentialLevel={effectiveInstance.potentialLevel}
                 />
-                <div className="min-w-0">
+                <div className="min-w-0 space-y-0.5">
                   {targetMaster?.title && (
                     <div className="text-xs font-bold text-[#E02E78] dark:text-pink-400 truncate">
                       [{targetMaster.title}]
                     </div>
                   )}
-                  <h2 className="text-xl font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                  <h2 className="text-xl font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                     {targetMaster?.name}
                   </h2>
-                  <div className="flex flex-wrap items-center gap-2 text-xs mt-0.5 font-semibold text-[#5D6B62] dark:text-[#96A99D]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#48584E] dark:text-[#D4D4D8]">
                     <span className="text-amber-700 dark:text-amber-300 font-extrabold">
                       {effectiveInstance.starUnlock}★
                     </span>
-                    <span>·</span>
-                    <span className="text-purple-700 dark:text-purple-300 font-bold">
-                      Awakening Lv {effectiveInstance.potentialLevel}
-                    </span>
-                    <span>·</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Awakening Lv {effectiveInstance.potentialLevel}</span>
+                    <span aria-hidden="true">·</span>
                     <span className="text-[#B91C5C] dark:text-pink-300 font-bold truncate">
-                      Ultimate: {activeAnalysis.uniqueSkill.name}
+                      {activeAnalysis.uniqueSkill.name}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span
-                  className={`text-[11px] font-black px-2.5 py-1 rounded-xl border uppercase tracking-wide ${
-                    buildParams.goalMode === 'team_trials'
-                      ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-500/40'
-                      : 'bg-pink-50 dark:bg-pink-950/45 text-[#B91C5C] dark:text-pink-300 border-pink-300 dark:border-pink-500/40'
-                  }`}
-                >
-                  {buildParams.goalMode === 'team_trials'
-                    ? 'Build: Team Trials'
-                    : 'Build: Modo Carreira'}
-                </span>
-
-                <div className={`px-3.5 py-2 rounded-xl border text-right ${vStyle.box}`}>
-                  <div className="flex items-center justify-end gap-2">
-                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${vStyle.badge}`}>
-                      {vStyle.label}
-                    </span>
-                    <span className={`text-xl font-black tabular-nums ${vStyle.text}`}>
-                      {activeAnalysis.verdict.score}%
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] font-semibold mt-0.5">
-                    {buildParams.surface} · {buildParams.distance} · {activeReport.label}
-                  </div>
+              <div className={`px-3.5 py-2 rounded-xl border text-right ${vStyle.box}`}>
+                <div className="flex items-center justify-end gap-2">
+                  <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${vStyle.badge}`}>
+                    {vStyle.label}
+                  </span>
+                  <span className={`text-xl font-black tabular-nums ${vStyle.text}`}>
+                    {activeAnalysis.verdict.score}%
+                  </span>
+                </div>
+                <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] font-semibold mt-0.5">
+                  {buildParams.surface} · {buildParams.distance} · {activeReport.label}
                 </div>
               </div>
             </div>
 
-            <div
-              className={`px-3.5 py-2.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${vStyle.box}`}
-            >
-              <div className="flex items-center gap-2">
-                {activeAnalysis.verdict.level === 'excellent' ||
-                activeAnalysis.verdict.level === 'good' ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#22A85B] dark:text-emerald-400 shrink-0" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                )}
-                <span className={`font-bold ${vStyle.text}`}>{activeAnalysis.verdict.headline}</span>
-              </div>
-              <span className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] font-medium">
-                Melhor natural: {activeAnalysis.verdict.bestFit.surface} ·{' '}
-                {activeAnalysis.verdict.bestFit.distance} ·{' '}
-                {activeAnalysis.verdict.bestFit.styleLabel}
-              </span>
-            </div>
-          </div>
-
-          {/* GUIA INSTANTÂNEO POR ESTRATÉGIA */}
-          <SectionDrawer
-            variant="panel"
-            defaultOpen={false}
-            icon={<TrendingUp className="w-4 h-4 text-[#22A85B] dark:text-emerald-400" />}
-            title={`Guia Instantâneo por Estratégia (${buildParams.surface} · ${buildParams.distance})`}
-            subtitle="Compare os 4 estilos e clique em qualquer estratégia para trocar de foco"
-            summary={`Foco: ${activeReport.label} (${activeAnalysis.verdict.score}%)`}
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {strategyReports.map((rep) => {
-                const isSelected = rep.id === buildParams.style;
-                const isBestStyle = rep.id === activeAnalysis.verdict.bestFit.style;
-                const repVerdict = rep.analysis.verdict;
-                const repStyle = verdictStyles[repVerdict.level] || verdictStyles.good;
-                const topSkillsPreview = (rep.primaryDeck.prioritySkills || [])
-                  .filter((sk) => sk.sourceType !== 'unique')
-                  .slice(0, 3);
-                const stats = rep.primaryDeck.targetStats;
-
+            {/* TARGET STATS DIRETO NO TOPO (GAME8 / GAMETORA) */}
+            <div className="grid grid-cols-5 gap-2 pt-3 border-t border-[#E4E6DA] dark:border-[#28282E] text-center">
+              {[
+                { label: 'SPD', type: 'Speed', val: activeDeck.targetStats.Speed, color: 'text-sky-700 dark:text-sky-300', bar: 'bg-sky-500' },
+                { label: 'STA', type: 'Stamina', val: activeDeck.targetStats.Stamina, color: 'text-rose-700 dark:text-rose-300', bar: 'bg-rose-500' },
+                { label: 'POW', type: 'Power', val: activeDeck.targetStats.Power, color: 'text-amber-700 dark:text-amber-300', bar: 'bg-amber-500' },
+                { label: 'GUT', type: 'Guts', val: activeDeck.targetStats.Guts, color: 'text-pink-700 dark:text-pink-300', bar: 'bg-pink-500' },
+                { label: 'WIS', type: 'Wisdom', val: activeDeck.targetStats.Wisdom, color: 'text-emerald-700 dark:text-emerald-400', bar: 'bg-emerald-500' },
+              ].map((stat) => {
+                const pct = Math.min(100, Math.max(15, Math.round(((Number(stat.val) || 600) / 1500) * 100)));
                 return (
-                  <button
-                    key={rep.id}
-                    type="button"
-                    onClick={() => {
-                      setBuildParams((prev) => ({ ...prev, style: rep.id }));
-                      setSelectedDeckIndex(0);
-                    }}
-                    className={`text-left p-4 rounded-2xl border transition-all space-y-2.5 ${
-                      isSelected
-                        ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 border-[#22A85B] ring-1 ring-[#22A85B]/30 shadow-sm'
-                        : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-0.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
-                            {rep.label}
-                          </span>
-                          {isBestStyle && (
-                            <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40">
-                              MELHOR FIT
-                            </span>
-                          )}
-                          {isSelected && (
-                            <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-[#22A85B] text-white">
-                              EM FOCO
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] font-medium">
-                          Deck: {rep.primaryDeck.ratioSummary} · Score{' '}
-                          <span className="text-[#157A3F] dark:text-emerald-400 font-extrabold tabular-nums">
-                            {rep.primaryDeck.deckScore}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span
-                          className={`text-xs font-black px-2 py-0.5 rounded-lg border ${getAptitudeBadgeStyle(
-                            rep.styleRank
-                          )}`}
-                        >
-                          {rep.styleRank}
-                        </span>
-                        <span
-                          className={`text-[10px] font-black px-1.5 py-0.5 rounded-md tabular-nums ${repStyle.badge}`}
-                        >
-                          {repVerdict.score}%
-                        </span>
-                      </div>
+                  <div key={stat.label} className="uma-subpanel py-2 px-1.5 space-y-1">
+                    <div className="flex items-center justify-center gap-1">
+                      <SupportTypeIcon type={stat.type} size="2xs" />
+                      <span className="text-[10px] font-extrabold text-[#48584E] dark:text-[#D4D4D8]">
+                        {stat.label}
+                      </span>
                     </div>
-
-                    <div className="grid grid-cols-4 gap-1.5 text-center bg-white dark:bg-[#15201B] border border-[#E3E9DE] dark:border-[#2D4036] rounded-xl p-1.5 text-[10px]">
-                      <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">SPD</span>
-                        <span className="font-black text-sky-700 dark:text-sky-300 tabular-nums">{stats.Speed}</span>
-                      </div>
-                      <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">STA</span>
-                        <span className="font-black text-rose-700 dark:text-rose-300 tabular-nums">
-                          {stats.Stamina}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">POW</span>
-                        <span className="font-black text-amber-700 dark:text-amber-300 tabular-nums">
-                          {stats.Power}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">WIS</span>
-                        <span className="font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
-                          {stats.Wisdom}
-                        </span>
-                      </div>
+                    <div className={`font-black text-sm sm:text-base tabular-nums ${stat.color}`}>
+                      {stat.val}
                     </div>
-
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
-                        <span className="font-bold uppercase">
-                          Skills-chave ({rep.analysis.matchingCount}/
-                          {rep.analysis.totalSkillsCount} da Uma)
-                        </span>
-                        <span className={`font-bold ${repStyle.text}`}>{repStyle.label}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1">
-                        {topSkillsPreview.map((sk) => (
-                          <span
-                            key={sk.skillName}
-                            className={`text-[10px] px-2 py-0.5 rounded-lg font-semibold ${
-                              sk.isGold ? 'uma-skill-gold' : 'uma-skill-normal'
-                            }`}
-                          >
-                            {sk.priorityRank} · {sk.skillName}
-                          </span>
-                        ))}
-                      </div>
+                    <div className="w-full h-1 bg-[#E6ECE2] dark:bg-[#101814] rounded-full overflow-hidden">
+                      <div className={`h-full rounded-full ${stat.bar}`} style={{ width: `${pct}%` }} />
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
-          </SectionDrawer>
 
-          {/* PAINEL DE DETALHES DA BUILD */}
-          <div className="uma-panel p-5 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EDE4] dark:border-[#26362E] pb-3.5">
-              <div>
-                <h3 className="text-lg font-extrabold text-[#24302A] dark:text-[#F1F5F2] flex flex-wrap items-center gap-2">
-                  <span>
-                    Detalhes para {activeReport.label} ({buildParams.distance})
-                  </span>
-                  <span
-                    className={`text-[10px] font-black px-2 py-0.5 rounded-lg border ${
-                      buildParams.goalMode === 'team_trials'
-                        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-500/40'
-                        : 'bg-pink-50 dark:bg-pink-950/45 text-[#B91C5C] dark:text-pink-300 border-pink-300 dark:border-pink-500/40'
-                    }`}
+            {/* AUDITORIA HARMÔNICA DO DECK (SKILLS, GOLDS, RACE BONUS & LINK) */}
+            {activeHarmony && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-[#E4E6DA] dark:border-[#28282E] text-xs">
+                <div className="space-y-0.5">
+                  <div className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase">
+                    Golds Compatíveis
+                  </div>
+                  <div className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
+                    {activeHarmony.compatibleGolds.length} total
+                    <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 ml-1">
+                      ({activeHarmony.guaranteedCardGoldsCount + activeHarmony.umaGoldsCount} garant.)
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-0.5">
+                  <div className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase">
+                    Cobertura de Golds
+                  </div>
+                  <div className="font-bold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums text-[11px]">
+                    Vel {activeHarmony.roleCounts.speed} · Acel {activeHarmony.roleCounts.accel} · Rec{' '}
+                    <span
+                      className={
+                        (buildParams.distance === 'Medium' || buildParams.distance === 'Long') &&
+                        activeHarmony.roleCounts.recovery === 0
+                          ? 'text-rose-600 dark:text-rose-400 font-black'
+                          : 'text-[#157A3F] dark:text-emerald-400 font-black'
+                      }
+                    >
+                      {activeHarmony.roleCounts.recovery}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-0.5">
+                  <div className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase">
+                    Race Bonus (Deck)
+                  </div>
+                  <div className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] tabular-nums">
+                    +{activeHarmony.totalRaceBonus}%
+                    {buildParams.scenarioId === 'scenario_mnt' && (
+                      <span
+                        className={`text-[10px] ml-1 ${
+                          activeHarmony.totalRaceBonus >= 35
+                            ? 'text-[#157A3F] dark:text-emerald-400'
+                            : 'text-amber-700 dark:text-amber-300'
+                        }`}
+                      >
+                        (Meta 35%+)
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-0.5">
+                  <div className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase">
+                    Carta Link do Cenário
+                  </div>
+                  <div className="font-bold truncate">
+                    {!activeHarmony.linkStatus.hasLinkRequirement ? (
+                      <span className="text-[#48584E] dark:text-[#D4D4D8]">Opcional neste cenário</span>
+                    ) : activeHarmony.linkStatus.present ? (
+                      <span className="text-[#157A3F] dark:text-emerald-400">
+                        Ativa ({activeHarmony.linkStatus.inRental ? 'Empréstimo' : 'Inventário'})
+                      </span>
+                    ) : (
+                      <span className="text-amber-700 dark:text-amber-300">
+                        Ausente neste deck
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeHarmony?.warnings?.length > 0 && (
+              <div className="space-y-1.5">
+                {activeHarmony.warnings.slice(0, 2).map((warn, idx) => (
+                  <div
+                    key={idx}
+                    className="text-xs text-amber-900 dark:text-amber-100 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-500/40 rounded-xl px-3 py-2 flex items-center gap-2 font-medium"
                   >
-                    {buildParams.goalMode === 'team_trials' ? 'TEAM TRIALS' : 'MODO CARREIRA'}
-                  </span>
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>{warn}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* WORKSPACE COM 4 ABAS LIMPAS */}
+          <div className="uma-panel p-5 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6DA] dark:border-[#28282E] pb-3.5">
+              <div>
+                <h3 className="text-base sm:text-lg font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
+                  {activeReport.label} · {buildParams.distance} ({buildParams.surface})
                 </h3>
-                <p className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
-                  {repo.getScenario(buildParams.scenarioId)?.name} · {targetMaster.name} ·{' '}
+                <p className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
+                  {activeScenario?.name} ·{' '}
                   {buildParams.goalMode === 'team_trials'
-                    ? 'Otimizado para pontuação máxima na Arena (Wit alto & Gold Skills)'
-                    : 'Otimizado para consistência e vitória nas corridas do cenário'}
+                    ? 'Foco Team Trials (Wit alto & ativação de Gold Skills)'
+                    : 'Foco Modo Carreira (Atributos + Golds consistentes)'}
                 </p>
               </div>
 
-              <div className="flex flex-wrap bg-[#FAF9F4] dark:bg-[#1B2922] p-1 rounded-xl border border-[#DCE4D7] dark:border-[#2A3C33] gap-1">
+              <div className="flex flex-wrap bg-[#F8F6F0] dark:bg-[#202025] p-1 rounded-xl border border-[#DCE0D2] dark:border-[#2B2B31] gap-1">
                 <button
                   type="button"
                   onClick={() => setBuildDetailTab('deck')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    buildDetailTab === 'deck'
+                    normalizedDetailTab === 'deck'
                       ? 'bg-[#22A85B] text-white shadow-sm'
-                      : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                      : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                   }`}
                 >
-                  Deck &amp; Treino ({allSkills.length})
+                  Deck (6 Slots)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBuildDetailTab('skills')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    normalizedDetailTab === 'skills'
+                      ? 'bg-amber-500 text-white shadow-sm'
+                      : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
+                  }`}
+                >
+                  Skills &amp; Golds ({allSkills.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setBuildDetailTab('parents')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    buildDetailTab === 'parents'
+                    normalizedDetailTab === 'parents'
                       ? 'bg-purple-600 text-white shadow-sm'
-                      : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                      : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                   }`}
                 >
-                  Parents &amp; Sparks
+                  Parents (uma.moe)
                 </button>
                 <button
                   type="button"
                   onClick={() => setBuildDetailTab('uma')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    buildDetailTab === 'uma'
+                    normalizedDetailTab === 'uma'
                       ? 'bg-[#E02E78] text-white shadow-sm'
-                      : 'text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]'
+                      : 'text-[#48584E] dark:text-[#D4D4D8] hover:text-[#1C261F] dark:hover:text-[#F4F4F6]'
                   }`}
                 >
-                  Ficha da Uma ({activeAnalysis.matchingCount}/
-                  {activeAnalysis.totalSkillsCount})
+                  Ficha &amp; Estilos
                 </button>
               </div>
             </div>
 
-            {buildDetailTab === 'deck' ? (
+            {normalizedDetailTab === 'deck' && (
               <div className="space-y-4">
-                <SectionDrawer
-                  variant="inline"
-                  defaultOpen={true}
-                  title={`Deck Recomendado (6 Slots)`}
-                  summary={`${activeDeck.ratioSummary} · ${displayedDeckScore} pts${hasSlotOverrides ? ' (Editado)' : ''}`}
-                >
-                  <div className="space-y-4">
-                    {decks.length > 1 && (
-                      <div className="space-y-2">
-                        <div className="text-xs font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
-                          Opções de Deck com suas Cartas ({decks.length})
-                        </div>
+                {decks.length > 1 && (
+                  <div className="space-y-2">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                       {decks.map((deckOpt, idx) => {
                         const isSelected = idx === selectedDeckIndex;
@@ -761,11 +828,14 @@ export default function BuildTab({
                           <button
                             key={deckOpt.id || idx}
                             type="button"
-                            onClick={() => setSelectedDeckIndex(idx)}
+                            onClick={() => {
+                              setSelectedDeckIndex(idx);
+                              setExpandedSwapSlot(null);
+                            }}
                             className={`p-3 rounded-xl border text-left transition-all space-y-1 ${
                               isSelected
                                 ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 border-[#22A85B] shadow-sm'
-                                : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                                : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -773,7 +843,7 @@ export default function BuildTab({
                                 className={`text-[10px] font-black px-2 py-0.5 rounded-md ${
                                   isSelected
                                     ? 'bg-[#22A85B] text-white'
-                                    : 'bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE]'
+                                    : 'bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                                 }`}
                               >
                                 #{idx + 1} {deckOpt.badge}
@@ -782,19 +852,23 @@ export default function BuildTab({
                                 {deckOpt.deckScore} pts
                               </span>
                             </div>
-                            <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                            <div className="text-xs font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                               {deckOpt.title}
                             </div>
-                            <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
-                              {deckOpt.ratioSummary} · Skills: +{deckOpt.skillSynergyScore}
+                            <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
+                              {deckOpt.ratioSummary} · Golds:{' '}
+                              {deckOpt.harmonySummary?.cardGoldsCount ?? 0}
                             </div>
                           </button>
                         );
                       })}
                     </div>
-                    <p className="text-xs text-[#47554D] dark:text-[#CBD7CE] uma-subpanel px-3 py-2">
-                      {activeDeck.description}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#48584E] dark:text-[#D4D4D8] uma-subpanel px-3 py-2">
+                      <span>{activeDeck.description}</span>
+                      <span className="font-bold text-[#157A3F] dark:text-emerald-400 tabular-nums shrink-0">
+                        {activeDeck.ratioSummary} · {displayedDeckScore} pts
+                      </span>
+                    </div>
                   </div>
                 )}
 
@@ -803,15 +877,15 @@ export default function BuildTab({
                     <span className="flex items-center gap-2">
                       <ArrowLeftRight className="w-3.5 h-3.5 text-[#0284C7] dark:text-sky-400 shrink-0" />
                       <span>
-                        Deck personalizado com cartas alternativas ({displayedDeckScore} pts · skills atualizadas).
+                        Deck personalizado ({displayedDeckScore} pts · auditoria e skills atualizadas).
                       </span>
                     </span>
                     <button
                       type="button"
                       onClick={handleResetAllSlots}
-                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#15201B] border border-sky-300 dark:border-sky-500/50 text-[#0284C7] dark:text-sky-300 text-[11px] font-extrabold flex items-center gap-1 hover:bg-sky-100 dark:hover:bg-sky-900/40"
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#18181B] border border-sky-300 dark:border-sky-500/50 text-[#0284C7] dark:text-sky-300 text-[11px] font-extrabold flex items-center gap-1 hover:bg-sky-100 dark:hover:bg-sky-900/40"
                     >
-                      <RotateCcw className="w-3 h-3" /> Restaurar deck original
+                      <RotateCcw className="w-3 h-3" /> Restaurar deck
                     </button>
                   </div>
                 )}
@@ -820,32 +894,21 @@ export default function BuildTab({
                   <div className="text-xs text-amber-900 dark:text-amber-100 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-500/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2 font-medium">
                     <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                     <span>
-                      Você possui {activeDeck.ownedCardsUsed} carta(s) elegível(is) no inventário
-                      para preencher os 5 slots próprios. Adicione mais cartas na aba Meu Inventário
-                      para desbloquear mais combinações de deck.
+                      Você possui {activeDeck.ownedCardsUsed} carta(s) elegível(is) para os 5 slots
+                      próprios.
                       {activeDeck.excludedOwnCharCards?.length > 0 && (
                         <>
                           {' '}
-                          (Regra do jogo: {activeDeck.excludedOwnCharCards.join(', ')} não pode ser
-                          usada treinando {targetMaster.name}.)
+                          ({activeDeck.excludedOwnCharCards.join(', ')} ignorada por ser a própria{' '}
+                          {targetMaster.name}.)
                         </>
                       )}
                     </span>
                   </div>
                 )}
 
-                {activeDeck.ownedCardsUsed >= 5 && activeDeck.excludedOwnCharCards?.length > 0 && (
-                  <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] uma-subpanel px-3 py-2 flex items-center gap-2 font-medium">
-                    <AlertCircle className="w-3.5 h-3.5 text-[#0284C7] dark:text-sky-400 shrink-0" />
-                    <span>
-                      Regra do jogo aplicada: {activeDeck.excludedOwnCharCards.join(', ')} foi
-                      ignorada porque {targetMaster.name} não pode equipar carta da própria
-                      personagem.
-                    </span>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {/* DECK RECOMENDADO (6 CARDS LIMPOS) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                   {displayedDeck.map((item, i) => {
                     const cardMaster = repo.getSupportCard(item.cardId);
                     const lbKey = String(item.uncapLevel ?? (item.isRental ? 4 : 0));
@@ -856,18 +919,71 @@ export default function BuildTab({
                       {};
                     const alternatives = item.alternatives || [];
                     const baseSlotScore = item.originalTrainingScore ?? item.trainingScore ?? 0;
+                    const isSwapOpen = expandedSwapSlot === i;
 
                     return (
                       <div
                         key={`slot-${i}-${item.cardId}`}
-                        className={`p-3 rounded-2xl border flex flex-col gap-2 ${
+                        className={`p-3.5 rounded-2xl border flex flex-col gap-2.5 ${
                           item.isRental
-                            ? 'bg-[#F8F5FF] dark:bg-purple-950/35 border-purple-300 dark:border-purple-500/40 shadow-[0_2px_0_#EAE0FB] dark:shadow-[0_2px_0_#090F0C]'
+                            ? 'bg-[#F8F5FF] dark:bg-purple-950/35 border-purple-300 dark:border-purple-500/40 shadow-sm dark:shadow-sm'
                             : item.isSwapped
                               ? 'bg-[#F0F9FF] dark:bg-sky-950/30 border-sky-400 dark:border-sky-500/50'
-                              : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33]'
+                              : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31]'
                         }`}
                       >
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-bold border-b border-[#E6ECE2] dark:border-[#28282E] pb-1.5">
+                          <span className="text-[#66776C] dark:text-[#A1A1AA] flex items-center gap-1.5">
+                            <span>SLOT {i + 1}</span>
+                            {activeScenario?.linkCardId === item.cardId && (
+                              <span className="text-amber-700 dark:text-amber-300 font-black">
+                                · LINK
+                              </span>
+                            )}
+                            {item.isSwapped && (
+                              <span className="text-[#0284C7] dark:text-sky-300 font-black">
+                                · ALT
+                              </span>
+                            )}
+                          </span>
+
+                          <div className="flex items-center gap-2">
+                            {item.isRental ? (
+                              <span className="text-purple-700 dark:text-purple-300 font-black">
+                                EMPRÉSTIMO MLB
+                              </span>
+                            ) : (
+                              <span className="text-[#0284C7] dark:text-sky-400 font-black">
+                                {item.uncapLevel === 4 ? 'MLB' : `${item.uncapLevel}LB`}
+                              </span>
+                            )}
+                            {item.isSwapped && (
+                              <button
+                                type="button"
+                                onClick={() => handleResetSlotCard(i)}
+                                title="Voltar para a carta original"
+                                className="text-[#0284C7] dark:text-sky-300 hover:underline flex items-center gap-0.5"
+                              >
+                                <RotateCcw className="w-2.5 h-2.5" />
+                              </button>
+                            )}
+                            {alternatives.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setExpandedSwapSlot(isSwapOpen ? null : i)}
+                                className="px-2 py-0.5 rounded-md bg-white dark:bg-[#18181B] border border-[#C7CEBE] dark:border-[#3B3B44] text-[#1C261F] dark:text-[#F4F4F6] hover:border-[#22A85B] flex items-center gap-1"
+                              >
+                                <span>Trocar</span>
+                                {isSwapOpen ? (
+                                  <ChevronUp className="w-2.5 h-2.5" />
+                                ) : (
+                                  <ChevronDown className="w-2.5 h-2.5" />
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
                         <div className="flex gap-3 items-center">
                           <SupportCardThumb
                             master={cardMaster}
@@ -876,50 +992,15 @@ export default function BuildTab({
                             cardLevel={item.cardLevel}
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center justify-between gap-1 text-[10px] font-bold mb-0.5">
-                              <span className="text-[#6E7C73] dark:text-[#8BA093] flex items-center gap-1">
-                                <span>SLOT {i + 1}</span>
-                                {item.isSwapped && (
-                                  <span className="px-1 py-0.2 rounded bg-sky-100 dark:bg-sky-900/60 text-[#0284C7] dark:text-sky-300 font-black text-[9px]">
-                                    ALT
-                                  </span>
-                                )}
-                              </span>
-                              <div className="flex items-center gap-1.5">
-                                {item.isSwapped && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleResetSlotCard(i)}
-                                    title="Voltar para a carta originalmente recomendada"
-                                    className="text-[9px] font-extrabold text-[#0284C7] dark:text-sky-300 hover:underline flex items-center gap-0.5"
-                                  >
-                                    <RotateCcw className="w-2.5 h-2.5" /> Restaurar
-                                  </button>
-                                )}
-                                {item.isRental ? (
-                                  <span className="text-purple-700 dark:text-purple-300 font-black">
-                                    EMPRÉSTIMO MLB
-                                  </span>
-                                ) : item.isSwapped && item.inInventory === false ? (
-                                  <span className="text-amber-700 dark:text-amber-300 font-black">
-                                    CATÁLOGO MLB
-                                  </span>
-                                ) : (
-                                  <span className="text-[#0284C7] dark:text-sky-400 font-black">
-                                    {item.uncapLevel === 4 ? 'MLB' : `${item.uncapLevel}LB`}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
                             {cardMaster?.title && (
                               <div className="text-[10px] text-[#E02E78] dark:text-pink-400 font-semibold truncate">
                                 [{cardMaster.title}]
                               </div>
                             )}
-                            <div className="font-extrabold text-sm text-[#24302A] dark:text-[#F1F5F2] truncate">
+                            <div className="font-extrabold text-sm text-[#1C261F] dark:text-[#F4F4F6] truncate">
                               {cardMaster?.name || item.cardId}
                             </div>
-                            <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5 flex items-center justify-between gap-1.5">
+                            <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] mt-0.5 flex items-center justify-between gap-1.5">
                               <span className="flex items-center gap-1.5 min-w-0">
                                 {cardMaster?.cardType && (
                                   <SupportTypeIcon type={cardMaster.cardType} size="2xs" />
@@ -937,238 +1018,294 @@ export default function BuildTab({
                           </div>
                         </div>
 
+                        {/* GOLD SKILL DA CARTA EM DESTAQUE */}
+                        {renderCardGoldLine(cardMaster, item.goldSummary)}
+
+                        {/* HINTS COMPATÍVEIS */}
+                        {(item.matchedHints || []).filter(
+                          (h) => h !== item.goldSummary?.bestCompatibleGold?.skillName
+                        ).length > 0 && (
+                          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] truncate">
+                            <span className="font-bold text-[#66776C] dark:text-[#A1A1AA]">
+                              Hints:{' '}
+                            </span>
+                            {(item.matchedHints || [])
+                              .filter((h) => h !== item.goldSummary?.bestCompatibleGold?.skillName)
+                              .slice(0, 3)
+                              .join(' · ')}
+                          </div>
+                        )}
+
                         <SupportCardStatsStrip
                           master={cardMaster}
                           stats={cardStats}
                           uncapLevel={item.uncapLevel ?? (item.isRental ? 4 : 0)}
                           variant="chips"
-                          className="pt-1.5 border-t border-[#E6ECE2] dark:border-[#26362E]"
+                          className="pt-1.5 border-t border-[#E6ECE2] dark:border-[#28282E] mt-auto"
                         />
 
-                        {(item.matchedHints?.length > 0 || item.goldTradeoff?.worthDespiteRng) && (
-                          <div className="flex flex-wrap gap-1 pt-1 border-t border-[#E6ECE2] dark:border-[#26362E]">
-                            {item.goldTradeoff?.worthDespiteRng && (
-                              <span
-                                title={item.goldTradeoff.verdictNote}
-                                className="text-[10px] bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-500/40 px-1.5 py-0.5 rounded-md font-bold truncate max-w-full"
-                              >
-                                ★ {item.goldTradeoff.bestGoldSkillName} (RNG · Compensa)
-                              </span>
-                            )}
-                            {(item.matchedHints || [])
-                              .filter((hint) => hint !== item.goldTradeoff?.bestGoldSkillName)
-                              .slice(0, item.goldTradeoff?.worthDespiteRng ? 2 : 3)
-                              .map((hint) => (
-                                <span
-                                  key={hint}
-                                  className="text-[10px] bg-white dark:bg-[#15201B] text-[#47554D] dark:text-[#CBD7CE] border border-[#DCE4D7] dark:border-[#2A3C33] px-1.5 py-0.5 rounded-md font-semibold truncate max-w-full"
-                                >
-                                  {hint}
-                                </span>
-                              ))}
-                          </div>
-                        )}
-
-                        {alternatives.length > 0 && (
-                          <div className="pt-2 mt-auto border-t border-[#E6ECE2] dark:border-[#26362E] space-y-1.5">
-                            <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wide text-[#5D6B62] dark:text-[#96A99D]">
-                              <span>
-                                {item.isRental
-                                  ? 'Alternativas de Empréstimo'
-                                  : 'Cartas Alternativas'}
-                              </span>
-                              <span>{alternatives.length}</span>
+                        {/* GAVETA DE TROCA SOB DEMANDA */}
+                        {isSwapOpen && alternatives.length > 0 && (
+                          <div className="pt-2 border-t border-[#E6ECE2] dark:border-[#28282E] space-y-1.5">
+                            <div className="text-[10px] font-extrabold uppercase tracking-wide text-[#48584E] dark:text-[#D4D4D8]">
+                              {item.isRental
+                                ? 'Alternativas de Empréstimo'
+                                : 'Alternativas do Inventário'}
                             </div>
-                            <div className="space-y-1">
-                              {alternatives.map((alt) => {
-                                const altMaster = repo.getSupportCard(alt.cardId);
-                                if (!altMaster) return null;
-                                const isCurrentInSlot = item.cardId === alt.cardId;
-                                const isUsedInOtherSlot =
-                                  !isCurrentInSlot && activeDeckCardIdSet.has(alt.cardId);
-                                const delta = (alt.trainingScore || 0) - baseSlotScore;
-                                const lbLabel =
-                                  alt.uncapLevel === 4 ? 'MLB' : `${alt.uncapLevel}LB`;
+                            {alternatives.map((alt) => {
+                              const altMaster = repo.getSupportCard(alt.cardId);
+                              if (!altMaster) return null;
+                              const isCurrentInSlot = item.cardId === alt.cardId;
+                              const isUsedInOtherSlot =
+                                !isCurrentInSlot && activeDeckCardIdSet.has(alt.cardId);
+                              const delta = (alt.trainingScore || 0) - baseSlotScore;
+                              const lbLabel = alt.uncapLevel === 4 ? 'MLB' : `${alt.uncapLevel}LB`;
+                              const altGold =
+                                alt.goldSummary?.bestCompatibleGold?.skillName || null;
 
-                                return (
-                                  <div
-                                    key={alt.cardId}
-                                    className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl border text-[11px] transition-colors ${
-                                      isCurrentInSlot
-                                        ? 'bg-sky-50 dark:bg-sky-950/45 border-sky-400 dark:border-sky-500/60'
-                                        : 'bg-white/80 dark:bg-[#15201B]/80 border-[#E2E8DD] dark:border-[#2A3C33]'
-                                    }`}
-                                  >
-                                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                                      <SupportCardThumb
-                                        master={altMaster}
-                                        size="xs"
-                                        uncapLevel={alt.uncapLevel}
-                                        cardLevel={alt.cardLevel}
-                                      />
-                                      <div className="min-w-0 flex-1">
-                                        <div className="font-bold text-[#24302A] dark:text-[#F1F5F2] truncate leading-tight">
-                                          {altMaster.name}
-                                        </div>
-                                        <div className="flex items-center gap-1 text-[10px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5 flex-wrap">
-                                          <SupportTypeIcon type={altMaster.cardType} size="2xs" />
-                                          <span className="font-bold">
-                                            {altMaster.rarity} {lbLabel}
+                              return (
+                                <div
+                                  key={alt.cardId}
+                                  className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl border bg-white dark:bg-[#18181B] border-[#E2E8DD] dark:border-[#2B2B31] text-[11px]"
+                                >
+                                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                                    <SupportCardThumb
+                                      master={altMaster}
+                                      size="xs"
+                                      uncapLevel={alt.uncapLevel}
+                                      cardLevel={alt.cardLevel}
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                      <div className="font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate leading-tight">
+                                        {altMaster.name}
+                                        {activeScenario?.linkCardId === alt.cardId && (
+                                          <span className="ml-1 text-[9px] text-amber-700 dark:text-amber-300 font-black">
+                                            LINK
                                           </span>
-                                          <span>·</span>
-                                          <span
-                                            className={
-                                              item.isRental
-                                                ? 'text-purple-700 dark:text-purple-300 font-bold'
-                                                : alt.inInventory
-                                                  ? 'text-[#157A3F] dark:text-emerald-400 font-bold'
-                                                  : 'text-amber-700 dark:text-amber-300 font-semibold'
-                                            }
-                                          >
-                                            {item.isRental
-                                              ? alt.inInventory
-                                                ? 'Seu (Empr. MLB)'
-                                                : 'Empréstimo'
-                                              : alt.inInventory
-                                                ? 'Inventário'
-                                                : 'Catálogo'}
-                                          </span>
-                                          <span
-                                            className={`font-black tabular-nums ${
-                                              delta >= 0
-                                                ? 'text-[#157A3F] dark:text-emerald-400'
-                                                : 'text-[#6E7C73] dark:text-[#8BA093]'
-                                            }`}
-                                          >
-                                            ({delta >= 0 ? `+${delta}` : delta})
-                                          </span>
-                                        </div>
+                                        )}
+                                      </div>
+                                      <div className="text-[10px] text-[#48584E] dark:text-[#D4D4D8] truncate">
+                                        {altMaster.rarity} {lbLabel} ·{' '}
+                                        {delta >= 0 ? `+${delta}` : delta} pts
+                                        {altGold ? ` · ★ ${altGold}` : ''}
                                       </div>
                                     </div>
-
-                                    {isCurrentInSlot ? (
-                                      <span className="text-[10px] font-black text-[#0284C7] dark:text-sky-300 shrink-0 px-1.5">
-                                        Em uso
-                                      </span>
-                                    ) : (
-                                      <button
-                                        type="button"
-                                        disabled={isUsedInOtherSlot}
-                                        onClick={() => handleSwapSlotCard(i, alt)}
-                                        title={
-                                          isUsedInOtherSlot
-                                            ? 'Esta carta já está em outro slot do deck'
-                                            : `Testar ${altMaster.name} no Slot ${i + 1}`
-                                        }
-                                        className={`px-2 py-1 rounded-lg text-[10px] font-extrabold shrink-0 border transition-colors ${
-                                          isUsedInOtherSlot
-                                            ? 'bg-slate-100 dark:bg-[#192620] border-[#DCE4D7] dark:border-[#2A3C33] text-[#9AA69E] dark:text-[#667B6E] cursor-not-allowed'
-                                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#33483D] text-[#24302A] dark:text-[#F1F5F2] hover:border-[#22A85B] hover:text-[#157A3F] dark:hover:text-emerald-400'
-                                        }`}
-                                      >
-                                        Trocar
-                                      </button>
-                                    )}
                                   </div>
-                                );
-                              })}
-                            </div>
+                                  {isCurrentInSlot ? (
+                                    <span className="text-[10px] font-black text-[#0284C7] dark:text-sky-300 shrink-0 px-1.5">
+                                      Em uso
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled={isUsedInOtherSlot}
+                                      onClick={() => handleSwapSlotCard(i, alt)}
+                                      className={`px-2 py-1 rounded-lg text-[10px] font-extrabold shrink-0 border transition-colors ${
+                                        isUsedInOtherSlot
+                                          ? 'bg-slate-100 dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#819087] dark:text-[#8E8E98] cursor-not-allowed'
+                                          : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#3B3B44] text-[#1C261F] dark:text-[#F4F4F6] hover:border-[#22A85B] hover:text-[#157A3F] dark:hover:text-emerald-400'
+                                      }`}
+                                    >
+                                      Usar
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
                     );
                   })}
-                  </div>
                 </div>
-              </SectionDrawer>
 
-                {/* META TARGET DE ATRIBUTOS COM BARRAS PROPORCIONAIS */}
-                <SectionDrawer
-                  variant="inline"
-                  defaultOpen={false}
-                  title={`Meta Target de Atributos (${activeReport.label})`}
-                  summary={`SPD ${activeDeck.targetStats.Speed} · STA ${activeDeck.targetStats.Stamina} · POW ${activeDeck.targetStats.Power} · WIS ${activeDeck.targetStats.Wisdom}`}
-                  accentClass="text-[#0284C7] dark:text-sky-400"
-                >
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-                    {[
-                      {
-                        label: 'SPD',
-                        type: 'Speed',
-                        val: activeDeck.targetStats.Speed,
-                        color: 'text-sky-700 dark:text-sky-300',
-                        bar: 'bg-sky-500',
-                      },
-                      {
-                        label: 'STA',
-                        type: 'Stamina',
-                        val: activeDeck.targetStats.Stamina,
-                        color: 'text-rose-700 dark:text-rose-300',
-                        bar: 'bg-rose-500',
-                      },
-                      {
-                        label: 'POW',
-                        type: 'Power',
-                        val: activeDeck.targetStats.Power,
-                        color: 'text-amber-700 dark:text-amber-300',
-                        bar: 'bg-amber-500',
-                      },
-                      {
-                        label: 'GUT',
-                        type: 'Guts',
-                        val: activeDeck.targetStats.Guts,
-                        color: 'text-pink-700 dark:text-pink-300',
-                        bar: 'bg-pink-500',
-                      },
-                      {
-                        label: 'WIS',
-                        type: 'Wisdom',
-                        val: activeDeck.targetStats.Wisdom,
-                        color: 'text-emerald-700 dark:text-emerald-400',
-                        bar: 'bg-emerald-500',
-                      },
-                    ].map((stat) => {
-                      const pct = Math.min(100, Math.max(15, Math.round(((Number(stat.val) || 600) / 1400) * 100)));
-                      return (
-                        <div key={stat.label} className="uma-subpanel p-3 space-y-1.5">
-                          <div className="flex items-center justify-center gap-1">
-                            <SupportTypeIcon type={stat.type} size="xs" />
-                            <span className="text-[11px] font-extrabold text-[#47554D] dark:text-[#CBD7CE]">
-                              {stat.label}
+                {/* BANDEJA: MELHOR DECK COM BASE NO META (6 SLOTS MLB) */}
+                {metaReferenceDeck && (
+                  <SectionDrawer
+                    variant="inline"
+                    defaultOpen={false}
+                    icon={<Trophy className="w-4 h-4 text-amber-600 dark:text-amber-400" />}
+                    title="Melhor Deck com Base no Meta (6 Slots MLB)"
+                    subtitle="Referência ideal do Meta Global no MLB com carta Link do cenário"
+                    summary={`${metaReferenceDeck.ratioSummary} · ${metaReferenceDeck.deckScore} pts · ${metaReferenceDeck.ownedCount}/6 no inventário`}
+                    accentClass="text-amber-600 dark:text-amber-400"
+                  >
+                    <div className="space-y-3">
+                      <div className="uma-subpanel px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-black text-amber-700 dark:text-amber-300">
+                            META MLB
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-bold text-[#1C261F] dark:text-[#F4F4F6]">
+                            {metaReferenceDeck.title}
+                          </span>
+                          <span className="text-[#48584E] dark:text-[#D4D4D8]">
+                            ({metaReferenceDeck.ratioSummary})
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3 font-bold tabular-nums">
+                          <span className="text-amber-700 dark:text-amber-300">
+                            Meta: {metaReferenceDeck.deckScore} pts
+                          </span>
+                          <span className="text-[#157A3F] dark:text-emerald-400">
+                            Seu Deck: {displayedDeckScore} pts (
+                            {metaReferenceDeck.deckScore > 0
+                              ? Math.min(
+                                  100,
+                                  Math.round((displayedDeckScore / metaReferenceDeck.deckScore) * 100)
+                                )
+                              : 100}
+                            %)
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                        {metaReferenceDeck.cards.map((metaItem, idx) => {
+                          const cardMaster = metaItem.master || repo.getSupportCard(metaItem.cardId);
+                          const owned = metaItem.ownedInstance;
+                          const ownedLbLabel = owned
+                            ? owned.uncapLevel === 4
+                              ? 'MLB'
+                              : `${owned.uncapLevel}LB`
+                            : null;
+                          const cardStats =
+                            metaItem.cardStats || cardMaster?.effectsByLB?.['4'] || {};
+
+                          return (
+                            <div
+                              key={`meta-${idx}-${metaItem.cardId}`}
+                              className={`p-3 rounded-2xl border flex flex-col gap-2 ${
+                                owned
+                                  ? 'bg-[#F1F9F4] dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-500/40'
+                                  : 'bg-[#FFFDF5] dark:bg-amber-950/20 border-amber-300/80 dark:border-amber-500/35'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
+                                <span className="text-[#66776C] dark:text-[#A1A1AA] flex items-center gap-1">
+                                  <span>META {idx + 1}</span>
+                                  {metaItem.isScenarioLink && (
+                                    <span className="text-amber-700 dark:text-amber-300 font-black">
+                                      · LINK
+                                    </span>
+                                  )}
+                                </span>
+                                {owned ? (
+                                  <span className="text-[#157A3F] dark:text-emerald-400 font-black">
+                                    Você possui ({ownedLbLabel})
+                                  </span>
+                                ) : (
+                                  <span className="text-amber-700 dark:text-amber-300 font-black">
+                                    Não possui · Empréstimo
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="flex gap-3 items-center">
+                                <SupportCardThumb
+                                  master={cardMaster}
+                                  size="sm"
+                                  uncapLevel={4}
+                                />
+                                <div className="min-w-0 flex-1">
+                                  {cardMaster?.title && (
+                                    <div className="text-[10px] text-[#E02E78] dark:text-pink-400 font-semibold truncate">
+                                      [{cardMaster.title}]
+                                    </div>
+                                  )}
+                                  <div className="font-extrabold text-sm text-[#1C261F] dark:text-[#F4F4F6] truncate">
+                                    {cardMaster?.name || metaItem.cardId}
+                                  </div>
+                                  <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] mt-0.5 flex items-center justify-between gap-1.5">
+                                    <span className="flex items-center gap-1.5 min-w-0">
+                                      {cardMaster?.cardType && (
+                                        <SupportTypeIcon type={cardMaster.cardType} size="2xs" />
+                                      )}
+                                      <span className="truncate">
+                                        {cardMaster?.cardType} · {cardMaster?.rarity} MLB
+                                      </span>
+                                    </span>
+                                    {metaItem.trainingScore > 0 && (
+                                      <span className="text-[10px] font-black text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
+                                        {metaItem.trainingScore} pts
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {renderCardGoldLine(cardMaster, metaItem.goldSummary)}
+
+                              <SupportCardStatsStrip
+                                master={cardMaster}
+                                stats={cardStats}
+                                uncapLevel={4}
+                                variant="chips"
+                                className="pt-1.5 border-t border-[#E6ECE2] dark:border-[#28282E] mt-auto"
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </SectionDrawer>
+                )}
+              </div>
+            )}
+
+            {normalizedDetailTab === 'skills' && (
+              <div className="space-y-5">
+                {/* MAPA DE GOLD SKILLS DA BUILD */}
+                {activeHarmony && (
+                  <div className="uma-subpanel p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
+                        <Award className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                        <span>Gold Skills Compatíveis da Build</span>
+                      </div>
+                      <span className="text-xs font-bold text-[#48584E] dark:text-[#D4D4D8]">
+                        {activeHarmony.umaGoldsCount} da Uma · {activeHarmony.guaranteedCardGoldsCount}{' '}
+                        Garantidas das Cartas · {activeHarmony.rngCardGoldsCount} via RNG
+                      </span>
+                    </div>
+
+                    {activeHarmony.compatibleGolds.length === 0 ? (
+                      <div className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
+                        Nenhuma Gold Skill compatível encontrada com o deck e o Awakening atuais.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {activeHarmony.compatibleGolds.map((g) => (
+                          <div
+                            key={`${g.sourceType}-${g.skillName}`}
+                            className={`px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs ${
+                              g.isEvolved ? 'uma-skill-evolved' : 'uma-skill-gold'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="font-extrabold truncate">{g.skillName}</div>
+                              <div className="text-[10px] opacity-85 truncate">
+                                {g.sourceLabel} · {g.role}
+                              </div>
+                            </div>
+                            <span className="text-[10px] font-black shrink-0">
+                              {g.tier} · {g.isGuaranteed ? 'Garantida' : 'RNG'}
                             </span>
                           </div>
-                          <div className={`font-black text-lg tabular-nums ${stat.color}`}>
-                            {stat.val}
-                          </div>
-                          <div className="w-full h-1.5 bg-[#E6ECE2] dark:bg-[#101814] rounded-full overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${stat.bar}`}
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </SectionDrawer>
+                )}
 
-                {/* SELEÇÃO DE HABILIDADES */}
-                <SectionDrawer
-                  variant="inline"
-                  defaultOpen={false}
-                  icon={<Zap className="w-4 h-4 text-amber-600" />}
-                  title={`Seleção de Habilidades (${buildParams.distance} · ${activeReport.label})`}
-                  subtitle={
-                    buildParams.goalMode === 'team_trials'
-                      ? 'Prioriza Gold Skills e skills ativas que pontuam no Team Trials'
-                      : 'Filtradas pela distância, estratégia e segurança no Modo Carreira'
-                  }
-                  summary={`${allSkills.length} skills`}
-                  accentClass="text-amber-600 dark:text-amber-400"
-                >
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-
+                {/* LISTA PRIORITÁRIA DE TODAS AS SKILLS */}
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
+                      <Zap className="w-4 h-4 text-amber-600" />
+                      <span>Prioridade de Compra na Carreira</span>
+                    </div>
                     <div className="flex flex-wrap gap-1">
                       {roleTabs.map((role) => (
                         <button
@@ -1178,7 +1315,7 @@ export default function BuildTab({
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
                             skillRoleFilter === role
                               ? 'bg-[#22A85B] text-white border-[#188345]'
-                              : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#5D6B62] dark:text-[#96A99D] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                              : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                           }`}
                         >
                           {role === 'ALL' ? 'Todas' : role}
@@ -1188,18 +1325,18 @@ export default function BuildTab({
                   </div>
 
                   {filteredSkills.length === 0 ? (
-                    <div className="text-xs text-[#6E7C73] dark:text-[#8BA093] uma-subpanel p-4 text-center">
+                    <div className="text-xs text-[#66776C] dark:text-[#A1A1AA] uma-subpanel p-4 text-center">
                       Nenhuma habilidade encontrada nesta categoria para o deck atual.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       {filteredSkills.map((sk) => {
                         const rankBadge =
                           sk.priorityRank === 'S'
                             ? 'bg-[#E02E78] text-white'
                             : sk.priorityRank === 'A'
                               ? 'bg-[#22A85B] text-white'
-                              : 'bg-[#E4EAE0] dark:bg-[#25362D] text-[#47554D] dark:text-[#CBD7CE]';
+                              : 'bg-[#E0E2D6] dark:bg-[#25362D] text-[#48584E] dark:text-[#D4D4D8]';
 
                         const plateClass =
                           sk.sourceType === 'unique'
@@ -1223,7 +1360,7 @@ export default function BuildTab({
                                   {sk.skillName}
                                 </span>
                               </div>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/80 dark:bg-[#15201B]/80 text-[#47554D] dark:text-[#CBD7CE] border border-black/10 dark:border-white/10 shrink-0">
+                              <span className="text-[10px] font-bold opacity-85 shrink-0">
                                 {sk.role}
                               </span>
                             </div>
@@ -1253,60 +1390,93 @@ export default function BuildTab({
                         );
                       })}
                     </div>
-                    )}
-                  </div>
-                </SectionDrawer>
-
-                <SectionDrawer
-                  variant="inline"
-                  defaultOpen={false}
-                  icon={<Layers className="w-4 h-4 text-purple-600 dark:text-purple-400" />}
-                  title="Recomendação de Parents & Trainer IDs"
-                  summary={
-                    activeDeck.parentRecommendations?.parents
-                      ?.map((p) => p.uma.name)
-                      .join(' + ') || 'Abrir guia de pais'
-                  }
-                  accentClass="text-purple-600 dark:text-purple-400"
-                >
-                  <UmaMoeParentsPanel
-                    parentRec={activeDeck.parentRecommendations}
-                    targetMaster={targetMaster}
-                    copiedKey={copiedUmaMoeKey}
-                    onCopyId={handleCopyUmaMoeId}
-                    savedTrainers={savedTrainerIds}
-                    trainerIdDraft={trainerIdDraft}
-                    trainerNoteDraft={trainerNoteDraft}
-                    onChangeTrainerIdDraft={setTrainerIdDraft}
-                    onChangeTrainerNoteDraft={setTrainerNoteDraft}
-                    onSaveTrainerId={() => handleSaveTrainerId(targetMaster?.name)}
-                    onRemoveTrainerId={handleRemoveTrainerId}
-                  />
-                </SectionDrawer>
+                  )}
+                </div>
               </div>
-            ) : buildDetailTab === 'parents' ? (
-              <div className="space-y-5">
+            )}
+
+            {normalizedDetailTab === 'parents' && (
+              <div className="space-y-4">
                 <UmaMoeParentsPanel
                   parentRec={activeDeck.parentRecommendations}
                   targetMaster={targetMaster}
-                  copiedKey={copiedUmaMoeKey}
-                  onCopyId={handleCopyUmaMoeId}
-                  savedTrainers={savedTrainerIds}
-                  trainerIdDraft={trainerIdDraft}
-                  trainerNoteDraft={trainerNoteDraft}
-                  onChangeTrainerIdDraft={setTrainerIdDraft}
-                  onChangeTrainerNoteDraft={setTrainerNoteDraft}
-                  onSaveTrainerId={() => handleSaveTrainerId(targetMaster?.name)}
-                  onRemoveTrainerId={handleRemoveTrainerId}
                 />
               </div>
-            ) : (
+            )}
+
+            {normalizedDetailTab === 'uma' && (
               <div className="space-y-5">
+                {/* COMPARATIVO DOS 4 ESTILOS */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2 text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
+                    <ShieldCheck className="w-4 h-4 text-[#22A85B] dark:text-emerald-400" />
+                    <span>Comparativo por Estratégia ({buildParams.surface} · {buildParams.distance})</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {strategyReports.map((rep) => {
+                      const isSelected = rep.id === buildParams.style;
+                      const isBestStyle = rep.id === activeAnalysis.verdict.bestFit.style;
+                      const repVerdict = rep.analysis.verdict;
+                      const repStyle = verdictStyles[repVerdict.level] || verdictStyles.good;
+
+                      return (
+                        <button
+                          key={rep.id}
+                          type="button"
+                          onClick={() => {
+                            setBuildParams((prev) => ({ ...prev, style: rep.id }));
+                            setSelectedDeckIndex(0);
+                            setExpandedSwapSlot(null);
+                          }}
+                          className={`text-left p-3.5 rounded-2xl border transition-all space-y-2 ${
+                            isSelected
+                              ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 border-[#22A85B] ring-1 ring-[#22A85B]/30 shadow-sm'
+                              : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="font-extrabold text-sm text-[#1C261F] dark:text-[#F4F4F6] flex items-center gap-2">
+                              <span>{rep.label}</span>
+                              {isBestStyle && (
+                                <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-300">
+                                  · Melhor Fit
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span
+                                className={`text-xs font-black px-2 py-0.5 rounded-lg border ${getAptitudeBadgeStyle(
+                                  rep.styleRank
+                                )}`}
+                              >
+                                {rep.styleRank}
+                              </span>
+                              <span
+                                className={`text-[10px] font-black px-1.5 py-0.5 rounded-md tabular-nums ${repStyle.badge}`}
+                              >
+                                {repVerdict.score}%
+                              </span>
+                            </div>
+                          </div>
+                          <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] font-medium">
+                            {rep.primaryDeck.ratioSummary} · Deck{' '}
+                            <span className="font-extrabold text-[#157A3F] dark:text-emerald-400 tabular-nums">
+                              {rep.primaryDeck.deckScore} pts
+                            </span>{' '}
+                            · {rep.analysis.matchingCount}/{rep.analysis.totalSkillsCount} skills da Uma
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* VEREDITO E APTIDÕES */}
                 <div className="space-y-2">
                   {activeAnalysis.verdict.reasons.map((r, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-2 text-xs text-[#24302A] dark:text-[#F1F5F2] uma-subpanel px-3.5 py-2.5 font-medium"
+                      className="flex items-start gap-2 text-xs text-[#1C261F] dark:text-[#F4F4F6] uma-subpanel px-3.5 py-2.5 font-medium"
                     >
                       {r.type === 'ok' ? (
                         <CheckCircle2 className="w-4 h-4 text-[#22A85B] dark:text-emerald-400 shrink-0 mt-0.5" />
@@ -1325,10 +1495,10 @@ export default function BuildTab({
                     <div key={comp.key} className="uma-subpanel p-3.5 space-y-2">
                       <div className="flex items-center justify-between">
                         <div>
-                          <div className="text-[10px] font-bold text-[#6E7C73] dark:text-[#8BA093] uppercase">
+                          <div className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase">
                             {comp.label}
                           </div>
-                          <div className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                          <div className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                             {comp.targetValue}
                           </div>
                         </div>
@@ -1340,8 +1510,10 @@ export default function BuildTab({
                           {comp.rank}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] leading-snug">{comp.impact}</div>
-                      <div className="text-[10px] font-bold text-purple-700 dark:text-purple-300 pt-1.5 border-t border-[#E3E9DE] dark:border-[#2D4036]">
+                      <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-snug">
+                        {comp.impact}
+                      </div>
+                      <div className="text-[10px] font-bold text-purple-700 dark:text-purple-300 pt-1.5 border-t border-[#DCE0D2] dark:border-[#2B2B31]">
                         Herança: {comp.sparksNeeded}
                       </div>
                     </div>
@@ -1349,11 +1521,11 @@ export default function BuildTab({
                 </div>
 
                 <div className="uma-skill-unique rounded-2xl p-4 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-[#E02E78] text-white">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold">
+                    <span className="text-[#9D174D] dark:text-pink-200 uppercase tracking-wider">
                       Ultimate / Habilidade Única
                     </span>
-                    <span className="text-xs font-extrabold text-[#9D174D] dark:text-pink-200">Sempre Ativa</span>
+                    <span className="text-[#9D174D] dark:text-pink-200">Sempre Ativa</span>
                   </div>
                   <div className="text-lg font-black text-[#4A1233] dark:text-pink-100 flex items-center gap-2">
                     <Star className="w-5 h-5 text-amber-500 fill-amber-400 shrink-0" />
@@ -1393,20 +1565,14 @@ export default function BuildTab({
                                     : sk.isGold
                                       ? 'bg-amber-600 text-white'
                                       : 'bg-purple-600 text-white'
-                                  : 'bg-[#DDE3D8] dark:bg-[#23332B] text-[#5D6B62] dark:text-[#96A99D]'
+                                  : 'bg-[#DDE3D8] dark:bg-[#23332B] text-[#48584E] dark:text-[#D4D4D8]'
                               }`}
                             >
                               Lv{sk.potentialLevel}
                             </span>
                             <span className="text-xs font-extrabold truncate">{sk.skillName}</span>
                           </div>
-                          <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${
-                              sk.matchesRace
-                                ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40'
-                                : 'bg-white/80 dark:bg-[#15201B]/80 text-[#5D6B62] dark:text-[#96A99D] border border-[#DCE4D7] dark:border-[#2A3C33]'
-                            }`}
-                          >
+                          <span className="text-[10px] font-bold shrink-0">
                             {sk.matchesRace ? 'Boa p/ corrida' : 'Outra corrida'}
                           </span>
                         </div>
@@ -1458,21 +1624,20 @@ export default function BuildTab({
                     {activeAnalysis.innateSkills.map((sk) => (
                       <div key={sk.skillName} className="uma-subpanel p-3 space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                          <span className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                             {sk.skillName}
                           </span>
                           <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
+                            className={`text-[10px] font-black shrink-0 ${
                               sk.matchesRace
-                                ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300'
-                                : 'bg-[#E9EDE4] dark:bg-[#25362D] text-[#6E7C73] dark:text-[#8BA093]'
+                                ? 'text-[#157A3F] dark:text-emerald-400'
+                                : 'text-[#66776C] dark:text-[#A1A1AA]'
                             }`}
                           >
-                            {sk.matchesRace ? 'Útil' : 'Fora'}
+                            {sk.matchesRace ? 'Útil' : 'Situacional'}
                           </span>
                         </div>
-                        <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] font-bold">{sk.role}</div>
-                        <div className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] leading-snug">
+                        <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-snug">
                           {sk.fitReason}
                         </div>
                       </div>

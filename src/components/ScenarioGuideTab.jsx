@@ -293,14 +293,14 @@ export default function ScenarioGuideTab({
               <span className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-500/40 flex items-center justify-center text-[#157A3F] dark:text-emerald-300">
                 <BookOpen className="w-4 h-4" />
               </span>
-              <h2 className="text-lg sm:text-xl font-display font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+              <h2 className="text-lg sm:text-xl font-display font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                 Guia Completo de Cenários · Servidor Global
               </h2>
               <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-[#EEF8F2] border border-emerald-300 text-[#157A3F] dark:bg-emerald-950/60 dark:border-emerald-500/40 dark:text-emerald-300">
                 Versão Global · 5 Cenários
               </span>
             </div>
-            <p className="text-xs text-[#5D6B62] dark:text-[#96A99D] max-w-3xl leading-relaxed">
+            <p className="text-xs text-[#48584E] dark:text-[#D4D4D8] max-w-3xl leading-relaxed">
               Referência estratégica de todos os 5 cenários disponíveis na versão Global: mecânicas únicas, tetos de atributos, todas as cartas de suporte ligadas a cada cenário, metas anuais, decks recomendados e skills exclusivas.
             </p>
           </div>
@@ -328,11 +328,11 @@ export default function ScenarioGuideTab({
                 className={`text-left rounded-2xl border overflow-hidden transition-all flex flex-col justify-between ${
                   isSelected
                     ? 'bg-[#EEF8F2] border-[#22A85B] ring-2 ring-[#22A85B]/30 shadow-md dark:bg-emerald-950/50 dark:border-emerald-400'
-                    : 'bg-[#FAF9F4] border-[#DCE4D7] hover:border-[#22A85B]/60 hover:bg-white dark:bg-[#192620] dark:border-[#2C3E34] dark:hover:bg-[#1E2E26]'
+                    : 'bg-[#F8F6F0] border-[#DCE0D2] hover:border-[#22A85B]/60 hover:bg-white dark:bg-[#202025] dark:border-[#2E2E36] dark:hover:bg-[#24242A]'
                 }`}
               >
                 {bannerImg && (
-                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-200 dark:from-[#101A15] dark:to-[#18261F]">
+                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-200 dark:from-[#121215] dark:to-[#18261F]">
                     <img
                       src={bannerImg}
                       alt={g?.shortName || sc.name}
@@ -359,15 +359,15 @@ export default function ScenarioGuideTab({
 
                 <div className="p-3 flex-1 flex flex-col justify-between gap-2 w-full">
                   <div className="space-y-0.5">
-                    <span className="text-[10px] font-bold text-[#6E7C73] dark:text-[#8BA093] block truncate">
+                    <span className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] block truncate">
                       {g?.orderLabel || 'Cenário'}
                     </span>
-                    <div className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2] leading-tight">
+                    <div className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6] leading-tight">
                       {g?.shortName || sc.name}
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-[#E6ECE1] dark:border-[#2A3C33] flex items-center justify-between text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D]">
+                  <div className="pt-2 border-t border-[#E6ECE1] dark:border-[#2B2B31] flex items-center justify-between text-[10px] font-bold text-[#48584E] dark:text-[#D4D4D8]">
                     <span>Cap máx: {maxCap}</span>
                     <span className="text-[#157A3F] dark:text-emerald-300">
                       {counts.total > 0 ? `${counts.total} cartas Link` : 'Foco Race Bonus'}
@@ -389,7 +389,7 @@ export default function ScenarioGuideTab({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
               {heroImg && (
                 <div className="lg:col-span-4 xl:col-span-4">
-                  <div className="relative w-full max-w-[340px] mx-auto aspect-square rounded-2xl overflow-hidden border border-[#DCE4D7] dark:border-[#2C3E34] bg-[#FAF9F4] dark:bg-[#15201B] shadow-md">
+                  <div className="relative w-full max-w-[340px] mx-auto aspect-square rounded-2xl overflow-hidden border border-[#DCE0D2] dark:border-[#2E2E36] bg-[#F8F6F0] dark:bg-[#18181B] shadow-md">
                     <img
                       src={heroImg}
                       alt={`Ilustração oficial do cenário ${activeScenario?.name || guide.shortName}`}
@@ -421,16 +421,16 @@ export default function ScenarioGuideTab({
                   >
                     {guide.badge}
                   </span>
-                  <span className="text-xs font-bold text-[#5D6B62] dark:text-[#96A99D]">
+                  <span className="text-xs font-bold text-[#48584E] dark:text-[#D4D4D8]">
                     {guide.orderLabel} · {guide.turns}
                   </span>
                 </div>
 
-                <h3 className="text-xl sm:text-2xl lg:text-3xl font-display font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-display font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                   {activeScenario?.name || guide.shortName}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-[#47554D] dark:text-[#CBD7CE] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
                   {guide.summary}
                 </p>
 
@@ -453,25 +453,25 @@ export default function ScenarioGuideTab({
         {/* METADADOS RÁPIDOS + CAPS DE STATUS */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-5 uma-subpanel p-3.5 space-y-2.5">
-            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#5D6B62] dark:text-[#96A99D] flex items-center gap-1.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-[#22A85B] dark:text-emerald-400" />
               Ficha Rápida do Cenário
             </div>
             <div className="space-y-1.5 text-xs">
-              <div className="flex items-start justify-between gap-2 py-1 border-b border-[#E8EDE4] dark:border-[#26362E]">
-                <span className="text-[#6E7C73] dark:text-[#8BA093] font-semibold">Melhor para:</span>
-                <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] text-right">
+              <div className="flex items-start justify-between gap-2 py-1 border-b border-[#E4E6DA] dark:border-[#28282E]">
+                <span className="text-[#66776C] dark:text-[#A1A1AA] font-semibold">Melhor para:</span>
+                <span className="font-extrabold text-[#1C261F] dark:text-[#F4F4F6] text-right">
                   {guide.bestFor}
                 </span>
               </div>
-              <div className="flex items-start justify-between gap-2 py-1 border-b border-[#E8EDE4] dark:border-[#26362E]">
-                <span className="text-[#6E7C73] dark:text-[#8BA093] font-semibold">Complexidade:</span>
-                <span className="font-bold text-[#24302A] dark:text-[#F1F5F2] text-right">
+              <div className="flex items-start justify-between gap-2 py-1 border-b border-[#E4E6DA] dark:border-[#28282E]">
+                <span className="text-[#66776C] dark:text-[#A1A1AA] font-semibold">Complexidade:</span>
+                <span className="font-bold text-[#1C261F] dark:text-[#F4F4F6] text-right">
                   {guide.difficulty}
                 </span>
               </div>
               <div className="flex items-start justify-between gap-2 py-1">
-                <span className="text-[#6E7C73] dark:text-[#8BA093] font-semibold">Race Bonus alvo:</span>
+                <span className="text-[#66776C] dark:text-[#A1A1AA] font-semibold">Race Bonus alvo:</span>
                 <span className="font-extrabold text-amber-700 dark:text-amber-300 text-right">
                   {guide.raceBonusTarget}
                 </span>
@@ -480,7 +480,7 @@ export default function ScenarioGuideTab({
           </div>
 
           <div className="lg:col-span-7 uma-subpanel p-3.5 space-y-2.5">
-            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#5D6B62] dark:text-[#96A99D] flex items-center gap-1.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1.5">
               <Gauge className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
               Teto Máximo de Atributos (Stat Caps)
             </div>
@@ -494,7 +494,7 @@ export default function ScenarioGuideTab({
                   >
                     <div className="flex items-center justify-center gap-1">
                       <SupportTypeIcon type={st.key} size="2xs" />
-                      <span className="text-[10px] font-extrabold text-[#47554D] dark:text-[#CBD7CE]">
+                      <span className="text-[10px] font-extrabold text-[#48584E] dark:text-[#D4D4D8]">
                         {st.label}
                       </span>
                     </div>
@@ -505,7 +505,7 @@ export default function ScenarioGuideTab({
                 );
               })}
             </div>
-            <p className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+            <p className="text-[11px] text-[#48584E] dark:text-[#D4D4D8]">
               Status acima de 1200 no servidor Global escalam pela metade na corrida efetiva, mas continuam contando para notas, Arena (Team Trials) e consistência contra debuffs.
             </p>
           </div>
@@ -515,13 +515,13 @@ export default function ScenarioGuideTab({
         <div className="uma-subpanel p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-0.5">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-[#24302A] dark:text-[#F1F5F2] flex items-center gap-2">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#1C261F] dark:text-[#F4F4F6] flex items-center gap-2">
                 <Link2 className="w-4 h-4 text-[#22A85B] dark:text-emerald-400" />
                 {activeScenario?.id === 'scenario_mnt'
                   ? 'Cartas Chave por Race Bonus (Sem Scenario Link Oficial)'
                   : `Todas as Cartas Ligadas a este Cenário (${linkStats.ownedCount}/${linkStats.total} no seu inventário)`}
               </div>
-              <p className="text-xs text-[#47554D] dark:text-[#CBD7CE] leading-relaxed">
+              <p className="text-xs text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
                 {guide.linkCardNote}
               </p>
             </div>
@@ -545,7 +545,7 @@ export default function ScenarioGuideTab({
                     className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors ${
                       linkFilter === tab.id
                         ? 'bg-[#22A85B] text-white border-[#157A3F] shadow-sm'
-                        : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2C3E34] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#22A85B]'
+                        : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2E2E36] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#22A85B]'
                     }`}
                   >
                     {tab.label}
@@ -554,7 +554,7 @@ export default function ScenarioGuideTab({
               </div>
 
               {filteredLinkedGroups.length === 0 ? (
-                <div className="p-4 rounded-xl bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2C3E34] text-xs text-[#5D6B62] dark:text-[#96A99D] text-center">
+                <div className="p-4 rounded-xl bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2E2E36] text-xs text-[#48584E] dark:text-[#D4D4D8] text-center">
                   Nenhuma carta ligada encontrada para este filtro.
                 </div>
               ) : (
@@ -562,24 +562,24 @@ export default function ScenarioGuideTab({
                   {filteredLinkedGroups.map((group) => (
                     <div
                       key={group.character}
-                      className="p-3.5 rounded-2xl bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2C3E34] space-y-2.5"
+                      className="p-3.5 rounded-2xl bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2E2E36] space-y-2.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs sm:text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                          <span className="text-xs sm:text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                             {group.character}
                           </span>
                           <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-500/35">
                             {group.roleLabel}
                           </span>
                         </div>
-                        <span className="text-[10px] font-bold text-[#6E7C73] dark:text-[#8BA093]">
+                        <span className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA]">
                           {group.cards.length}{' '}
                           {group.cards.length === 1 ? 'versão de carta' : 'versões de carta'}
                         </span>
                       </div>
 
-                      <p className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] leading-snug">
+                      <p className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-snug">
                         {group.effect}
                       </p>
 
@@ -600,7 +600,7 @@ export default function ScenarioGuideTab({
                               className={`p-2.5 rounded-xl border flex items-center justify-between gap-2.5 transition-colors ${
                                 owned
                                   ? 'bg-[#F4FBF7] border-emerald-300 dark:bg-emerald-950/30 dark:border-emerald-500/40'
-                                  : 'bg-[#FAF9F4] border-[#E3E9DE] dark:bg-[#192620] dark:border-[#2A3C33]'
+                                  : 'bg-[#F8F6F0] border-[#DCE0D2] dark:bg-[#202025] dark:border-[#2B2B31]'
                               }`}
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
@@ -626,7 +626,7 @@ export default function ScenarioGuideTab({
                                       </span>
                                     )}
                                   </div>
-                                  <div className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                  <div className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                     {master.name}
                                   </div>
                                   {master.title && (
@@ -642,7 +642,7 @@ export default function ScenarioGuideTab({
                                         {lbLevelInfo?.level})
                                       </span>
                                     ) : (
-                                      <span className="text-[#6E7C73] dark:text-[#8BA093]">
+                                      <span className="text-[#66776C] dark:text-[#A1A1AA]">
                                         {isPrimaryLink
                                           ? 'Faltando (use no Empréstimo)'
                                           : 'Não está no inventário'}
@@ -677,7 +677,7 @@ export default function ScenarioGuideTab({
           {/* SCANNER + CATÁLOGO DE RACE BONUS PARA TRACKBLAZER (MANT) */}
           {activeScenario?.id === 'scenario_mnt' && (
             <div className="space-y-3">
-              <div className="p-3 rounded-xl bg-white dark:bg-[#15201B] border border-amber-300 dark:border-amber-500/40 space-y-2.5">
+              <div className="p-3 rounded-xl bg-white dark:bg-[#18181B] border border-amber-300 dark:border-amber-500/40 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-extrabold text-amber-800 dark:text-amber-300">
                     Potencial de Race Bonus do Seu Inventário (Top 6 Cartas):
@@ -692,7 +692,7 @@ export default function ScenarioGuideTab({
                   </div>
                 </div>
                 {topRaceBonusInventory.top6.length === 0 ? (
-                  <div className="text-xs text-[#5D6B62] dark:text-[#96A99D]">
+                  <div className="text-xs text-[#48584E] dark:text-[#D4D4D8]">
                     Cadastre suas cartas na aba Meu Inventário para calcular o Race Bonus disponível.
                   </div>
                 ) : (
@@ -700,7 +700,7 @@ export default function ScenarioGuideTab({
                     {topRaceBonusInventory.top6.map(({ entry, master, raceBonus }) => (
                       <div
                         key={entry.cardId}
-                        className="p-2 rounded-lg bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#E3E9DE] dark:border-[#2C3E34] flex items-center gap-2 min-w-0"
+                        className="p-2 rounded-lg bg-[#F8F6F0] dark:bg-[#202025] border border-[#DCE0D2] dark:border-[#2E2E36] flex items-center gap-2 min-w-0"
                       >
                         <SupportCardThumb
                           master={master}
@@ -709,7 +709,7 @@ export default function ScenarioGuideTab({
                           cardLevel={entry.cardLevel}
                         />
                         <div className="min-w-0">
-                          <div className="text-[10px] font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                          <div className="text-[10px] font-bold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                             {master.name}
                           </div>
                           <div className="text-[11px] font-black text-amber-700 dark:text-amber-300">
@@ -723,9 +723,9 @@ export default function ScenarioGuideTab({
               </div>
 
               {/* CATÁLOGO DE CARTAS COM 10%–15% RACE BONUS DO GLOBAL */}
-              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2C3E34] space-y-3">
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2E2E36] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] flex items-center gap-1.5">
+                  <div className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6] flex items-center gap-1.5">
                     <Zap className="w-3.5 h-3.5 text-amber-500" />
                     Cartas do Banco com 10% a 15% de Race Bonus (Recomendadas no Meta)
                   </div>
@@ -742,7 +742,7 @@ export default function ScenarioGuideTab({
                         className={`px-2.5 py-1 rounded-xl text-[10px] font-bold border transition-colors ${
                           mntRbFilter === tab.id
                             ? 'bg-amber-600 text-white border-amber-700'
-                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2C3E34] text-[#47554D] dark:text-[#CBD7CE]'
+                            : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2E2E36] text-[#48584E] dark:text-[#D4D4D8]'
                         }`}
                       >
                         {tab.label}
@@ -758,7 +758,7 @@ export default function ScenarioGuideTab({
                       className={`p-2 rounded-xl border flex items-center justify-between gap-2 ${
                         owned
                           ? 'bg-[#F4FBF7] border-emerald-300 dark:bg-emerald-950/30 dark:border-emerald-500/40'
-                          : 'bg-[#FAF9F4] border-[#E3E9DE] dark:bg-[#192620] dark:border-[#2A3C33]'
+                          : 'bg-[#F8F6F0] border-[#DCE0D2] dark:bg-[#202025] dark:border-[#2B2B31]'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
@@ -771,7 +771,7 @@ export default function ScenarioGuideTab({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1">
                             <SupportTypeIcon type={master.cardType} size="2xs" />
-                            <span className="text-[11px] font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                            <span className="text-[11px] font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                               {master.name}
                             </span>
                           </div>
@@ -801,7 +801,7 @@ export default function ScenarioGuideTab({
 
         {/* MECÂNICAS PRINCIPAIS */}
         <div className="space-y-2.5">
-          <h4 className="text-sm font-extrabold text-[#24302A] dark:text-[#F1F5F2] flex items-center gap-2">
+          <h4 className="text-sm font-extrabold text-[#1C261F] dark:text-[#F4F4F6] flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#22A85B] dark:text-emerald-400" />
             Como Funciona a Mecânica do Cenário
           </h4>
@@ -838,20 +838,20 @@ export default function ScenarioGuideTab({
             {guide.timeline.map((step, idx) => (
               <div
                 key={step.phase}
-                className="p-3.5 rounded-xl bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2C3E34] space-y-2"
+                className="p-3.5 rounded-xl bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2E2E36] space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#EEF8F2] text-[#157A3F] border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-500/30">
                     Etapa {idx + 1}
                   </span>
-                  <span className="text-[11px] font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                  <span className="text-[11px] font-extrabold text-[#1C261F] dark:text-[#F4F4F6] truncate">
                     {step.phase}
                   </span>
                 </div>
                 <div className="text-xs font-extrabold text-[#157A3F] dark:text-emerald-300">
                   {step.goal}
                 </div>
-                <ul className="space-y-1.5 text-[11px] text-[#47554D] dark:text-[#CBD7CE] leading-relaxed">
+                <ul className="space-y-1.5 text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
                   {step.details.map((line, lineIdx) => (
                     <li key={lineIdx} className="flex items-start gap-1.5">
                       <span className="mt-1.5 w-1 h-1 rounded-full bg-[#22A85B] shrink-0" />
@@ -867,7 +867,7 @@ export default function ScenarioGuideTab({
         {/* DECKS RECOMENDADOS + SKILLS DO CENÁRIO */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="uma-subpanel p-4 space-y-3">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-[#24302A] dark:text-[#F1F5F2] flex items-center gap-2">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[#1C261F] dark:text-[#F4F4F6] flex items-center gap-2">
               <Trophy className="w-4 h-4 text-sky-600 dark:text-sky-400" />
               Proporções de Deck Recomendadas
             </div>
@@ -875,15 +875,15 @@ export default function ScenarioGuideTab({
               {guide.deckAdvice.map((deck) => (
                 <div
                   key={deck.label}
-                  className="p-3 rounded-xl bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2C3E34] space-y-1"
+                  className="p-3 rounded-xl bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2E2E36] space-y-1"
                 >
-                  <div className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2]">
+                  <div className="text-xs font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
                     {deck.label}
                   </div>
                   <div className="text-xs font-black text-sky-700 dark:text-sky-300">
                     {deck.ratio}
                   </div>
-                  <p className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] leading-relaxed">
+                  <p className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] leading-relaxed">
                     {deck.note}
                   </p>
                 </div>
@@ -892,7 +892,7 @@ export default function ScenarioGuideTab({
           </div>
 
           <div className="uma-subpanel p-4 space-y-3">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-[#24302A] dark:text-[#F1F5F2] flex items-center gap-2">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[#1C261F] dark:text-[#F4F4F6] flex items-center gap-2">
               <Award className="w-4 h-4 text-amber-500" />
               Skills Exclusivas &amp; Recompensas do Cenário
             </div>
@@ -971,7 +971,7 @@ export default function ScenarioGuideTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#DCE4D7] dark:border-[#2C3E34] text-[11px] text-[#5D6B62] dark:text-[#96A99D] uppercase">
+              <tr className="border-b border-[#DCE0D2] dark:border-[#2E2E36] text-[11px] text-[#48584E] dark:text-[#D4D4D8] uppercase">
                 <th className="py-2 pr-3 font-extrabold">Cenário</th>
                 <th className="py-2 px-3 font-extrabold">Caps (SPD / STA / POW / GUT / WIS)</th>
                 <th className="py-2 px-3 font-extrabold">Cartas Ligadas</th>
@@ -979,7 +979,7 @@ export default function ScenarioGuideTab({
                 <th className="py-2 pl-3 font-extrabold">Foco Principal</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E8EDE4] dark:divide-[#26362E]">
+            <tbody className="divide-y divide-[#E4E6DA] dark:divide-[#28282E]">
               {orderedScenarios.map((sc) => {
                 const g = SCENARIO_GUIDES_BY_ID[sc.id];
                 const counts = scenarioLinkCountsMap[sc.id] || { total: 0, owned: 0, chars: 0 };
@@ -991,17 +991,17 @@ export default function ScenarioGuideTab({
                     className={`cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-[#EEF8F2] dark:bg-emerald-950/40'
-                        : 'hover:bg-[#FAF9F4] dark:hover:bg-[#1B2922]'
+                        : 'hover:bg-[#F8F6F0] dark:hover:bg-[#202025]'
                     }`}
                   >
-                    <td className="py-2.5 pr-3 font-extrabold text-[#24302A] dark:text-[#F1F5F2] whitespace-nowrap">
+                    <td className="py-2.5 pr-3 font-extrabold text-[#1C261F] dark:text-[#F4F4F6] whitespace-nowrap">
                       {g?.shortName || sc.name}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-[#47554D] dark:text-[#CBD7CE] whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-[#48584E] dark:text-[#D4D4D8] whitespace-nowrap">
                       {sc.statCap?.Speed} / {sc.statCap?.Stamina} / {sc.statCap?.Power} /{' '}
                       {sc.statCap?.Guts} / {sc.statCap?.Wisdom}
                     </td>
-                    <td className="py-2.5 px-3 text-[#47554D] dark:text-[#CBD7CE]">
+                    <td className="py-2.5 px-3 text-[#48584E] dark:text-[#D4D4D8]">
                       {counts.total > 0 ? (
                         <span className="font-bold text-[#157A3F] dark:text-emerald-300">
                           {counts.total} cartas ({counts.chars} pers.) · {counts.owned} suas
@@ -1013,7 +1013,7 @@ export default function ScenarioGuideTab({
                     <td className="py-2.5 px-3 font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap">
                       {g?.raceBonusTarget || '—'}
                     </td>
-                    <td className="py-2.5 pl-3 text-[#5D6B62] dark:text-[#96A99D]">
+                    <td className="py-2.5 pl-3 text-[#48584E] dark:text-[#D4D4D8]">
                       {g?.bestFor || '—'}
                     </td>
                   </tr>
