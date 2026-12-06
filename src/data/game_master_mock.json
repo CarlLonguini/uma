@@ -9,18 +9,55 @@
   },
   "scenarios": [
     {
-      "id": "scenario_larc",
-      "name": "Make a New Track (MNT)",
+      "id": "scenario_grandmasters",
+      "name": "Grandmasters: Legacies Immortal (Global Meta)",
+      "linkCardId": "card_30137",
       "statCap": {
-        "Speed": 1600,
-        "Stamina": 1000,
+        "Speed": 1500,
+        "Stamina": 1400,
         "Power": 1500,
-        "Guts": 1200,
-        "Wisdom": 1200
+        "Guts": 1300,
+        "Wisdom": 1300
       },
       "recommendedDeckRatios": [
         {
-          "strategy": "Speed & Wisdom Focus (Short/Mile)",
+          "strategy": "Speed/Wit + Three Goddesses (Short/Mile)",
+          "ratios": {
+            "Speed": 2,
+            "Stamina": 0,
+            "Power": 1,
+            "Guts": 0,
+            "Wisdom": 2,
+            "Group": 1
+          }
+        },
+        {
+          "strategy": "Endurance + Three Goddesses (Medium/Long)",
+          "ratios": {
+            "Speed": 2,
+            "Stamina": 1,
+            "Power": 0,
+            "Guts": 0,
+            "Wisdom": 2,
+            "Group": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "scenario_grand_live",
+      "name": "Our Grand Concert (Grand Live)",
+      "linkCardId": "card_30052",
+      "statCap": {
+        "Speed": 1600,
+        "Stamina": 1400,
+        "Power": 1400,
+        "Guts": 1400,
+        "Wisdom": 1400
+      },
+      "recommendedDeckRatios": [
+        {
+          "strategy": "Speed/Wit + Light Hello (Short/Mile)",
           "ratios": {
             "Speed": 3,
             "Stamina": 0,
@@ -31,34 +68,81 @@
           }
         },
         {
-          "strategy": "Balanced Endurance (Medium/Long)",
+          "strategy": "Balanced Endurance + Light Hello (Medium/Long)",
           "ratios": {
             "Speed": 2,
-            "Stamina": 2,
+            "Stamina": 1,
             "Power": 0,
             "Guts": 0,
-            "Wisdom": 1,
+            "Wisdom": 2,
             "Friend": 1
           }
         }
       ]
     },
     {
-      "id": "scenario_grand_live",
-      "name": "AOHARU Cup",
+      "id": "scenario_mnt",
+      "name": "Trackblazer: Start of the Climax (Make a New Track)",
       "statCap": {
-        "Speed": 1600,
-        "Stamina": 900,
-        "Power": 1400,
-        "Guts": 1100,
-        "Wisdom": 1300
+        "Speed": 1200,
+        "Stamina": 1900,
+        "Power": 1200,
+        "Guts": 1200,
+        "Wisdom": 1500
       },
       "recommendedDeckRatios": [
         {
-          "strategy": "Standard Speed/Wit",
+          "strategy": "Race Bonus Speed/Wit (Short/Mile)",
           "ratios": {
             "Speed": 3,
             "Stamina": 0,
+            "Power": 1,
+            "Guts": 0,
+            "Wisdom": 2,
+            "Friend": 0
+          }
+        },
+        {
+          "strategy": "Race Bonus Endurance (Medium/Long)",
+          "ratios": {
+            "Speed": 2,
+            "Stamina": 2,
+            "Power": 0,
+            "Guts": 0,
+            "Wisdom": 2,
+            "Friend": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "scenario_unity_cup",
+      "name": "Unity Cup (Aoharu Hai)",
+      "linkCardId": "card_30036",
+      "statCap": {
+        "Speed": 1300,
+        "Stamina": 1300,
+        "Power": 1300,
+        "Guts": 1300,
+        "Wisdom": 1800
+      },
+      "recommendedDeckRatios": [
+        {
+          "strategy": "Speed/Wit + Riko (Short/Mile)",
+          "ratios": {
+            "Speed": 3,
+            "Stamina": 0,
+            "Power": 0,
+            "Guts": 0,
+            "Wisdom": 2,
+            "Friend": 1
+          }
+        },
+        {
+          "strategy": "Endurance + Riko (Medium/Long)",
+          "ratios": {
+            "Speed": 2,
+            "Stamina": 1,
             "Power": 0,
             "Guts": 0,
             "Wisdom": 2,
@@ -69,7 +153,7 @@
     },
     {
       "id": "scenario_ura",
-      "name": "URA Finals",
+      "name": "The Beginning: URA Finale",
       "statCap": {
         "Speed": 1200,
         "Stamina": 1200,
@@ -79,7 +163,18 @@
       },
       "recommendedDeckRatios": [
         {
-          "strategy": "Classic Balanced",
+          "strategy": "Classic Speed/Power (Short/Mile)",
+          "ratios": {
+            "Speed": 3,
+            "Stamina": 0,
+            "Power": 2,
+            "Guts": 0,
+            "Wisdom": 1,
+            "Friend": 0
+          }
+        },
+        {
+          "strategy": "Classic Balanced (Medium/Long)",
           "ratios": {
             "Speed": 3,
             "Stamina": 2,

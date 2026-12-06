@@ -28,10 +28,13 @@ export class ResultsFormatter {
       },
       deckOverview,
       targetStats: result.targetStats,
-      skillPriorityList: result.prioritySkills.map(s => ({
+      skillPriorityList: result.prioritySkills.map((s) => ({
         rank: s.priorityRank,
-        skillId: s.skillId,
-        source: s.sourceCardId ? (this.repo.getSupportCard(s.sourceCardId)?.name || 'Carta') : 'Nativa/Awakening'
+        skillName: s.skillName || s.skillId,
+        role: s.role || 'Geral',
+        source:
+          s.sourceLabel ||
+          (s.sourceCardId ? this.repo.getSupportCard(s.sourceCardId)?.name || 'Carta' : 'Nativa/Awakening'),
       })),
       trainingTips: [
         `No cenário ${scenario?.name}, foque no treino de amizade (Rainbow) precocemente.`,

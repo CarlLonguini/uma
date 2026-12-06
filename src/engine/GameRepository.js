@@ -187,6 +187,10 @@ export class GameRepository {
     return this.scenarios.get(id);
   }
 
+  getAllScenarios() {
+    return Array.from(this.scenarios.values());
+  }
+
   getAllSupportCards() {
     return Array.from(this.supportCards.values());
   }
