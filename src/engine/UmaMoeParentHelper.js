@@ -219,3 +219,322 @@ export function buildUmaMoeCharacterUrl(umaOrId) {
 }
 
 export const UMA_MOE_LINEAGE_PLANNER_URL = 'https://uma.moe/tools/lineage-planner';
+
+export const WHITE_SPARK_G1_RACES = [
+  'Arima Kinen',
+  'Asahi Hai Futurity Stakes',
+  'Champions Cup',
+  'February Stakes',
+  'Hanshin Juvenile Fillies',
+  'Hopeful Stakes',
+  'Japan Cup',
+  'JBC Classic',
+  "JBC Ladies' Classic",
+  'JBC Sprint',
+  'Kashiwa Kinen',
+  'Kikuka Sho',
+  'Mile Championship',
+  'Mile Championship Nambu Hai',
+  'NHK Mile Cup',
+  'Oka Sho',
+  'Osaka Hai',
+  'Queen Elizabeth II Cup',
+  'Satsuki Sho',
+  'Shuka Sho',
+  'Sprinters Stakes',
+  'Takamatsunomiya Kinen',
+  'Takarazuka Kinen',
+  'Teio Sho',
+  'Tenno Sho (Autumn)',
+  'Tenno Sho (Spring)',
+  'Tokyo Daishoten',
+  'Tokyo Yushun (Japanese Derby)',
+  'Victoria Mile',
+  'Yasuda Kinen',
+  'Yushun Himba (Japanese Oaks)',
+];
+
+export function getWhiteSparkName(entry) {
+  if (!entry) return '';
+  if (typeof entry === 'string') return entry.trim();
+  return String(entry.name || entry.skillName || '').trim();
+}
+
+export function getWhiteSparkStars(entry) {
+  if (entry && typeof entry === 'object' && entry.stars !== undefined) {
+    const n = Math.round(Number(entry.stars));
+    return Number.isFinite(n) ? Math.max(1, Math.min(9, n)) : 2;
+  }
+  return 2;
+}
+
+export function normalizeWhiteSparkEntry(entry, maxStars = 3) {
+  const name = getWhiteSparkName(entry);
+  if (!name) return null;
+  const rawStars = getWhiteSparkStars(entry);
+  return {
+    name,
+    stars: Math.max(1, Math.min(maxStars, rawStars)),
+  };
+}
+
+export function normalizeWhiteSparksList(list, maxItems = 36, maxStars = 3) {
+  const map = new Map();
+  (Array.isArray(list) ? list : []).forEach((item) => {
+    const norm = normalizeWhiteSparkEntry(item, maxStars);
+    if (!norm) return;
+    const key = norm.name.toLowerCase();
+    const prev = map.get(key);
+    if (!prev || norm.stars > prev.stars) {
+      map.set(key, norm);
+    }
+  });
+  return Array.from(map.values()).slice(0, maxItems);
+}
+
+export function buildAllWhiteSparkCatalog(
+  allUmas = [],
+  allCards = [],
+  extraWhiteSkills = [],
+  goldSkillSet = null
+) {
+  const isGoldName = (name) => Boolean(goldSkillSet && goldSkillSet.has(name));
+  const collectedGold = new Set();
+  const uniqueSkillNames = new Set();
+
+  (allUmas || []).forEach((u) => {
+    if (u?.uniqueSkillName) uniqueSkillNames.add(String(u.uniqueSkillName).trim());
+    (u?.awakeningSkills || []).forEach((sk) => {
+      if (sk?.isGold && sk?.skillName) collectedGold.add(String(sk.skillName).trim());
+    });
+  });
+
+  (allCards || []).forEach((c) => {
+    (c?.events || []).forEach((ev) => {
+      if (ev?.isGold && ev?.skillName) collectedGold.add(String(ev.skillName).trim());
+    });
+  });
+
+  const entryMap = new Map();
+  const addEntry = (rawName, category, extra = {}) => {
+    const name = String(rawName || '').trim();
+    if (!name) return;
+    if (/^initial\s+/i.test(name) || /\bbonus$/i.test(name)) return;
+    if (category === 'skill' && (isGoldName(name) || collectedGold.has(name) || uniqueSkillNames.has(name))) {
+      return;
+    }
+    const key = name.toLowerCase();
+    const existing = entryMap.get(key);
+    if (!existing) {
+      entryMap.set(key, {
+        name,
+        category,
+        factorId: UMA_MOE_WHITE_SKILL_FACTORS[name] || extra.factorId || null,
+        role: extra.role || null,
+      });
+    } else {
+      entryMap.set(key, {
+        ...existing,
+        factorId: existing.factorId || UMA_MOE_WHITE_SKILL_FACTORS[name] || extra.factorId || null,
+        role: existing.role || extra.role || null,
+      });
+    }
+  };
+
+  Object.entries(UMA_MOE_WHITE_SKILL_FACTORS).forEach(([name, factorId]) => {
+    addEntry(name, 'skill', { factorId });
+  });
+
+  (extraWhiteSkills || []).forEach((item) => {
+    if (typeof item === 'string') {
+      addEntry(item, 'skill');
+    } else if (item?.name) {
+      addEntry(item.name, 'skill', { role: item.role || null });
+    }
+  });
+
+  (allCards || []).forEach((c) => {
+    (c?.hints || []).forEach((h) => addEntry(h, 'skill'));
+    (c?.events || []).forEach((ev) => {
+      if (ev?.skillName && !ev.isGold) addEntry(ev.skillName, 'skill');
+    });
+  });
+
+  (allUmas || []).forEach((u) => {
+    (u?.innateSkills || []).forEach((sk) => {
+      const n = typeof sk === 'string' ? sk : sk?.skillName;
+      if (n) addEntry(n, 'skill');
+    });
+    (u?.awakeningSkills || []).forEach((sk) => {
+      if (sk?.skillName && !sk.isGold) addEntry(sk.skillName, 'skill');
+    });
+  });
+
+  Object.values(UMA_MOE_SCENARIO_FACTORS).forEach((sc) => {
+    addEntry(sc.label, 'scenario', { factorId: sc.factorId });
+  });
+
+  WHITE_SPARK_G1_RACES.forEach((raceName) => {
+    addEntry(raceName, 'race');
+  });
+
+  return Array.from(entryMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function computeParentLineageSummary(parentItem) {
+  if (!parentItem) {
+    return {
+      hasGrandparents: false,
+      activeGrandparents: [],
+      ownBlueStat: 'Power',
+      ownBlueStars: 3,
+      ownPinkAptitude: 'Mile',
+      ownPinkStars: 3,
+      blueBreakdown: { Power: 3 },
+      pinkBreakdown: { Mile: 3 },
+      totalBlueStars: 3,
+      totalPinkStars: 3,
+      primaryBlueStat: 'Power',
+      primaryPinkAptitude: 'Mile',
+      blueSummaryLabel: '3★ Power',
+      pinkSummaryLabel: '3★ Mile',
+      ownWhiteSparks: [],
+      gpWhiteSparks: [[], []],
+      whiteBreakdown: [],
+      combinedWhiteSparks: [],
+    };
+  }
+
+  const legacyList = Array.isArray(parentItem.legacyOrigin) ? parentItem.legacyOrigin : [];
+  const activeGrandparents = legacyList.filter((g) => g && g.umaId);
+  const hasGrandparents = activeGrandparents.length > 0;
+
+  const ownBlueStat = parentItem.ownBlueStat || parentItem.blueStat || 'Power';
+  const rawOwnBlue = Number(parentItem.ownBlueStars ?? parentItem.blueStars ?? (hasGrandparents ? 3 : 9));
+  const ownBlueStars = hasGrandparents
+    ? Math.max(1, Math.min(3, Math.round(rawOwnBlue) || 3))
+    : Math.max(1, Math.min(9, Math.round(rawOwnBlue) || 9));
+
+  const ownPinkAptitude = parentItem.ownPinkAptitude || parentItem.pinkAptitude || 'Mile';
+  const rawOwnPink = Number(parentItem.ownPinkStars ?? parentItem.pinkStars ?? 3);
+  const ownPinkStars = hasGrandparents
+    ? Math.max(1, Math.min(3, Math.round(rawOwnPink) || 3))
+    : Math.max(1, Math.min(9, Math.round(rawOwnPink) || 3));
+
+  const blueBreakdown = { [ownBlueStat]: ownBlueStars };
+  const pinkBreakdown = { [ownPinkAptitude]: ownPinkStars };
+
+  activeGrandparents.forEach((gp) => {
+    const gBlue = gp.blueStat || 'Power';
+    const gBlueStars = Math.max(1, Math.min(3, Math.round(Number(gp.blueStars) || 3)));
+    blueBreakdown[gBlue] = (blueBreakdown[gBlue] || 0) + gBlueStars;
+
+    const gPink = gp.pinkAptitude || 'Mile';
+    const gPinkStars = Math.max(1, Math.min(3, Math.round(Number(gp.pinkStars) || 3)));
+    pinkBreakdown[gPink] = (pinkBreakdown[gPink] || 0) + gPinkStars;
+  });
+
+  const totalBlueStars = Object.values(blueBreakdown).reduce((a, b) => a + b, 0);
+  const totalPinkStars = Object.values(pinkBreakdown).reduce((a, b) => a + b, 0);
+
+  const sortedBlue = Object.entries(blueBreakdown).sort((a, b) => {
+    if (b[1] !== a[1]) return b[1] - a[1];
+    if (a[0] === ownBlueStat) return -1;
+    if (b[0] === ownBlueStat) return 1;
+    return 0;
+  });
+  const sortedPink = Object.entries(pinkBreakdown).sort((a, b) => {
+    if (b[1] !== a[1]) return b[1] - a[1];
+    if (a[0] === ownPinkAptitude) return -1;
+    if (b[0] === ownPinkAptitude) return 1;
+    return 0;
+  });
+
+  const gp0White = legacyList[0]?.umaId ? normalizeWhiteSparksList(legacyList[0].whiteSparks, 24) : [];
+  const gp1White = legacyList[1]?.umaId ? normalizeWhiteSparksList(legacyList[1].whiteSparks, 24) : [];
+  const hasExplicitOwnWhite = Array.isArray(parentItem.ownWhiteSparks);
+  const ownWhiteSparks = hasExplicitOwnWhite
+    ? normalizeWhiteSparksList(parentItem.ownWhiteSparks, 24)
+    : gp0White.length === 0 && gp1White.length === 0
+      ? normalizeWhiteSparksList(parentItem.whiteSparks, 36)
+      : [];
+
+  const whiteMap = new Map();
+  const addWhitePart = (list, slotKey) => {
+    list.forEach((ws) => {
+      const key = ws.name.toLowerCase();
+      const prev = whiteMap.get(key) || {
+        name: ws.name,
+        ownStars: 0,
+        gp1Stars: 0,
+        gp2Stars: 0,
+        totalStars: 0,
+        maxStars: 0,
+        sources: [],
+      };
+      if (slotKey === 'own') prev.ownStars = ws.stars;
+      if (slotKey === 'gp1') prev.gp1Stars = ws.stars;
+      if (slotKey === 'gp2') prev.gp2Stars = ws.stars;
+      prev.totalStars = prev.ownStars + prev.gp1Stars + prev.gp2Stars;
+      prev.maxStars = Math.max(prev.ownStars, prev.gp1Stars, prev.gp2Stars);
+      if (!prev.sources.includes(slotKey)) prev.sources.push(slotKey);
+      whiteMap.set(key, prev);
+    });
+  };
+  addWhitePart(ownWhiteSparks, 'own');
+  addWhitePart(gp0White, 'gp1');
+  addWhitePart(gp1White, 'gp2');
+
+  const whiteBreakdown = Array.from(whiteMap.values()).sort((a, b) => {
+    if (b.totalStars !== a.totalStars) return b.totalStars - a.totalStars;
+    return a.name.localeCompare(b.name);
+  });
+
+  const combinedWhiteSparks = whiteBreakdown.map((wb) => ({
+    name: wb.name,
+    stars: wb.totalStars,
+    maxStars: wb.maxStars,
+    ownStars: wb.ownStars,
+    gp1Stars: wb.gp1Stars,
+    gp2Stars: wb.gp2Stars,
+  }));
+
+  return {
+    hasGrandparents,
+    activeGrandparents,
+    ownBlueStat,
+    ownBlueStars,
+    ownPinkAptitude,
+    ownPinkStars,
+    blueBreakdown,
+    pinkBreakdown,
+    totalBlueStars,
+    totalPinkStars,
+    primaryBlueStat: sortedBlue[0]?.[0] || ownBlueStat,
+    primaryPinkAptitude: sortedPink[0]?.[0] || ownPinkAptitude,
+    blueSummaryLabel: sortedBlue.map(([k, v]) => `${v}★ ${k}`).join(' + '),
+    pinkSummaryLabel: sortedPink.map(([k, v]) => `${v}★ ${k}`).join(' + '),
+    ownWhiteSparks,
+    gpWhiteSparks: [gp0White, gp1White],
+    whiteBreakdown,
+    combinedWhiteSparks,
+  };
+}
+
+export function getParentLineageAffinity(targetUma, parentUma, legacyOrigin = []) {
+  const targetToParent = getUmaMoePairAffinity(targetUma, parentUma);
+  const activeGps = (Array.isArray(legacyOrigin) ? legacyOrigin : []).filter((g) => g && g.umaId);
+  let gpScore = 0;
+  const gpBreakdown = activeGps.map((gp) => {
+    const tToGp = getUmaMoePairAffinity(targetUma, gp.umaId);
+    const pToGp = getUmaMoePairAffinity(parentUma, gp.umaId);
+    gpScore += tToGp + pToGp;
+    return { umaId: gp.umaId, targetToGp: tToGp, parentToGp: pToGp };
+  });
+  return {
+    targetToParent,
+    grandparentBonus: gpScore,
+    totalSingleSideAffinity: targetToParent + gpScore,
+    gpBreakdown,
+  };
+}

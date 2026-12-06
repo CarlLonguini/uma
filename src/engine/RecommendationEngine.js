@@ -14,41 +14,181 @@ import {
 
 const RANK_SCORES = { S: 100, A: 90, B: 70, C: 50, D: 30, E: 20, F: 15, G: 10 };
 
+const GROUP_CARD_MEMBERS_BY_ID = {
+  card_30081: [
+    'special week',
+    'silence suzuka',
+    'narita brian',
+    'mejiro mcqueen',
+    'winning ticket',
+    'rice shower',
+  ],
+  card_30067: ['symboli rudolf', 'tokai teio', 'tsurumaru tsuyoshi'],
+};
+
+const GROUP_CARD_MEMBERS_BY_NAME = {
+  'team sirius': GROUP_CARD_MEMBERS_BY_ID.card_30081,
+  "the throne's assemblage": GROUP_CARD_MEMBERS_BY_ID.card_30067,
+  'heirs to the throne': GROUP_CARD_MEMBERS_BY_ID.card_30067,
+};
+
+function normalizeCharacterKey(name) {
+  return String(name || '')
+    .replace(/\s*\((SSR|SR|R)\)\s*$/i, '')
+    .replace(/[.']/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function getUmaCharacterKey(uma) {
+  return normalizeCharacterKey(uma?.name);
+}
+
+function getCardCharacterKeys(card) {
+  if (!card) return [];
+  const byId = GROUP_CARD_MEMBERS_BY_ID[card.id];
+  if (byId) return byId.map((n) => normalizeCharacterKey(n)).filter(Boolean);
+  const rawBaseName = String(card.name || '')
+    .replace(/\s*\((SSR|SR|R)\)\s*$/i, '')
+    .trim()
+    .toLowerCase();
+  const byName = GROUP_CARD_MEMBERS_BY_NAME[rawBaseName];
+  if (byName) return byName.map((n) => normalizeCharacterKey(n)).filter(Boolean);
+  const baseKey = normalizeCharacterKey(card.name);
+  return baseKey ? [baseKey] : [];
+}
+
+function cardConflictsWithUsedChars(card, usedCharKeys) {
+  return getCardCharacterKeys(card).some((k) => usedCharKeys.has(k));
+}
+
+function markCardCharsUsed(card, usedCharKeys) {
+  getCardCharacterKeys(card).forEach((k) => usedCharKeys.add(k));
+}
+
 export class RecommendationEngine {
   constructor(repo) {
     this.repo = repo;
   }
 
-  calculateCardPowerScore(cardInstance, distance, uma = null) {
+  getCardPowerBreakdown(cardInstance, distance, uma = null, options = {}) {
     const cardData = this.repo.getSupportCard(cardInstance.cardId);
-    if (!cardData) return 0;
+    const emptyStats = {
+      friendshipBonus: 0,
+      specialtyRate: 0,
+      trainingBonus: 0,
+      moodEffect: 0,
+      initialStatGauge: 0,
+      hintLevelBonus: 0,
+      raceBonus: 0,
+      fanBonus: 0,
+      skillPointBonus: 0,
+      statBonus: {},
+      statBonusEntries: [],
+      energyCostReduction: 0,
+      failureProtection: 0,
+      eventRecovery: 0,
+      eventEffectiveness: 0,
+      witFriendshipRecovery: 0,
+    };
+    if (!cardData) {
+      return { powerScore: 0, stats: emptyStats, contributions: {} };
+    }
 
+    const lb = Math.max(0, Math.min(4, Number(cardInstance.uncapLevel ?? 4) || 0));
     const lbEffect =
-      cardData.effectsByLB?.[String(cardInstance.uncapLevel)] ||
-      cardData.effectsByLB?.[cardInstance.uncapLevel] ||
+      cardData.effectsByLB?.[String(lb)] ||
+      cardData.effectsByLB?.[lb] ||
       cardData.effectsByLB?.['0'] ||
       cardData.effectsByLB?.[0] ||
       {};
-    const multipliers = metaWeights.cardWeightMultipliers;
+
+    const multipliers = metaWeights.cardWeightMultipliers || {};
     const distanceStatWeights =
       metaWeights.statPriorityByDistance[distance] || metaWeights.statPriorityByDistance['Mile'];
 
-    let score = 0;
-    score += (lbEffect.friendshipBonus || 0) * multipliers.friendshipBonus;
-    score += (lbEffect.specialtyRate || 0) * multipliers.specialtyRate;
-    score += (lbEffect.trainingBonus || 0) * multipliers.trainingBonus;
-    score += (lbEffect.initialStatGauge || 0) * multipliers.initialStatGauge;
-    score += (lbEffect.hintLevelBonus || 0) * multipliers.hintLevelBonus;
+    const isMntScenario = options.scenarioId === 'scenario_mnt';
+    const isTeamTrials = options.goalMode === 'team_trials';
 
-    if (lbEffect.statBonus) {
-      Object.entries(lbEffect.statBonus).forEach(([stat, bonus]) => {
-        const weight = distanceStatWeights[stat] || 0.5;
-        score += bonus * weight * 15;
-      });
-    }
+    const stats = {
+      friendshipBonus: Number(lbEffect.friendshipBonus) || 0,
+      specialtyRate: Number(lbEffect.specialtyRate) || 0,
+      trainingBonus: Number(lbEffect.trainingBonus) || 0,
+      moodEffect: Number(lbEffect.moodEffect) || 0,
+      initialStatGauge: Number(lbEffect.initialStatGauge) || 0,
+      hintLevelBonus: Number(lbEffect.hintLevelBonus) || 0,
+      raceBonus: Number(lbEffect.raceBonus) || 0,
+      fanBonus: Number(lbEffect.fanBonus) || 0,
+      skillPointBonus: Number(lbEffect.skillPointBonus) || 0,
+      statBonus: lbEffect.statBonus || {},
+      statBonusEntries: Object.entries(lbEffect.statBonus || {}).filter(
+        ([, val]) => (Number(val) || 0) > 0
+      ),
+      energyCostReduction: Number(lbEffect.energyCostReduction) || 0,
+      failureProtection: Number(lbEffect.failureProtection) || 0,
+      eventRecovery: Number(lbEffect.eventRecovery) || 0,
+      eventEffectiveness: Number(lbEffect.eventEffectiveness) || 0,
+      witFriendshipRecovery: Number(lbEffect.witFriendshipRecovery) || 0,
+    };
+
+    const hintMult = isTeamTrials
+      ? (multipliers.hintLevelBonus || 4.2) * 1.3
+      : multipliers.hintLevelBonus || 4.2;
+    const raceMult = isMntScenario
+      ? (multipliers.raceBonus || 1.5) * 1.9
+      : isTeamTrials
+        ? (multipliers.raceBonus || 1.5) * 1.2
+        : multipliers.raceBonus || 1.5;
+    const fanMult = isMntScenario
+      ? (multipliers.fanBonus || 0.35) * 1.55
+      : multipliers.fanBonus || 0.35;
+    const spMult = isTeamTrials
+      ? (multipliers.skillPointBonus || 9.0) * 1.45
+      : multipliers.skillPointBonus || 9.0;
+
+    const friendshipPts = stats.friendshipBonus * (multipliers.friendshipBonus || 1.35);
+    const specialtyPts = stats.specialtyRate * (multipliers.specialtyRate || 0.85);
+    const trainingPts = stats.trainingBonus * (multipliers.trainingBonus || 2.2);
+    const moodPts = stats.moodEffect * (multipliers.moodEffect || 0.48);
+    const initialGaugePts = stats.initialStatGauge * (multipliers.initialStatGauge || 0.65);
+    const hintLevelPts = stats.hintLevelBonus * hintMult;
+    const racePts = stats.raceBonus * raceMult;
+    const fanPts = stats.fanBonus * fanMult;
+    const spPts = stats.skillPointBonus * spMult;
+
+    let statBonusPts = 0;
+    const statBonusPerPoint = multipliers.statBonusPerPoint || 15;
+    stats.statBonusEntries.forEach(([stat, bonus]) => {
+      const weight = distanceStatWeights[stat] || 0.5;
+      statBonusPts += (Number(bonus) || 0) * weight * statBonusPerPoint;
+    });
+
+    const passivePts =
+      stats.energyCostReduction * (multipliers.energyCostReduction || 0.85) +
+      stats.failureProtection * (multipliers.failureProtection || 0.5) +
+      stats.eventRecovery * (multipliers.eventRecovery || 0.28) +
+      stats.eventEffectiveness * (multipliers.eventEffectiveness || 0.22) +
+      stats.witFriendshipRecovery * (multipliers.witFriendshipRecovery || 1.5);
+
+    let score =
+      friendshipPts +
+      specialtyPts +
+      trainingPts +
+      moodPts +
+      initialGaugePts +
+      hintLevelPts +
+      racePts +
+      fanPts +
+      spPts +
+      statBonusPts +
+      passivePts;
 
     // Card type alignment with distance & Uma stat gains
-    const typeWeight = distanceStatWeights[cardData.cardType] || 0.65;
+    const typeWeight =
+      cardData.cardType === 'Friend' || cardData.cardType === 'Group'
+        ? 0.72
+        : distanceStatWeights[cardData.cardType] || 0.65;
     score *= 0.88 + typeWeight * 0.18;
 
     if (uma?.statGains && cardData.cardType in uma.statGains) {
@@ -62,7 +202,6 @@ export class RecommendationEngine {
 
     if (cardInstance.cardLevel !== undefined && cardInstance.cardLevel !== null) {
       const base = cardData.rarity === 'SSR' ? 30 : cardData.rarity === 'SR' ? 25 : 20;
-      const lb = Math.max(0, Math.min(4, Number(cardInstance.uncapLevel) || 0));
       const lbCap = base + lb * 5;
       const clampedLv = Math.max(1, Math.min(lbCap, Number(cardInstance.cardLevel) || lbCap));
       const levelRatio = lbCap > 1 ? (clampedLv - 1) / (lbCap - 1) : 1;
@@ -70,10 +209,30 @@ export class RecommendationEngine {
       score *= levelFactor;
     }
 
-    return Math.round(score);
+    return {
+      powerScore: Math.round(score),
+      uncapLevel: lb,
+      stats,
+      contributions: {
+        friendship: Math.round(friendshipPts),
+        specialty: Math.round(specialtyPts),
+        training: Math.round(trainingPts),
+        mood: Math.round(moodPts),
+        initialGauge: Math.round(initialGaugePts),
+        hintLevel: Math.round(hintLevelPts),
+        raceAndFan: Math.round(racePts + fanPts),
+        statAndSp: Math.round(statBonusPts + spPts),
+        passives: Math.round(passivePts),
+      },
+    };
   }
 
-  evaluateCardEventsAndEnergy(master, uncapLevel = 4) {
+  calculateCardPowerScore(cardInstance, distance, uma = null, options = {}) {
+    return this.getCardPowerBreakdown(cardInstance, distance, uma, options).powerScore;
+  }
+
+  evaluateCardEventsAndEnergy(master, uncapLevel = 4, options = {}) {
+    const { distance = 'ALL', style = 'ALL' } = options || {};
     const defaultGoldInfo = {
       goldSkills: [],
       goldSkillStatus: 'none',
@@ -83,6 +242,18 @@ export class RecommendationEngine {
       chainBreakRisk: false,
       fallbackWhiteSkills: [],
       summaryNote: '',
+    };
+    const defaultGoldTradeoff = {
+      hasGold: false,
+      isRng: false,
+      goldSkillStatus: 'none',
+      bestGoldSkillName: null,
+      bestGoldMetaScore: 0,
+      bestGoldTier: null,
+      bestGoldCompatible: false,
+      worthDespiteRng: false,
+      verdictLabel: 'Sem Gold Skill',
+      verdictNote: '',
     };
     const empty = {
       eventEnergyScore: 45,
@@ -94,6 +265,7 @@ export class RecommendationEngine {
       hasOptionalLoss: false,
       losesEnergy: false,
       goldSkillInfo: defaultGoldInfo,
+      goldTradeoff: defaultGoldTradeoff,
       passives: {
         eventRecovery: 0,
         eventEffectiveness: 0,
@@ -242,21 +414,89 @@ export class RecommendationEngine {
       score -= Math.min(9, Math.abs(worstEnergyLoss) * 0.35);
     }
 
+    const evaluatedGolds = (goldSkillInfo.goldSkills || [])
+      .map((name) =>
+        evaluateSkillInMetaContext(name, {
+          distance,
+          style,
+          isGoldHint: true,
+        })
+      )
+      .sort((a, b) => (b.effectiveScore || b.metaScore) - (a.effectiveScore || a.metaScore));
+    const bestGoldSkill = evaluatedGolds[0] || null;
+    const bestGoldMetaScore = bestGoldSkill?.metaScore || 0;
+
     let goldSkillScoreDelta = 0;
     if (goldSkillInfo.goldSkillStatus === 'guaranteed') {
-      goldSkillScoreDelta = goldSkillInfo.hintLevelVaries ? 12 : 14;
+      const strengthBonus = bestGoldMetaScore >= 98 ? 5 : bestGoldMetaScore >= 90 ? 2 : 0;
+      goldSkillScoreDelta = (goldSkillInfo.hintLevelVaries ? 12 : 14) + strengthBonus;
     } else if (goldSkillInfo.goldSkillStatus === 'rng_skill') {
-      goldSkillScoreDelta = -14;
+      // Risk-vs-reward: S+/S RNG gold skills keep most of their value on the balance
+      const rewardOffset =
+        bestGoldMetaScore >= 98
+          ? 11
+          : bestGoldMetaScore >= 90
+            ? 8
+            : bestGoldMetaScore >= 84
+              ? 4
+              : 0;
+      goldSkillScoreDelta = -14 + rewardOffset;
     } else if (goldSkillInfo.goldSkillStatus === 'rng_chain_and_skill') {
-      goldSkillScoreDelta = -24;
+      const rewardOffset =
+        bestGoldMetaScore >= 96
+          ? 14
+          : bestGoldMetaScore >= 90
+            ? 11
+            : bestGoldMetaScore >= 84
+              ? 5
+              : 0;
+      goldSkillScoreDelta = -22 + rewardOffset;
     }
     score += goldSkillScoreDelta;
+
+    const isRngGold =
+      goldSkillInfo.goldSkillStatus === 'rng_skill' ||
+      goldSkillInfo.goldSkillStatus === 'rng_chain_and_skill';
+    const worthDespiteRng = isRngGold && bestGoldMetaScore >= 90;
+    const goldTradeoff = {
+      hasGold: goldSkillInfo.goldSkills.length > 0,
+      isRng: isRngGold,
+      goldSkillStatus: goldSkillInfo.goldSkillStatus,
+      bestGoldSkillName: bestGoldSkill?.skillName || goldSkillInfo.goldSkills[0] || null,
+      bestGoldMetaScore,
+      bestGoldTier: bestGoldSkill?.tier || null,
+      bestGoldCompatible: Boolean(bestGoldSkill?.compatible),
+      worthDespiteRng,
+      verdictLabel:
+        goldSkillInfo.goldSkills.length === 0
+          ? 'Sem Gold Skill'
+          : !isRngGold
+            ? goldSkillInfo.hintLevelVaries
+              ? 'Gold Garantida (Hint ±)'
+              : 'Gold 100% Garantida'
+            : worthDespiteRng
+              ? `RNG · Gold Tier ${bestGoldSkill.tier} Compensa`
+              : goldSkillInfo.goldSkillStatus === 'rng_chain_and_skill'
+                ? 'Alto RNG (Cadeia + Gold)'
+                : 'RNG na Gold Skill',
+      verdictNote:
+        goldSkillInfo.goldSkills.length === 0
+          ? ''
+          : !isRngGold
+            ? `${bestGoldSkill?.skillName || goldSkillInfo.goldSkills[0]} garantida nos eventos sem depender de RNG.`
+            : worthDespiteRng
+              ? `${bestGoldSkill.skillName} (Tier ${bestGoldSkill.tier}, ${bestGoldMetaScore} pts) depende de RNG, mas seu alto impacto coloca a carta na balança.`
+              : `${bestGoldSkill?.skillName || goldSkillInfo.goldSkills[0]} (${bestGoldSkill?.tier || 'B'}) depende de RNG — avalie se os status de treino justificam o risco.`,
+    };
 
     const eventEnergyScore = Math.max(5, Math.min(150, Math.round(score)));
 
     const highlights = [];
     if (goldSkillInfo.goldSkills.length > 0 && goldSkillInfo.summaryNote) {
       highlights.push(goldSkillInfo.summaryNote);
+    }
+    if (worthDespiteRng && goldTradeoff.verdictNote) {
+      highlights.push(`Balança Risco x Recompensa: ${goldTradeoff.verdictNote}`);
     }
     if (events.length > 0 && !summary.hasGuaranteedLoss && !summary.hasOptionalLoss) {
       highlights.push('Nenhuma escolha obrigatória dos eventos drena energia');
@@ -298,6 +538,7 @@ export class RecommendationEngine {
       hasOptionalLoss: summary.hasOptionalLoss,
       losesEnergy: summary.hasGuaranteedLoss,
       goldSkillInfo,
+      goldTradeoff,
       passives,
       summary,
       events,
@@ -305,7 +546,10 @@ export class RecommendationEngine {
     };
   }
 
-  evaluateCardComplete(cardId, { distance = 'Mile', style = 'ALL', ownedCards = [] } = {}) {
+  evaluateCardComplete(
+    cardId,
+    { distance = 'Mile', style = 'ALL', ownedCards = [], scenarioId = null, goalMode = 'career' } = {}
+  ) {
     const master = this.repo.getSupportCard(cardId);
     if (!master) return null;
 
@@ -313,12 +557,35 @@ export class RecommendationEngine {
     const effectiveUncap = owned ? owned.uncapLevel : 4;
     const effectiveLevel = owned?.cardLevel;
 
-    const powerScore = this.calculateCardPowerScore(
+    const powerBreakdown = this.getCardPowerBreakdown(
       { cardId, uncapLevel: effectiveUncap, cardLevel: effectiveLevel },
-      distance
+      distance,
+      null,
+      { scenarioId, goalMode }
     );
+    const powerScore = powerBreakdown.powerScore;
     const skillAnalysis = analyzeCardBestSkills(master, { distance, style });
-    const eventEval = this.evaluateCardEventsAndEnergy(master, effectiveUncap);
+    const eventEval = this.evaluateCardEventsAndEnergy(master, effectiveUncap, {
+      distance,
+      style,
+    });
+
+    const baseTradeoff = eventEval.goldTradeoff;
+    const highPowerOverridesRng =
+      baseTradeoff.isRng &&
+      !baseTradeoff.worthDespiteRng &&
+      master.rarity === 'SSR' &&
+      baseTradeoff.bestGoldMetaScore >= 84 &&
+      powerScore >= 175;
+    const goldTradeoff = highPowerOverridesRng
+      ? {
+          ...baseTradeoff,
+          worthDespiteRng: true,
+          verdictLabel: `RNG · Poder + Gold ${baseTradeoff.bestGoldTier} Compensam`,
+          verdictNote: `${baseTradeoff.bestGoldSkillName} (Tier ${baseTradeoff.bestGoldTier}) depende de RNG, mas combinada ao alto poder de treino (${powerScore} pts) ainda vale considerar.`,
+        }
+      : baseTradeoff;
+    eventEval.goldTradeoff = goldTradeoff;
 
     const bestSkillScore = skillAnalysis?.bestSkill?.metaScore || 0;
     const avgSkillScore = skillAnalysis?.avgSkillScore || 0;
@@ -338,10 +605,12 @@ export class RecommendationEngine {
       effectiveUncap,
       effectiveLevel,
       powerScore,
+      powerBreakdown,
       skillAnalysis,
       bestSkillScore,
       avgSkillScore,
       eventEval,
+      goldTradeoff,
       overallScore,
     };
   }
@@ -425,8 +694,16 @@ export class RecommendationEngine {
     return filtered;
   }
 
-  scoreCardForBuild(cardInstance, master, { distance, style, surface, uma, goalMode = 'career' }) {
-    const trainingScore = this.calculateCardPowerScore(cardInstance, distance, uma);
+  scoreCardForBuild(
+    cardInstance,
+    master,
+    { distance, style, surface, uma, goalMode = 'career', scenarioId = null }
+  ) {
+    const breakdown = this.getCardPowerBreakdown(cardInstance, distance, uma, {
+      scenarioId,
+      goalMode,
+    });
+    const trainingScore = breakdown.powerScore;
     const { synergyScore, matchedHints } = scoreCardSkillSynergy(
       master,
       distance,
@@ -434,14 +711,19 @@ export class RecommendationEngine {
       surface,
       goalMode
     );
-    const eventEval = this.evaluateCardEventsAndEnergy(master, cardInstance.uncapLevel);
+    const eventEval = this.evaluateCardEventsAndEnergy(master, cardInstance.uncapLevel, {
+      distance,
+      style,
+    });
     const eventAdj = Math.round((eventEval.eventEnergyScore - 45) * 0.35);
     return {
       instance: cardInstance,
       master,
       trainingScore,
+      cardStats: breakdown.stats,
       synergyScore,
       eventEnergyScore: eventEval.eventEnergyScore,
+      goldTradeoff: eventEval.goldTradeoff,
       matchedHints,
       score: Math.round(trainingScore + synergyScore * 0.9 + eventAdj),
     };
@@ -477,11 +759,10 @@ export class RecommendationEngine {
     const selectedDeck = [];
     const usedCardIds = new Set();
     const usedCharKeys = new Set();
-    const getCardCharKey = (m) =>
-      String(m?.name || '')
-        .replace(/\s*\((SSR|SR|R)\)$/i, '')
-        .trim()
-        .toLowerCase();
+    const trainedUmaCharKey = getUmaCharacterKey(uma);
+    if (trainedUmaCharKey) {
+      usedCharKeys.add(trainedUmaCharKey);
+    }
 
     Object.entries(ratio).forEach(([cardType, targetCount]) => {
       let countNeeded = targetCount;
@@ -492,7 +773,7 @@ export class RecommendationEngine {
           (c) =>
             c.master.cardType === cardType &&
             !usedCardIds.has(c.instance.cardId) &&
-            !usedCharKeys.has(getCardCharKey(c.master))
+            !cardConflictsWithUsedChars(c.master, usedCharKeys)
         )
         .sort((a, b) => {
           if (scenario.linkCardId) {
@@ -506,7 +787,7 @@ export class RecommendationEngine {
       for (let i = 0; i < countNeeded && i < bestAvailable.length; i += 1) {
         if (selectedDeck.length < 5) {
           const picked = bestAvailable[i];
-          if (usedCharKeys.has(getCardCharKey(picked.master))) continue;
+          if (cardConflictsWithUsedChars(picked.master, usedCharKeys)) continue;
           const hintPreview = picked.matchedHints.slice(0, 2).map((h) => h.skillName);
           selectedDeck.push({
             cardId: picked.instance.cardId,
@@ -515,7 +796,9 @@ export class RecommendationEngine {
             isRental: false,
             master: picked.master,
             trainingScore: picked.trainingScore,
+            cardStats: picked.cardStats,
             synergyScore: picked.synergyScore,
+            goldTradeoff: picked.goldTradeoff,
             matchedHints: picked.matchedHints.map((h) => h.skillName),
             reason:
               hintPreview.length > 0
@@ -523,7 +806,7 @@ export class RecommendationEngine {
                 : `Alta performance de ${cardType} no ${picked.instance.uncapLevel === 4 ? 'MLB' : `${picked.instance.uncapLevel}LB`} (Score: ${picked.score})`,
           });
           usedCardIds.add(picked.instance.cardId);
-          usedCharKeys.add(getCardCharKey(picked.master));
+          markCardCharsUsed(picked.master, usedCharKeys);
         }
       }
     });
@@ -531,13 +814,15 @@ export class RecommendationEngine {
     if (selectedDeck.length < 5) {
       const remainingBest = scoredUserCards
         .filter(
-          (c) => !usedCardIds.has(c.instance.cardId) && !usedCharKeys.has(getCardCharKey(c.master))
+          (c) =>
+            !usedCardIds.has(c.instance.cardId) &&
+            !cardConflictsWithUsedChars(c.master, usedCharKeys)
         )
         .sort(sortCards);
 
       while (selectedDeck.length < 5 && remainingBest.length > 0) {
         const topCard = remainingBest.shift();
-        if (usedCharKeys.has(getCardCharKey(topCard.master))) continue;
+        if (cardConflictsWithUsedChars(topCard.master, usedCharKeys)) continue;
         const hintPreview = topCard.matchedHints.slice(0, 2).map((h) => h.skillName);
         selectedDeck.push({
           cardId: topCard.instance.cardId,
@@ -546,7 +831,9 @@ export class RecommendationEngine {
           isRental: false,
           master: topCard.master,
           trainingScore: topCard.trainingScore,
+          cardStats: topCard.cardStats,
           synergyScore: topCard.synergyScore,
+          goldTradeoff: topCard.goldTradeoff,
           matchedHints: topCard.matchedHints.map((h) => h.skillName),
           reason:
             hintPreview.length > 0
@@ -554,12 +841,23 @@ export class RecommendationEngine {
               : `Melhor opção disponível do inventário (Score: ${topCard.score})`,
         });
         usedCardIds.add(topCard.instance.cardId);
-        usedCharKeys.add(getCardCharKey(topCard.master));
+        markCardCharsUsed(topCard.master, usedCharKeys);
       }
     }
 
     // Choose optimal Rental card (Slot 6)
-    let rentalCardId = inventory.rentalCardOverride?.cardId;
+    let rentalCardId = inventory.rentalCardOverride?.cardId || null;
+    if (rentalCardId) {
+      const overrideMaster = this.repo.getSupportCard(rentalCardId);
+      if (
+        !overrideMaster ||
+        usedCardIds.has(rentalCardId) ||
+        cardConflictsWithUsedChars(overrideMaster, usedCharKeys)
+      ) {
+        rentalCardId = null;
+      }
+    }
+
     const wantsLinkCard =
       rentalMode === 'link' ||
       (rentalMode === 'auto' && ((ratio.Group || 0) > 0 || (ratio.Friend || 0) > 0));
@@ -571,7 +869,7 @@ export class RecommendationEngine {
       !usedCardIds.has(scenario.linkCardId)
     ) {
       const linkCard = this.repo.getSupportCard(scenario.linkCardId);
-      if (linkCard && !usedCharKeys.has(getCardCharKey(linkCard))) {
+      if (linkCard && !cardConflictsWithUsedChars(linkCard, usedCharKeys)) {
         rentalCardId = linkCard.id;
       }
     }
@@ -586,13 +884,13 @@ export class RecommendationEngine {
           (c) =>
             c.rarity === 'SSR' &&
             !usedCardIds.has(c.id) &&
-            !usedCharKeys.has(getCardCharKey(c))
+            !cardConflictsWithUsedChars(c, usedCharKeys)
         )
         .map((c) =>
           this.scoreCardForBuild(
             { cardId: c.id, uncapLevel: 4 },
             c,
-            { distance, style, surface, uma, goalMode }
+            { distance, style, surface, uma, goalMode, scenarioId: scenario.id }
           )
         )
         .sort((a, b) => {
@@ -616,34 +914,39 @@ export class RecommendationEngine {
         chosen =
           rentalCandidates.find((item) => item.master.cardType === 'Speed') || rentalCandidates[0];
       }
-      rentalCardId = chosen?.master?.id || 'card_30028';
+      const safeFallback =
+        allCards.find((c) => !usedCardIds.has(c.id) && !cardConflictsWithUsedChars(c, usedCharKeys)) ||
+        null;
+      rentalCardId = chosen?.master?.id || safeFallback?.id || null;
     }
 
-    const rentalMaster = this.repo.getSupportCard(rentalCardId);
-    const rentalScored = rentalMaster
-      ? this.scoreCardForBuild(
-          { cardId: rentalCardId, uncapLevel: 4 },
-          rentalMaster,
-          { distance, style, surface, uma, goalMode }
-        )
-      : null;
+    const rentalMaster = rentalCardId ? this.repo.getSupportCard(rentalCardId) : null;
+    if (rentalMaster) {
+      const rentalScored = this.scoreCardForBuild(
+        { cardId: rentalCardId, uncapLevel: 4 },
+        rentalMaster,
+        { distance, style, surface, uma, goalMode, scenarioId: scenario.id }
+      );
 
-    const rentalHints = rentalScored?.matchedHints?.slice(0, 2).map((h) => h.skillName) || [];
-    selectedDeck.push({
-      cardId: rentalCardId,
-      uncapLevel: 4,
-      isRental: true,
-      master: rentalMaster,
-      trainingScore: rentalScored?.trainingScore || 0,
-      synergyScore: rentalScored?.synergyScore || 0,
-      matchedHints: rentalScored?.matchedHints?.map((h) => h.skillName) || [],
-      reason:
-        rentalCardId === scenario.linkCardId
-          ? `Carta Link essencial de ${scenario.name} (MLB / 4LB)`
-          : rentalHints.length > 0
-            ? `Empréstimo MLB recomendado • Hints: ${rentalHints.join(', ')}`
-            : 'Carta de Empréstimo recomendada (MLB / 4LB)',
-    });
+      const rentalHints = rentalScored?.matchedHints?.slice(0, 2).map((h) => h.skillName) || [];
+      selectedDeck.push({
+        cardId: rentalCardId,
+        uncapLevel: 4,
+        isRental: true,
+        master: rentalMaster,
+        trainingScore: rentalScored?.trainingScore || 0,
+        cardStats: rentalScored?.cardStats,
+        synergyScore: rentalScored?.synergyScore || 0,
+        goldTradeoff: rentalScored?.goldTradeoff,
+        matchedHints: rentalScored?.matchedHints?.map((h) => h.skillName) || [],
+        reason:
+          rentalCardId === scenario.linkCardId
+            ? `Carta Link essencial de ${scenario.name} (MLB / 4LB)`
+            : rentalHints.length > 0
+              ? `Empréstimo MLB recomendado • Hints: ${rentalHints.join(', ')}`
+              : 'Carta de Empréstimo recomendada (MLB / 4LB)',
+      });
+    }
 
     const totalTrainingScore = selectedDeck.reduce((acc, c) => acc + (c.trainingScore || 0), 0);
     const totalSynergyScore = selectedDeck.reduce((acc, c) => acc + (c.synergyScore || 0), 0);
@@ -703,6 +1006,7 @@ export class RecommendationEngine {
       prioritySkills,
       allUmas: this.repo.getAllUmas(),
       ownedUmas: inventory?.ownedUmas || [],
+      ownedParents: inventory?.ownedParents || [],
       allCards: this.repo.getAllSupportCards(),
       goalMode,
     });
@@ -758,11 +1062,24 @@ export class RecommendationEngine {
       (isEndurance && scenario.recommendedDeckRatios[1]) || scenario.recommendedDeckRatios[0];
     const primaryRatio = primaryRatioEntry.ratios;
 
+    const trainedUmaCharKey = getUmaCharacterKey(uma);
+    const excludedOwnCharCards = [];
     const scoredUserCards = (inventory.ownedCards || [])
       .map((c) => {
         const master = this.repo.getSupportCard(c.cardId);
         if (!master) return null;
-        return this.scoreCardForBuild(c, master, { distance, style, surface, uma, goalMode });
+        if (trainedUmaCharKey && getCardCharacterKeys(master).includes(trainedUmaCharKey)) {
+          excludedOwnCharCards.push(master.name);
+          return null;
+        }
+        return this.scoreCardForBuild(c, master, {
+          distance,
+          style,
+          surface,
+          uma,
+          goalMode,
+          scenarioId,
+        });
       })
       .filter(Boolean);
 
@@ -874,7 +1191,10 @@ export class RecommendationEngine {
         .join('|');
       if (!seenSignatures.has(sig)) {
         seenSignatures.add(sig);
-        uniqueDecks.push(deck);
+        uniqueDecks.push({
+          ...deck,
+          excludedOwnCharCards,
+        });
       }
     });
 
@@ -1150,6 +1470,7 @@ export class RecommendationEngine {
           prioritySkills: arenaSkills,
           allUmas,
           ownedUmas: availableUmas,
+          ownedParents: inventory?.ownedParents || [],
           allCards,
         });
 
@@ -1238,7 +1559,10 @@ export class RecommendationEngine {
         const master = this.repo.getSupportCard(c.cardId);
         if (!master) return null;
         const usage = cardUsageMap.get(c.cardId);
-        const basePower = this.calculateCardPowerScore(c, 'Medium');
+        const basePower = this.calculateCardPowerScore(c, 'Medium', null, {
+          scenarioId,
+          goalMode: 'team_trials',
+        });
         const divisionsCount = usage ? usage.divisionKeys.size : 0;
         const avgSynergy = usage && usage.synergyScores.length
           ? Math.round(usage.synergyScores.reduce((s, v) => s + v, 0) / usage.synergyScores.length)
@@ -1343,11 +1667,7 @@ export class RecommendationEngine {
     const allUmas = this.repo.getAllUmas();
     const ownedCardMap = new Map((inventory.ownedCards || []).map((c) => [c.cardId, c]));
 
-    const getCardCharKey = (m) =>
-      String(m?.name || '')
-        .replace(/\s*\((SSR|SR|R)\)$/i, '')
-        .trim()
-        .toLowerCase();
+    const getCardCharKey = (m) => normalizeCharacterKey(m?.name);
 
     // Build focused top Global MLB SSR pool (top 8 per stat type + all Friend/Group SSRs)
     const metaPoolMap = new Map();
@@ -1357,7 +1677,10 @@ export class RecommendationEngine {
         .filter((c) => c.cardType === type)
         .map((c) => ({
           c,
-          pow: this.calculateCardPowerScore({ cardId: c.id, uncapLevel: 4 }, 'Medium'),
+          pow: this.calculateCardPowerScore({ cardId: c.id, uncapLevel: 4 }, 'Medium', null, {
+            scenarioId,
+            goalMode: 'team_trials',
+          }),
         }))
         .sort((a, b) => b.pow - a.pow)
         .slice(0, 8)
@@ -1479,7 +1802,10 @@ export class RecommendationEngine {
     (inventory.ownedCards || []).forEach((oc) => {
       const m = this.repo.getSupportCard(oc.cardId);
       if (!m) return;
-      const pow = this.calculateCardPowerScore(oc, 'Medium');
+      const pow = this.calculateCardPowerScore(oc, 'Medium', null, {
+        scenarioId,
+        goalMode: 'team_trials',
+      });
       const entry = { ...oc, master: m, powerScore: pow };
       if (!ownedByType.has(m.cardType)) ownedByType.set(m.cardType, []);
       ownedByType.get(m.cardType).push(entry);
@@ -1495,11 +1821,16 @@ export class RecommendationEngine {
       .map((mc) => {
         const metaPowerScore = this.calculateCardPowerScore(
           { cardId: mc.cardId, uncapLevel: 4 },
-          'Medium'
+          'Medium',
+          null,
+          { scenarioId, goalMode: 'team_trials' }
         );
         const exactOwned = ownedCardMap.get(mc.cardId);
         const exactOwnedPower = exactOwned
-          ? this.calculateCardPowerScore(exactOwned, 'Medium')
+          ? this.calculateCardPowerScore(exactOwned, 'Medium', null, {
+              scenarioId,
+              goalMode: 'team_trials',
+            })
           : 0;
         const bestAltSameType = (ownedByType.get(mc.master.cardType) || [])[0] || null;
         const sameCharAlt = ownedByCharKey.get(getCardCharKey(mc.master)) || null;
@@ -1555,11 +1886,18 @@ export class RecommendationEngine {
         const myDeckScore = slot.deckScore || 0;
         const deckMetaPercent = Math.min(100, Math.round((myDeckScore / metaDeckScore) * 100));
 
+        const slotUmaMaster = this.repo.getUma(slot.umaInstance?.umaId);
+        const slotUmaKey = getUmaCharacterKey(slotUmaMaster);
+
         const slotBySlot = metaCards.map((metaCard, idx) => {
           const myCard = myCards[idx] || null;
           const metaMaster = this.repo.getSupportCard(metaCard.cardId);
           const myMaster = myCard ? this.repo.getSupportCard(myCard.cardId) : null;
           const mySameMeta = myCards.find((mc) => mc.cardId === metaCard.cardId);
+          const metaConflictsWithSlotUma =
+            Boolean(slotUmaKey) &&
+            Boolean(metaMaster) &&
+            getCardCharacterKeys(metaMaster).includes(slotUmaKey);
 
           let matchStatus = 'different';
           if (myCard && myCard.cardId === metaCard.cardId) {
@@ -1570,7 +1908,7 @@ export class RecommendationEngine {
                 : 'exact_low_lb';
           } else if (mySameMeta) {
             matchStatus = mySameMeta.uncapLevel >= 4 ? 'in_deck_mlb' : 'in_deck_low_lb';
-          } else if (ownedCardMap.has(metaCard.cardId)) {
+          } else if (ownedCardMap.has(metaCard.cardId) && !metaConflictsWithSlotUma) {
             matchStatus = 'owned_not_used';
           }
 
@@ -1748,6 +2086,7 @@ export class RecommendationEngine {
       prioritySkills: arenaSkills,
       allUmas: this.repo.getAllUmas(),
       ownedUmas: inventory.ownedUmas || [],
+      ownedParents: inventory?.ownedParents || [],
       allCards: this.repo.getAllSupportCards(),
     });
 
@@ -2095,6 +2434,26 @@ export class RecommendationEngine {
         if (diffGauge > 0) statJumps.push(`+${diffGauge} Gauge Inicial`);
 
         const skillAnalysis = analyzeCardBestSkills(master, { distance: 'ALL', style: 'ALL' });
+        const eventEval = this.evaluateCardEventsAndEnergy(master, lb, {
+          distance: 'ALL',
+          style: 'ALL',
+        });
+        const baseGoldTradeoff = eventEval.goldTradeoff;
+        const ownedPowerOverridesRng =
+          baseGoldTradeoff.isRng &&
+          !baseGoldTradeoff.worthDespiteRng &&
+          rarity === 'SSR' &&
+          baseGoldTradeoff.bestGoldMetaScore >= 84 &&
+          powerAtMlb >= 175;
+        const goldTradeoff = ownedPowerOverridesRng
+          ? {
+              ...baseGoldTradeoff,
+              worthDespiteRng: true,
+              verdictLabel: `RNG · Poder + Gold ${baseGoldTradeoff.bestGoldTier} Compensam`,
+              verdictNote: `${baseGoldTradeoff.bestGoldSkillName} (Tier ${baseGoldTradeoff.bestGoldTier}) vem por RNG, mas combinada aos atributos da carta (MLB ${powerAtMlb} pts) ainda vale o investimento.`,
+            }
+          : baseGoldTradeoff;
+
         const usage = cardTeamTrialsUsage.get(c.cardId) || { count: 0, umas: [] };
         const metaInfo = metaCardInfoMap.get(c.cardId);
         const isScenarioLink = scenario?.linkCardId === c.cardId;
@@ -2123,6 +2482,15 @@ export class RecommendationEngine {
           if (isScenarioLink) priorityScore += 18;
           if (needsLeveling) priorityScore += Math.max(14, Math.round(levelGain * 0.85));
           if (lb < 4) priorityScore += Math.round(uncapDelta * 0.42);
+          if (goldTradeoff.hasGold) {
+            if (!goldTradeoff.isRng) {
+              priorityScore += goldTradeoff.bestGoldMetaScore >= 90 ? 8 : 4;
+            } else if (goldTradeoff.worthDespiteRng) {
+              priorityScore += goldTradeoff.bestGoldMetaScore >= 96 ? 5 : 2;
+            } else if (goldTradeoff.bestGoldMetaScore < 84) {
+              priorityScore -= 4;
+            }
+          }
           if (rarity === 'SSR') priorityScore += 12;
           else if (rarity === 'SR') priorityScore += 6;
           else priorityScore -= 25;
@@ -2151,7 +2519,11 @@ export class RecommendationEngine {
             `No ${nextTargetLb === 4 ? 'MLB' : `${nextTargetLb}LB`} ganha ${statJumps.join(', ')}.`
           );
         }
-        if (skillAnalysis?.bestSkill) {
+        if (goldTradeoff.worthDespiteRng && goldTradeoff.bestGoldSkillName) {
+          reasons.push(
+            `Gold Skill ${goldTradeoff.bestGoldSkillName} (Tier ${goldTradeoff.bestGoldTier}) depende de RNG, mas o teto e status ainda compensam priorizar.`
+          );
+        } else if (skillAnalysis?.bestSkill) {
           reasons.push(
             `Melhor skill: ${skillAnalysis.bestSkill.skillName} (Tier ${skillAnalysis.bestSkill.tier}).`
           );
@@ -2178,6 +2550,8 @@ export class RecommendationEngine {
           powerAtMlb,
           statJumps,
           bestSkill: skillAnalysis?.bestSkill || null,
+          bestGoldSkill: skillAnalysis?.bestGoldSkill || null,
+          goldTradeoff,
           avgSkillScore: skillAnalysis?.avgSkillScore || 0,
           teamTrialsUsageCount: usage.count,
           teamTrialsUmas: usage.umas,
@@ -2218,6 +2592,25 @@ export class RecommendationEngine {
           distance: ownedUmas.length > 0 ? primaryDist : 'ALL',
           style: ownedUmas.length > 0 ? primaryStyle : 'ALL',
         });
+        const eventEval = this.evaluateCardEventsAndEnergy(card, 4, {
+          distance: 'ALL',
+          style: 'ALL',
+        });
+        const baseGoldTradeoff = eventEval.goldTradeoff;
+        const targetPowerOverridesRng =
+          baseGoldTradeoff.isRng &&
+          !baseGoldTradeoff.worthDespiteRng &&
+          card.rarity === 'SSR' &&
+          baseGoldTradeoff.bestGoldMetaScore >= 84 &&
+          powerAtMLB >= 175;
+        const goldTradeoff = targetPowerOverridesRng
+          ? {
+              ...baseGoldTradeoff,
+              worthDespiteRng: true,
+              verdictLabel: `RNG · Poder + Gold ${baseGoldTradeoff.bestGoldTier} Compensam`,
+              verdictNote: `${baseGoldTradeoff.bestGoldSkillName} (Tier ${baseGoldTradeoff.bestGoldTier}) depende de RNG, mas seu teto + poder de treino (MLB ${powerAtMLB} pts) ainda fazem valer a pena buscar.`,
+            }
+          : baseGoldTradeoff;
 
         const cov = typeCoverage[card.cardType] || { count: 0, mlbCount: 0, ssrCount: 0, bestPower: 0 };
         const metaInfo = metaCardInfoMap.get(card.id);
@@ -2237,12 +2630,29 @@ export class RecommendationEngine {
           cov.bestPower < powerAt3LB;
         if (needsStamina) gapBonus += 20;
 
+        let goldAcquireBonus = 0;
+        if (goldTradeoff.hasGold) {
+          if (!goldTradeoff.isRng) {
+            goldAcquireBonus =
+              goldTradeoff.bestGoldMetaScore >= 96
+                ? 12
+                : goldTradeoff.bestGoldMetaScore >= 88
+                  ? 8
+                  : 4;
+          } else if (goldTradeoff.worthDespiteRng) {
+            goldAcquireBonus = goldTradeoff.bestGoldMetaScore >= 96 ? 6 : 3;
+          } else if (goldTradeoff.bestGoldMetaScore < 84) {
+            goldAcquireBonus = -5;
+          }
+        }
+
         let acquireScore =
           Math.round(powerAtMLB * 0.26) +
           Math.round(powerAt0LB * 0.14) +
           Math.round((skillAnalysisAll?.avgSkillScore || 0) * 0.4) +
           Math.round((skillAnalysisAccount?.avgSkillScore || 0) * 0.25) +
           gapBonus +
+          goldAcquireBonus +
           metaDivisionsCount * 12 +
           (isScenarioLink ? 24 : 0) +
           (card.rarity === 'SSR' ? 14 : 6);
@@ -2277,7 +2687,21 @@ export class RecommendationEngine {
             'Reforça Stamina para suas cavalinhas de Medium/Long no inventário.'
           );
         }
-        if (skillAnalysisAll?.bestSkill) {
+        if (goldTradeoff.hasGold) {
+          if (goldTradeoff.worthDespiteRng) {
+            reasons.push(
+              `Gold Skill ${goldTradeoff.bestGoldSkillName} (Tier ${goldTradeoff.bestGoldTier}) vem por RNG, mas o teto da skill e os atributos colocam a carta na balança.`
+            );
+          } else if (goldTradeoff.isRng) {
+            reasons.push(
+              `Gold Skill ${goldTradeoff.bestGoldSkillName} (${goldTradeoff.bestGoldTier || 'B'}) depende de RNG nos eventos.`
+            );
+          } else {
+            reasons.push(
+              `Entrega Gold Skill ${goldTradeoff.bestGoldSkillName} (Tier ${goldTradeoff.bestGoldTier}) garantida nos eventos.`
+            );
+          }
+        } else if (skillAnalysisAll?.bestSkill) {
           reasons.push(
             `Entrega ${skillAnalysisAll.bestSkill.skillName} (Tier ${skillAnalysisAll.bestSkill.tier}).`
           );
@@ -2297,6 +2721,8 @@ export class RecommendationEngine {
           powerAt3LB,
           powerAtMLB,
           bestSkill: skillAnalysisAll?.bestSkill || null,
+          bestGoldSkill: skillAnalysisAll?.bestGoldSkill || null,
+          goldTradeoff,
           avgSkillScore: skillAnalysisAll?.avgSkillScore || 0,
           metaDivisionsCount,
           isScenarioLink,

@@ -6,10 +6,20 @@
     "Long": { "Speed": 0.9, "Stamina": 1.0, "Power": 0.6, "Guts": 0.5, "Wisdom": 0.6 }
   },
   "cardWeightMultipliers": {
-    "friendshipBonus": 1.2,
-    "specialtyRate": 1.5,
-    "trainingBonus": 1.4,
-    "initialStatGauge": 0.8,
-    "hintLevelBonus": 0.6
+    "friendshipBonus": 1.35,
+    "specialtyRate": 0.85,
+    "trainingBonus": 2.2,
+    "moodEffect": 0.48,
+    "initialStatGauge": 0.65,
+    "hintLevelBonus": 4.2,
+    "raceBonus": 1.5,
+    "fanBonus": 0.35,
+    "skillPointBonus": 9.0,
+    "statBonusPerPoint": 15.0,
+    "energyCostReduction": 0.85,
+    "failureProtection": 0.5,
+    "eventRecovery": 0.28,
+    "eventEffectiveness": 0.22,
+    "witFriendshipRecovery": 1.5
   }
 }

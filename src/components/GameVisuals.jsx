@@ -913,6 +913,12 @@ export function SupportCardDropdown({ value, onChange, ownedCards, allCards }) {
                           </span>
                         )}
                       </div>
+                      <SupportCardStatsStrip
+                        master={c}
+                        uncapLevel={lb ?? 4}
+                        variant="inline"
+                        className="mt-1"
+                      />
                     </div>
                   </button>
                 );
@@ -924,3 +930,261 @@ export function SupportCardDropdown({ value, onChange, ownedCards, allCards }) {
     </div>
   );
 }
+
+export function SupportCardStatsStrip({
+  master = null,
+  stats = null,
+  uncapLevel = 4,
+  powerScore = null,
+  variant = 'chips',
+  className = '',
+}) {
+  const lbKey = String(Math.max(0, Math.min(4, Number(uncapLevel ?? 4) || 0)));
+  const lbStats =
+    stats ||
+    master?.effectsByLB?.[lbKey] ||
+    master?.effectsByLB?.['4'] ||
+    master?.effectsByLB?.['0'] ||
+    {};
+
+  const friend = Number(lbStats.friendshipBonus) || 0;
+  const prio = Number(lbStats.specialtyRate) || 0;
+  const train = Number(lbStats.trainingBonus) || 0;
+  const mood = Number(lbStats.moodEffect) || 0;
+  const gauge = Number(lbStats.initialStatGauge) || 0;
+  const hint = Number(lbStats.hintLevelBonus) || 0;
+  const race = Number(lbStats.raceBonus) || 0;
+  const fan = Number(lbStats.fanBonus) || 0;
+  const sp = Number(lbStats.skillPointBonus) || 0;
+  const energyRed = Number(lbStats.energyCostReduction) || 0;
+  const eventRec = Number(lbStats.eventRecovery) || 0;
+  const failProt = Number(lbStats.failureProtection) || 0;
+  const witRec = Number(lbStats.witFriendshipRecovery) || 0;
+  const statBonusEntries = Object.entries(lbStats.statBonus || {}).filter(
+    ([, val]) => (Number(val) || 0) > 0
+  );
+
+  if (variant === 'grid') {
+    const cells = [
+      {
+        label: 'FRIEND',
+        value: `+${friend}%`,
+        active: friend > 0,
+        cls: 'text-[#E02E78] dark:text-pink-400',
+      },
+      {
+        label: 'PRIO',
+        value: `${prio}`,
+        active: prio > 0,
+        cls: 'text-[#0284C7] dark:text-sky-400',
+      },
+      {
+        label: 'TRAIN',
+        value: `+${train}%`,
+        active: train > 0,
+        cls: 'text-amber-700 dark:text-amber-300',
+      },
+      {
+        label: 'MOOD',
+        value: `+${mood}%`,
+        active: mood > 0,
+        cls: 'text-fuchsia-700 dark:text-fuchsia-300',
+      },
+      {
+        label: 'GAUGE',
+        value: `${gauge}`,
+        active: gauge > 0,
+        cls: 'text-teal-700 dark:text-teal-300',
+      },
+      {
+        label: 'HINT',
+        value: `+${hint}`,
+        active: hint > 0,
+        cls: 'text-indigo-700 dark:text-indigo-300',
+      },
+      {
+        label: 'RACE',
+        value: `+${race}%`,
+        active: race > 0,
+        cls: 'text-emerald-700 dark:text-emerald-300',
+      },
+      {
+        label: 'FAN',
+        value: `+${fan}%`,
+        active: fan > 0,
+        cls: 'text-orange-700 dark:text-orange-300',
+      },
+    ];
+
+    return (
+      <div className={`space-y-1.5 ${className}`}>
+        <div className="grid grid-cols-4 gap-1.5 text-center">
+          {cells.map((cell) => (
+            <div key={cell.label} className="uma-subpanel py-1 px-1">
+              <div className="text-[9px] text-[#6E7C73] dark:text-[#8BA093] font-bold">
+                {cell.label}
+              </div>
+              <div
+                className={`text-[11px] font-black tabular-nums ${
+                  cell.active ? cell.cls : 'text-[#9AA69E] dark:text-[#63786C]'
+                }`}
+              >
+                {cell.value}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {(statBonusEntries.length > 0 ||
+          sp > 0 ||
+          energyRed > 0 ||
+          eventRec > 0 ||
+          failProt > 0 ||
+          witRec > 0 ||
+          powerScore !== null) && (
+          <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold tabular-nums">
+            {powerScore !== null && (
+              <span className="px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-500/35 font-black">
+                Poder {powerScore} pts
+              </span>
+            )}
+            {statBonusEntries.map(([st, val]) => (
+              <span
+                key={st}
+                className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/45 text-[#157A3F] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/35"
+              >
+                +{val} {st === 'Wisdom' ? 'Wit' : st}
+              </span>
+            ))}
+            {sp > 0 && (
+              <span className="px-1.5 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/45 text-[#0369A1] dark:text-sky-300 border border-sky-200 dark:border-sky-500/35">
+                +{sp} SP
+              </span>
+            )}
+            {energyRed > 0 && (
+              <span className="px-1.5 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/45 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-500/35">
+                Custo -{energyRed}%
+              </span>
+            )}
+            {eventRec > 0 && (
+              <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/45 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-500/35">
+                Recup +{eventRec}%
+              </span>
+            )}
+            {failProt > 0 && (
+              <span className="px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/45 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-500/35">
+                Falha -{failProt}%
+              </span>
+            )}
+            {witRec > 0 && (
+              <span className="px-1.5 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-950/45 text-cyan-800 dark:text-cyan-200 border border-cyan-200 dark:border-cyan-500/35">
+                Wit +{witRec}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (variant === 'inline') {
+    return (
+      <div
+        className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-bold tabular-nums ${className}`}
+      >
+        <span className={friend > 0 ? 'text-[#B91C5C] dark:text-pink-300' : 'text-[#8A968E] dark:text-[#6D8275]'}>
+          Friend {friend}%
+        </span>
+        <span className={prio > 0 ? 'text-[#0369A1] dark:text-sky-300' : 'text-[#8A968E] dark:text-[#6D8275]'}>
+          Prio {prio}
+        </span>
+        <span className={train > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-[#8A968E] dark:text-[#6D8275]'}>
+          Train {train}%
+        </span>
+        {mood > 0 && <span className="text-fuchsia-700 dark:text-fuchsia-300">Mood {mood}%</span>}
+        {gauge > 0 && <span className="text-teal-700 dark:text-teal-300">Gauge {gauge}</span>}
+        {hint > 0 && <span className="text-indigo-700 dark:text-indigo-300">Hint +{hint}</span>}
+        {race > 0 && <span className="text-emerald-700 dark:text-emerald-300">Race {race}%</span>}
+        {fan > 0 && <span className="text-orange-700 dark:text-orange-300">Fan {fan}%</span>}
+        {sp > 0 && <span className="text-sky-700 dark:text-sky-300">SP +{sp}</span>}
+        {statBonusEntries.length > 0 && (
+          <span className="text-[#157A3F] dark:text-emerald-300">
+            {statBonusEntries.map(([st, v]) => `+${v} ${st === 'Wisdom' ? 'Wit' : st}`).join(' ')}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  // variant === 'chips'
+  return (
+    <div className={`flex flex-wrap items-center gap-1 text-[10px] font-bold tabular-nums ${className}`}>
+      <span
+        className={`px-1.5 py-0.5 rounded-md border ${
+          friend > 0
+            ? 'bg-pink-50 dark:bg-pink-950/45 text-[#B91C5C] dark:text-pink-200 border-pink-200 dark:border-pink-500/35'
+            : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#8A968E] dark:text-[#6D8275] border-[#DCE4D7] dark:border-[#2A3C33]'
+        }`}
+      >
+        Friend {friend}%
+      </span>
+      <span
+        className={`px-1.5 py-0.5 rounded-md border ${
+          prio > 0
+            ? 'bg-sky-50 dark:bg-sky-950/45 text-[#0369A1] dark:text-sky-200 border-sky-200 dark:border-sky-500/35'
+            : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#8A968E] dark:text-[#6D8275] border-[#DCE4D7] dark:border-[#2A3C33]'
+        }`}
+      >
+        Prio {prio}
+      </span>
+      <span
+        className={`px-1.5 py-0.5 rounded-md border ${
+          train > 0
+            ? 'bg-amber-50 dark:bg-amber-950/45 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-500/35'
+            : 'bg-[#FAF9F4] dark:bg-[#1B2922] text-[#8A968E] dark:text-[#6D8275] border-[#DCE4D7] dark:border-[#2A3C33]'
+        }`}
+      >
+        Train {train}%
+      </span>
+      {mood > 0 && (
+        <span className="px-1.5 py-0.5 rounded-md border bg-fuchsia-50 dark:bg-fuchsia-950/45 text-fuchsia-800 dark:text-fuchsia-200 border-fuchsia-200 dark:border-fuchsia-500/35">
+          Mood {mood}%
+        </span>
+      )}
+      {gauge > 0 && (
+        <span className="px-1.5 py-0.5 rounded-md border bg-teal-50 dark:bg-teal-950/45 text-teal-800 dark:text-teal-200 border-teal-200 dark:border-teal-500/35">
+          Gauge {gauge}
+        </span>
+      )}
+      {hint > 0 && (
+        <span className="px-1.5 py-0.5 rounded-md border bg-indigo-50 dark:bg-indigo-950/45 text-indigo-800 dark:text-indigo-200 border-indigo-200 dark:border-indigo-500/35">
+          Hint +{hint}
+        </span>
+      )}
+      {race > 0 && (
+        <span className="px-1.5 py-0.5 rounded-md border bg-emerald-50 dark:bg-emerald-950/45 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-500/35">
+          Race {race}%
+        </span>
+      )}
+      {fan > 0 && (
+        <span className="px-1.5 py-0.5 rounded-md border bg-orange-50 dark:bg-orange-950/45 text-orange-800 dark:text-orange-200 border-orange-200 dark:border-orange-500/35">
+          Fan {fan}%
+        </span>
+      )}
+      {sp > 0 && (
+        <span className="px-1.5 py-0.5 rounded-md border bg-cyan-50 dark:bg-cyan-950/45 text-cyan-800 dark:text-cyan-200 border-cyan-200 dark:border-cyan-500/35">
+          SP +{sp}
+        </span>
+      )}
+      {statBonusEntries.map(([st, val]) => (
+        <span
+          key={st}
+          className="px-1.5 py-0.5 rounded-md border bg-[#EEF8F2] dark:bg-emerald-950/55 text-[#157A3F] dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40"
+        >
+          +{val} {st === 'Wisdom' ? 'Wit' : st}
+        </span>
+      ))}
+    </div>
+  );
+}
+

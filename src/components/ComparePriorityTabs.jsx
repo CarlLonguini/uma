@@ -24,6 +24,7 @@ import {
   SupportCardThumb,
   SupportTypeIcon,
   SupportCardDropdown,
+  SupportCardStatsStrip,
   getRarityBadgeClass,
 } from './GameVisuals';
 import SectionDrawer from './SectionDrawer';
@@ -93,6 +94,7 @@ export function CompareTab({
 
   const goldBadgeFor = (ev) => {
     const gs = ev?.goldSkillInfo;
+    const gt = ev?.goldTradeoff;
     if (!gs || gs.goldSkillStatus === 'none') return null;
     if (gs.goldSkillStatus === 'guaranteed') {
       return {
@@ -100,6 +102,14 @@ export function CompareTab({
         cls: 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-500/40',
         short: gs.hintLevelVaries ? 'Garantida (Hint ±)' : '100% Garantida',
         textCls: 'text-emerald-700 dark:text-emerald-300',
+      };
+    }
+    if (gt?.worthDespiteRng) {
+      return {
+        label: `RNG · ${gt.bestGoldSkillName || 'Gold'} (${gt.bestGoldTier || 'S'}) Compensa`,
+        cls: 'bg-amber-50 text-amber-900 border-amber-400 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-400/60',
+        short: `RNG · ${gt.bestGoldTier || 'S'} Compensa`,
+        textCls: 'text-amber-700 dark:text-amber-300',
       };
     }
     if (gs.goldSkillStatus === 'rng_chain_and_skill') {
@@ -131,12 +141,12 @@ export function CompareTab({
   });
 
   const evalA = engine.evaluateCardComplete(compareCard1, {
-    distance: distanceForPower,
+    distance: compareDistance,
     style: compareStyle,
     ownedCards,
   });
   const evalB = engine.evaluateCardComplete(compareCard2, {
-    distance: distanceForPower,
+    distance: compareDistance,
     style: compareStyle,
     ownedCards,
   });
@@ -166,7 +176,7 @@ export function CompareTab({
     : 0;
 
   const conditionRankedCards = engine.rankCardsByEventsAndCondition({
-    distance: distanceForPower,
+    distance: compareDistance,
     style: compareStyle,
     conditionFilter: eventConditionFilter,
     rarityFilter: eventRarityFilter,
@@ -443,6 +453,82 @@ export function CompareTab({
                   </div>
                 </div>
               </div>
+
+              {(() => {
+                const sA = evalA.powerBreakdown?.stats || {};
+                const sB = evalB.powerBreakdown?.stats || {};
+                const statBonusCount = (s) =>
+                  (s.statBonusEntries || []).reduce((acc, [, v]) => acc + (Number(v) || 0), 0);
+                const formatStatBonus = (s) =>
+                  (s.statBonusEntries || []).length > 0
+                    ? s.statBonusEntries.map(([st, v]) => `+${v} ${st === 'Wisdom' ? 'Wit' : st}`).join(' ')
+                    : '—';
+                const rows = [
+                  { label: 'Friendship', a: sA.friendshipBonus || 0, b: sB.friendshipBonus || 0, unit: '%' },
+                  { label: 'Special Prio', a: sA.specialtyRate || 0, b: sB.specialtyRate || 0, unit: '' },
+                  { label: 'Training Eff', a: sA.trainingBonus || 0, b: sB.trainingBonus || 0, unit: '%' },
+                  { label: 'Mood Effect', a: sA.moodEffect || 0, b: sB.moodEffect || 0, unit: '%' },
+                  { label: 'Gauge Inicial', a: sA.initialStatGauge || 0, b: sB.initialStatGauge || 0, unit: '' },
+                  { label: 'Hint Lv', a: sA.hintLevelBonus || 0, b: sB.hintLevelBonus || 0, prefix: '+' },
+                  { label: 'Race Bonus', a: sA.raceBonus || 0, b: sB.raceBonus || 0, unit: '%' },
+                  { label: 'Fan Bonus', a: sA.fanBonus || 0, b: sB.fanBonus || 0, unit: '%' },
+                  { label: 'SP Bonus', a: sA.skillPointBonus || 0, b: sB.skillPointBonus || 0, prefix: '+' },
+                  {
+                    label: 'Stat Bonus',
+                    a: statBonusCount(sA),
+                    b: statBonusCount(sB),
+                    displayA: formatStatBonus(sA),
+                    displayB: formatStatBonus(sB),
+                  },
+                ];
+
+                return (
+                  <div className="pt-2.5 border-t border-[#E3E9DE] dark:border-[#2D4036] space-y-2">
+                    <div className="text-[10px] font-extrabold uppercase text-[#5D6B62] dark:text-[#96A99D]">
+                      Comparativo Direto de Status da Carta (A vs B)
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
+                      {rows.map((row) => {
+                        const aWins = row.a > row.b;
+                        const bWins = row.b > row.a;
+                        const valA = row.displayA ?? `${row.prefix || ''}${row.a}${row.unit || ''}`;
+                        const valB = row.displayB ?? `${row.prefix || ''}${row.b}${row.unit || ''}`;
+                        return (
+                          <div
+                            key={row.label}
+                            className="uma-subpanel px-2.5 py-2 flex flex-col gap-0.5"
+                          >
+                            <span className="text-[10px] font-bold text-[#6E7C73] dark:text-[#8BA093] truncate">
+                              {row.label}
+                            </span>
+                            <div className="font-extrabold tabular-nums flex items-center gap-1 flex-wrap">
+                              <span
+                                className={
+                                  aWins
+                                    ? 'text-[#B91C5C] dark:text-pink-300 underline decoration-pink-400/60'
+                                    : 'text-[#47554D] dark:text-[#CBD7CE]'
+                                }
+                              >
+                                {valA}
+                              </span>
+                              <span className="text-[#9AA69E] dark:text-[#6D8275] text-[10px]">vs</span>
+                              <span
+                                className={
+                                  bWins
+                                    ? 'text-[#0369A1] dark:text-sky-300 underline decoration-sky-400/60'
+                                    : 'text-[#47554D] dark:text-[#CBD7CE]'
+                                }
+                              >
+                                {valB}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -531,7 +617,7 @@ export function CompareTab({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-4 gap-2 text-xs pt-2.5 border-t border-[#E3E9DE] dark:border-[#2D4036]">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs pt-2.5 border-t border-[#E3E9DE] dark:border-[#2D4036]">
                       <div>
                         <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Friendship</span>
                         <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
@@ -539,15 +625,63 @@ export function CompareTab({
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Specialty</span>
+                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Special Prio</span>
                         <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
                           {lbStats.specialtyRate || 0}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Training</span>
+                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Training Eff</span>
                         <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
                           {lbStats.trainingBonus || 0}%
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Mood Effect</span>
+                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                          {lbStats.moodEffect || 0}%
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Gauge Inicial</span>
+                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                          {lbStats.initialStatGauge || 0}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Hint Lv</span>
+                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                          +{lbStats.hintLevelBonus || 0}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Race Bonus</span>
+                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                          {lbStats.raceBonus || 0}%
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">Fan Bonus</span>
+                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                          {lbStats.fanBonus || 0}%
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[#6E7C73] dark:text-[#8BA093] font-bold block">
+                          Stat / SP Bonus
+                        </span>
+                        <span className="font-extrabold text-[#24302A] dark:text-[#F1F5F2] tabular-nums">
+                          {(() => {
+                            const entries = Object.entries(lbStats.statBonus || {}).filter(
+                              ([, val]) => (Number(val) || 0) > 0
+                            );
+                            const sp = Number(lbStats.skillPointBonus) || 0;
+                            const parts = entries.map(
+                              ([st, val]) => `+${val} ${st === 'Wisdom' ? 'Wit' : st}`
+                            );
+                            if (sp > 0) parts.push(`+${sp} SP`);
+                            return parts.length > 0 ? parts.join(' · ') : '—';
+                          })()}
                         </span>
                       </div>
                       <div>
@@ -592,6 +726,15 @@ export function CompareTab({
                           </span>
                         </div>
                       </div>
+
+                      {slot.cardEval.goldTradeoff?.worthDespiteRng && (
+                        <div className="px-2.5 py-2 rounded-xl bg-amber-50/85 dark:bg-amber-950/45 border border-amber-300 dark:border-amber-500/40 text-[11px] font-bold text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                          <Scale className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" />
+                          <span>
+                            Vale colocar na balança: {slot.cardEval.goldTradeoff.verdictNote}
+                          </span>
+                        </div>
+                      )}
 
                       <div className="grid grid-cols-3 gap-2 text-[11px] pt-2 border-t border-[#E3E9DE] dark:border-[#2D4036]">
                         <div>
@@ -1063,6 +1206,22 @@ export function CompareTab({
                               </span>
                             )}
                           </div>
+
+                          {ev.goldTradeoff?.worthDespiteRng && (
+                            <div className="text-[10px] font-bold text-amber-800 dark:text-amber-200 bg-amber-50/75 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 rounded-lg px-2 py-1">
+                              Balança: {ev.goldTradeoff.verdictNote}
+                            </div>
+                          )}
+
+                          {item.powerBreakdown?.stats && (
+                            <SupportCardStatsStrip
+                              master={item.master}
+                              stats={item.powerBreakdown.stats}
+                              uncapLevel={item.effectiveUncap}
+                              variant="chips"
+                              className="pt-0.5"
+                            />
+                          )}
                         </div>
                       </div>
 
@@ -1952,6 +2111,11 @@ export function PriorityTab({
                                 · Usada em {item.teamTrialsUsageCount} build(s)
                               </span>
                             )}
+                            {item.goldTradeoff?.worthDespiteRng && (
+                              <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-500/40">
+                                {item.goldTradeoff.verdictLabel}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1974,8 +2138,14 @@ export function PriorityTab({
                       </span>
                     </div>
 
+                    <SupportCardStatsStrip
+                      master={item.master}
+                      uncapLevel={item.lb}
+                      variant="chips"
+                    />
+
                     <div className="space-y-1">
-                      {item.reasons.slice(0, 3).map((reason, rIdx) => (
+                      {item.reasons.slice(0, 4).map((reason, rIdx) => (
                         <div
                           key={rIdx}
                           className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] flex items-start gap-1.5"
@@ -2158,8 +2328,21 @@ export function PriorityTab({
                               [{item.master.title}]
                             </div>
                           )}
-                          <div className="text-[11px] font-bold text-[#157A3F] dark:text-emerald-300 mt-0.5">
-                            {item.recommendedLbTarget}
+                          <div className="text-[11px] font-bold text-[#157A3F] dark:text-emerald-300 mt-0.5 flex flex-wrap items-center gap-1.5">
+                            <span>{item.recommendedLbTarget}</span>
+                            {item.goldTradeoff?.hasGold && (
+                              <span
+                                className={`text-[10px] font-black px-1.5 py-0.5 rounded border ${
+                                  !item.goldTradeoff.isRng
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-500/40'
+                                    : item.goldTradeoff.worthDespiteRng
+                                      ? 'bg-amber-50 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-500/40'
+                                      : 'bg-rose-50 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-500/40'
+                                }`}
+                              >
+                                {item.goldTradeoff.verdictLabel}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -2200,8 +2383,14 @@ export function PriorityTab({
                       </div>
                     </div>
 
+                    <SupportCardStatsStrip
+                      master={item.master}
+                      uncapLevel={4}
+                      variant="chips"
+                    />
+
                     <div className="space-y-1">
-                      {item.reasons.slice(0, 3).map((reason, rIdx) => (
+                      {item.reasons.slice(0, 4).map((reason, rIdx) => (
                         <div
                           key={rIdx}
                           className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] flex items-start gap-1.5"

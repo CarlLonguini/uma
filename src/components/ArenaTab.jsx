@@ -12,9 +12,14 @@ import {
   UmaAvatar,
   SupportCardThumb,
   SupportTypeIcon,
+  SupportCardStatsStrip,
   getAptitudeBadgeStyle,
 } from './GameVisuals';
 import SectionDrawer from './SectionDrawer';
+import {
+  getWhiteSparkName,
+  getWhiteSparkStars,
+} from '../engine/UmaMoeParentHelper';
 
 export default function ArenaTab({
   repo,
@@ -903,12 +908,129 @@ export default function ArenaTab({
                             Sparks neste Parent: {par.sparksToCarry}
                           </div>
 
+                          {par.savedParent && (
+                            <div className="text-[11px] bg-purple-100/80 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-500/40 text-purple-900 dark:text-purple-100 rounded-xl px-3 py-1.5 font-bold flex flex-wrap items-center gap-1.5">
+                              <span>
+                                Seu cadastro ({par.savedParent.source === 'friend' ? 'Empréstimo' : 'Meu Legado'}):
+                              </span>
+                              <span>
+                                {par.savedParent.blueSummaryLabel ||
+                                  `${par.savedParent.blueStars}★ ${par.savedParent.blueStat}`}{' '}
+                                ·{' '}
+                                {par.savedParent.pinkSummaryLabel ||
+                                  `${par.savedParent.pinkStars}★ ${par.savedParent.pinkAptitude}`}
+                              </span>
+                              {Array.isArray(par.savedParent.legacyOrigin) &&
+                                par.savedParent.legacyOrigin.length > 0 && (
+                                  <span className="text-[10px] font-semibold text-purple-700 dark:text-purple-300">
+                                    (Avós:{' '}
+                                    {par.savedParent.legacyOrigin
+                                      .map((g) => g.uma?.name)
+                                      .filter(Boolean)
+                                      .join(' + ')}
+                                    )
+                                  </span>
+                                )}
+                            </div>
+                          )}
+
                           <div className="text-[11px] text-[#47554D] dark:text-[#CBD7CE] leading-snug">
                             {par.reason}
                           </div>
                         </div>
                       ))}
                     </div>
+
+                    {selectedArenaSlot.guide.savedParentsMatch?.length > 0 && (
+                      <div className="bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-500/35 rounded-2xl p-3.5 space-y-2.5">
+                        <div className="text-xs font-extrabold text-purple-900 dark:text-purple-200">
+                          Seus Parentes Cadastrados Compatíveis (Inventário):
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {selectedArenaSlot.guide.savedParentsMatch.map((sp) => (
+                            <div
+                              key={sp.id}
+                              className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2A3C33] rounded-xl p-2.5 space-y-1.5"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <UmaAvatar master={sp.uma} size="xs" />
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                      {sp.uma.name}
+                                    </div>
+                                    <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                                      {sp.source === 'friend' ? 'Empréstimo' : 'Meu Legado'} · Afinidade +{sp.aff2ToTarget}
+                                      {sp.lineageAffinity?.grandparentBonus > 0
+                                        ? ` (+${sp.lineageAffinity.grandparentBonus} Avós)`
+                                        : ''}
+                                    </div>
+                                  </div>
+                                </div>
+                                <span className="text-[10px] font-black text-purple-700 dark:text-purple-300 shrink-0">
+                                  Score {sp.matchScore}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap gap-1 text-[10px] font-bold">
+                                <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 border border-sky-300 dark:border-sky-500/40 text-sky-800 dark:text-sky-200">
+                                  {sp.blueSummaryLabel || `${sp.blueStars}★ ${sp.blueStat}`}
+                                </span>
+                                <span className="px-1.5 py-0.5 rounded bg-pink-50 dark:bg-pink-950/50 border border-pink-300 dark:border-pink-500/40 text-pink-800 dark:text-pink-200">
+                                  {sp.pinkSummaryLabel || `${sp.pinkStars}★ ${sp.pinkAptitude}`}
+                                </span>
+                                <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-200">
+                                  {sp.uniqueStars}★ Única
+                                </span>
+                              </div>
+                              {Array.isArray(sp.legacyOrigin) && sp.legacyOrigin.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-1 text-[10px] text-purple-800 dark:text-purple-200 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#E3E9DE] dark:border-[#2D4036] rounded-lg px-2 py-1">
+                                  <span className="font-black uppercase text-[9px] text-purple-700 dark:text-purple-300 mr-0.5">
+                                    Avós:
+                                  </span>
+                                  {sp.legacyOrigin.map((gp, gpIdx) => (
+                                    <span key={`${gp.umaId}-${gpIdx}`} className="font-semibold">
+                                      {gpIdx > 0 ? '· ' : ''}
+                                      {gp.uma?.name || gp.umaId} ({gp.blueStars}★ {gp.blueStat}
+                                      {Array.isArray(gp.whiteSparks) && gp.whiteSparks.length > 0
+                                        ? ` · ${gp.whiteSparks.length} cinzas`
+                                        : ''}
+                                      )
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                              {Array.isArray(sp.whiteSparks) && sp.whiteSparks.length > 0 && (
+                                <div className="flex flex-wrap gap-1">
+                                  {sp.whiteSparks.map((ws) => {
+                                    const wsName = getWhiteSparkName(ws);
+                                    const wsStars = getWhiteSparkStars(ws);
+                                    if (!wsName) return null;
+                                    const matched = sp.matchedWhiteSparks?.includes(wsName);
+                                    const parts = [];
+                                    if (ws?.ownStars > 0) parts.push(`${ws.ownStars}★ Pai`);
+                                    if (ws?.gp1Stars > 0) parts.push(`${ws.gp1Stars}★ Avô 1`);
+                                    if (ws?.gp2Stars > 0) parts.push(`${ws.gp2Stars}★ Avô 2`);
+                                    return (
+                                      <span
+                                        key={wsName}
+                                        title={parts.length > 0 ? parts.join(' + ') : undefined}
+                                        className={`text-[9px] px-1.5 py-0.5 rounded border font-semibold ${
+                                          matched
+                                            ? 'bg-emerald-100 dark:bg-emerald-900/50 border-emerald-400 dark:border-emerald-500/50 text-emerald-900 dark:text-emerald-100'
+                                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D]'
+                                        }`}
+                                      >
+                                        <strong className="text-amber-600 dark:text-amber-300">{wsStars}★</strong> {wsName}
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     {selectedArenaSlot.guide.ownedBackupParents?.length > 0 && (
                       <div className="uma-subpanel p-3.5 space-y-2">
@@ -1653,6 +1775,12 @@ export default function ArenaTab({
                       )}
                     </div>
 
+                    <SupportCardStatsStrip
+                      master={mc.master}
+                      uncapLevel={4}
+                      variant="chips"
+                    />
+
                     <div className="flex flex-wrap gap-1">
                       {mc.divisions.map((d) => (
                         <span
@@ -1727,6 +1855,12 @@ export default function ArenaTab({
                         {cardItem.arenaCardScore} pts
                       </span>
                     </div>
+
+                    <SupportCardStatsStrip
+                      master={cardItem.master}
+                      uncapLevel={cardItem.uncapLevel}
+                      variant="chips"
+                    />
 
                     {cardItem.divisionsUsed.length > 0 ? (
                       <div className="flex flex-wrap gap-1">

@@ -4,12 +4,16 @@ import {
   UMA_MOE_PINK_FACTORS,
   UMA_MOE_SCENARIO_FACTORS,
   UMA_MOE_WHITE_SKILL_FACTORS,
+  buildAllWhiteSparkCatalog,
   buildUmaMoeDatabaseUrl,
+  computeParentLineageSummary,
+  getParentLineageAffinity,
   getUmaMoeBaseId,
   getUmaMoeCharacterId,
   getUmaMoePairAffinity,
   getUmaMoeSupportCardId,
   getUmaMoeUniqueFactorId,
+  normalizeWhiteSparksList,
   scoreUmaMoeParentPair,
 } from './UmaMoeParentHelper';
 import evolvedSkillsData from '../data/evolved_skills_data.json';
@@ -1077,6 +1081,9 @@ export function scoreCardSkillSynergy(
   goalMode = 'career'
 ) {
   const hints = card?.hints || [];
+  const goldSkills = card?.goldSkillInfo?.goldSkills || [];
+  const goldStatus = card?.goldSkillInfo?.goldSkillStatus || 'none';
+  const hintSet = new Set(hints);
   let synergy = 0;
   const matchedHints = [];
 
@@ -1096,10 +1103,45 @@ export function scoreCardSkillSynergy(
     }
   });
 
+  goldSkills.forEach((goldName) => {
+    if (!goldName || hintSet.has(goldName)) return;
+    const evaluated = evaluateSkillFit(goldName, {
+      distance,
+      style,
+      surface,
+      isGoldHint: true,
+      goalMode,
+    });
+    if (!evaluated) return;
+
+    let baseContrib = 10;
+    if (evaluated.fitScore >= 96) baseContrib = 28;
+    else if (evaluated.fitScore >= 88) baseContrib = 22;
+    else if (evaluated.fitScore >= 78) baseContrib = 16;
+
+    let reliability = 1.0;
+    if (goldStatus === 'guaranteed') {
+      reliability = 1.15;
+    } else if (goldStatus === 'rng_skill') {
+      reliability = evaluated.fitScore >= 94 ? 0.85 : 0.68;
+    } else if (goldStatus === 'rng_chain_and_skill') {
+      reliability = evaluated.fitScore >= 94 ? 0.72 : 0.55;
+    }
+
+    synergy += baseContrib * reliability;
+    if (evaluated.role !== 'Tática / Debuff') {
+      matchedHints.push({
+        ...evaluated,
+        isEventGold: true,
+        goldSkillStatus: goldStatus,
+      });
+    }
+  });
+
   matchedHints.sort((a, b) => b.fitScore - a.fitScore);
 
   return {
-    synergyScore: Math.min(Math.round(synergy), 140),
+    synergyScore: Math.min(Math.round(synergy), 145),
     matchedHints: matchedHints.slice(0, 5),
   };
 }
@@ -1235,10 +1277,13 @@ export function recommendSkillsForBuild({
     });
   });
 
-  // 4. Hints from the 6 cards in the deck
+  // 4. Hints and Event Gold Skills from the 6 cards in the deck
   (deckCards || []).forEach((deckItem) => {
     const card = deckItem.master;
     if (!card) return;
+    const hintSet = new Set(card.hints || []);
+    const goldStatus = card.goldSkillInfo?.goldSkillStatus || 'none';
+
     (card.hints || []).forEach((hintName) => {
       const fit = evaluateSkillFit(hintName, { distance, style, surface, goalMode });
       if (!fit) return;
@@ -1251,6 +1296,42 @@ export function recommendSkillsForBuild({
         sources: [card.name],
         unlocked: true,
         reason: withGoalNote(fit),
+      });
+    });
+
+    (card.goldSkillInfo?.goldSkills || []).forEach((goldName) => {
+      if (!goldName || hintSet.has(goldName)) return;
+      const fit = evaluateSkillFit(goldName, {
+        distance,
+        style,
+        surface,
+        isGoldHint: true,
+        goalMode,
+      });
+      if (!fit) return;
+      const rngAdj =
+        goldStatus === 'guaranteed'
+          ? 4
+          : goldStatus === 'rng_skill'
+            ? -2
+            : goldStatus === 'rng_chain_and_skill'
+              ? -5
+              : 0;
+      const goldNote =
+        goldStatus === 'guaranteed'
+          ? ' (Evento Gold garantido da carta.)'
+          : goldStatus === 'rng_skill' || goldStatus === 'rng_chain_and_skill'
+            ? ' (Evento Gold da carta · via RNG, alto valor quando ativa.)'
+            : '';
+      upsertSkill({
+        skillName: goldName,
+        role: fit.role,
+        isGold: true,
+        fitScore: fit.fitScore + rngAdj + (deckItem.isRental ? 2 : 0),
+        sourceType: 'card',
+        sources: [card.name],
+        unlocked: true,
+        reason: `${withGoalNote(fit)}${goldNote}`,
       });
     });
   });
@@ -1653,9 +1734,12 @@ export function getSkillTier(score) {
   return 'C';
 }
 
-export function evaluateSkillInMetaContext(skillName, { distance = 'ALL', style = 'ALL' } = {}) {
+export function evaluateSkillInMetaContext(
+  skillName,
+  { distance = 'ALL', style = 'ALL', isGoldHint = false } = {}
+) {
   if (!skillName || isNonSkillStatHint(skillName)) return null;
-  const meta = classifySkill(skillName, false);
+  const meta = classifySkill(skillName, isGoldHint);
 
   const distancesToCheck = distance === 'ALL' ? ['Sprint', 'Mile', 'Medium', 'Long'] : [distance];
   const stylesToCheck =
@@ -1670,7 +1754,7 @@ export function evaluateSkillInMetaContext(skillName, { distance = 'ALL', style 
         distance: d,
         style: st,
         surface: meta.surface || 'Turf',
-        isGoldHint: meta.isGold,
+        isGoldHint: meta.isGold || isGoldHint,
         isEvolvedHint: meta.isEvolved,
       });
       if (fit) {
@@ -1691,7 +1775,7 @@ export function evaluateSkillInMetaContext(skillName, { distance = 'ALL', style 
   return {
     skillName,
     role: meta.role,
-    isGold: meta.isGold,
+    isGold: meta.isGold || isGoldHint,
     isEvolved: meta.isEvolved,
     baseSkillName: meta.baseSkillName,
     evoDesc: meta.evoDesc,
@@ -1712,15 +1796,52 @@ export function evaluateSkillInMetaContext(skillName, { distance = 'ALL', style 
 export function analyzeCardBestSkills(card, { distance = 'ALL', style = 'ALL' } = {}) {
   if (!card) return null;
 
-  const uniqueHints = Array.from(new Set(card.hints || [])).filter(
+  const goldSkillNames = Array.from(new Set(card.goldSkillInfo?.goldSkills || [])).filter(
     (h) => h && !isNonSkillStatHint(h)
   );
+  const goldSkillSet = new Set(goldSkillNames);
+  const goldStatus = card.goldSkillInfo?.goldSkillStatus || 'none';
+
+  const uniqueHints = Array.from(
+    new Set([...(card.hints || []), ...goldSkillNames])
+  ).filter((h) => h && !isNonSkillStatHint(h));
 
   const evaluated = uniqueHints
-    .map((h) => evaluateSkillInMetaContext(h, { distance, style }))
+    .map((h) => {
+      const isEventGold = goldSkillSet.has(h);
+      const res = evaluateSkillInMetaContext(h, {
+        distance,
+        style,
+        isGoldHint: isEventGold,
+      });
+      if (!res) return null;
+      let effectiveScore = res.metaScore;
+      if (isEventGold && res.compatible) {
+        if (goldStatus === 'guaranteed') {
+          effectiveScore = res.metaScore + 4;
+        } else if (goldStatus === 'rng_skill') {
+          effectiveScore =
+            res.metaScore >= 94
+              ? Math.round(res.metaScore * 0.92)
+              : Math.round(res.metaScore * 0.84);
+        } else if (goldStatus === 'rng_chain_and_skill') {
+          effectiveScore =
+            res.metaScore >= 94
+              ? Math.round(res.metaScore * 0.83)
+              : Math.round(res.metaScore * 0.72);
+        }
+      }
+      return {
+        ...res,
+        isEventGold,
+        goldSkillStatus: isEventGold ? goldStatus : null,
+        effectiveScore,
+      };
+    })
     .filter(Boolean)
     .sort((a, b) => {
       if (a.compatible !== b.compatible) return a.compatible ? -1 : 1;
+      if (b.effectiveScore !== a.effectiveScore) return b.effectiveScore - a.effectiveScore;
       if (b.metaScore !== a.metaScore) return b.metaScore - a.metaScore;
       return a.skillName.localeCompare(b.skillName);
     });
@@ -1733,12 +1854,18 @@ export function analyzeCardBestSkills(card, { distance = 'ALL', style = 'ALL' } 
   }));
 
   const bestSkill = rankedSkills.find((s) => s.compatible) || rankedSkills[0] || null;
+  const bestGoldSkill =
+    rankedSkills.find((s) => s.isEventGold && s.compatible) ||
+    rankedSkills.find((s) => s.isEventGold) ||
+    null;
   const compatibleSkills = rankedSkills.filter((s) => s.compatible && s.role !== 'Tática / Debuff');
 
   const avgSkillScore =
     compatibleSkills.length > 0
       ? Math.round(
-          compatibleSkills.slice(0, 4).reduce((sum, s) => sum + s.metaScore, 0) /
+          compatibleSkills
+            .slice(0, 4)
+            .reduce((sum, s) => sum + (s.effectiveScore ?? s.metaScore), 0) /
             Math.min(compatibleSkills.length, 4)
         )
       : 0;
@@ -1746,6 +1873,7 @@ export function analyzeCardBestSkills(card, { distance = 'ALL', style = 'ALL' } 
   return {
     card,
     bestSkill,
+    bestGoldSkill,
     rankedSkills,
     compatibleCount: rankedSkills.filter((s) => s.compatible).length,
     totalSkills: rankedSkills.length,
@@ -1766,13 +1894,20 @@ export function compareMetaSkills({
   if (rarityFilter !== 'EVOLVED') {
     allCards.forEach((card) => {
       if (rarityFilter !== 'ALL' && card.rarity !== rarityFilter) return;
-      const hints = Array.from(new Set(card.hints || [])).filter(
+      const goldSkills = card.goldSkillInfo?.goldSkills || [];
+      const goldSet = new Set(goldSkills);
+      const hints = Array.from(new Set([...(card.hints || []), ...goldSkills])).filter(
         (h) => h && !isNonSkillStatHint(h)
       );
       hints.forEach((skillName) => {
+        const isEventGold = goldSet.has(skillName);
         let entry = skillMap.get(skillName);
         if (!entry) {
-          const evalMeta = evaluateSkillInMetaContext(skillName, { distance, style });
+          const evalMeta = evaluateSkillInMetaContext(skillName, {
+            distance,
+            style,
+            isGoldHint: isEventGold,
+          });
           if (!evalMeta || !evalMeta.compatible) return;
           entry = {
             ...evalMeta,
@@ -1789,6 +1924,8 @@ export function compareMetaSkills({
           rarity: card.rarity,
           cardType: card.cardType,
           owned: ownedCardIds.has(card.id),
+          isEventGold,
+          goldSkillStatus: isEventGold ? card.goldSkillInfo?.goldSkillStatus : null,
         });
         if (card.rarity in entry.rarityCounts) {
           entry.rarityCounts[card.rarity] += 1;
@@ -2405,6 +2542,7 @@ function buildCoreParentRecommendations({
   prioritySkills = [],
   allUmas = [],
   ownedUmas = [],
+  ownedParents = [],
   allCards = [],
   goalMode = 'career',
 }) {
@@ -2530,6 +2668,166 @@ function buildCoreParentRecommendations({
     return b.aff2ToTarget - a.aff2ToTarget;
   });
 
+  const ultByName = new Map(scoredUltimates.map((u) => [u.umaName, u]));
+  const bluePrimaryTarget =
+    blueSparkPlan?.factorLabel === 'Wit' ? 'Wisdom' : blueSparkPlan?.factorLabel;
+  const blueSecondaryTarget =
+    blueSparkPlan?.secondaryFactorLabel === 'Wit' ? 'Wisdom' : blueSparkPlan?.secondaryFactorLabel;
+  const urgentPinkTarget = pinkSparkPlan?.hasUrgentFix
+    ? pinkSparkPlan.items?.find((i) => i.urgent)?.categoryKey || null
+    : null;
+  const urgentPinkValue = urgentPinkTarget === 'surface' ? surface : urgentPinkTarget === 'style' ? style : distance;
+  const wantedWhiteSet = new Set(
+    (whiteSparkPlan?.skills || []).map((s) => String(s.name || '').toLowerCase())
+  );
+  const scenarioSparkLabel = String(whiteSparkPlan?.scenarioFactor?.label || '').toLowerCase();
+
+  const savedParentsMatch = (ownedParents || [])
+    .map((p) => {
+      const m = umaById.get(p?.umaId);
+      if (!m) return null;
+      const baseId = getUmaMoeBaseId(m);
+      if ((targetUmaMoeBaseId && baseId === targetUmaMoeBaseId) || m.name === uma.name) {
+        return null;
+      }
+
+      const lineage = computeParentLineageSummary(p);
+      const uniqueStars = Math.max(1, Math.min(3, Number(p.uniqueStars) || 3));
+      const lineageAffinity = getParentLineageAffinity(uma, m, p.legacyOrigin || []);
+      const aff2 = lineageAffinity.targetToParent;
+
+      const blueBreakdown = lineage.blueBreakdown || { [p.blueStat || 'Power']: p.blueStars || 9 };
+      const pinkBreakdown = lineage.pinkBreakdown || { [p.pinkAptitude || 'Mile']: p.pinkStars || 3 };
+
+      const primaryBlueQty = bluePrimaryTarget ? blueBreakdown[bluePrimaryTarget] || 0 : 0;
+      const secondaryBlueQty = blueSecondaryTarget ? blueBreakdown[blueSecondaryTarget] || 0 : 0;
+
+      let blueMatchType = 'neutral';
+      let blueScore = 8 * Math.min((lineage.totalBlueStars || 1) / 9, 1);
+      if (primaryBlueQty > 0) {
+        blueMatchType = 'primary';
+        blueScore = 36 * Math.min(primaryBlueQty / 9, 1.15) + secondaryBlueQty * 2;
+      } else if (secondaryBlueQty > 0) {
+        blueMatchType = 'secondary';
+        blueScore = 24 * Math.min(secondaryBlueQty / 9, 1.1);
+      }
+
+      const urgentPinkQty = pinkSparkPlan?.hasUrgentFix ? pinkBreakdown[urgentPinkValue] || 0 : 0;
+      const distPinkQty = pinkBreakdown[distance] || 0;
+      const stylePinkQty = pinkBreakdown[style] || 0;
+      const surfacePinkQty = pinkBreakdown[surface] || 0;
+
+      let pinkMatchType = 'neutral';
+      let pinkScore = 4 * Math.min((lineage.totalPinkStars || 1) / 3, 2);
+      if (urgentPinkQty > 0) {
+        pinkMatchType = 'urgent';
+        pinkScore = 34 * Math.min(urgentPinkQty / 3, 2.2);
+      } else if (distPinkQty > 0) {
+        pinkMatchType = 'distance';
+        pinkScore = 24 * Math.min(distPinkQty / 3, 2.2);
+      } else if (stylePinkQty > 0) {
+        pinkMatchType = 'style';
+        pinkScore = 16 * Math.min(stylePinkQty / 3, 2);
+      } else if (surfacePinkQty > 0) {
+        pinkMatchType = 'surface';
+        pinkScore = 12 * Math.min(surfacePinkQty / 3, 2);
+      }
+
+      const whiteSparks =
+        lineage.combinedWhiteSparks && lineage.combinedWhiteSparks.length > 0
+          ? lineage.combinedWhiteSparks
+          : normalizeWhiteSparksList(p.whiteSparks, 36, 9);
+      const matchedWhiteSparks = whiteSparks
+        .filter((ws) => {
+          const norm = ws.name.toLowerCase();
+          return (
+            wantedWhiteSet.has(norm) ||
+            (scenarioSparkLabel && norm.includes(scenarioSparkLabel)) ||
+            norm === 'ura finale'
+          );
+        })
+        .map((ws) => ws.name);
+      const matchedStarWeight = whiteSparks
+        .filter((ws) => matchedWhiteSparks.includes(ws.name))
+        .reduce((acc, ws) => acc + 6 + Math.min(9, ws.stars) * 1.4, 0);
+      const whiteScore =
+        Math.min(38, matchedStarWeight) + Math.min(12, whiteSparks.length * 1.2);
+
+      const ultMatch = ultByName.get(m.name);
+      const ultScore = ultMatch ? Math.round(ultMatch.metaScore * 0.25) : 0;
+      const ownSourceBonus = p.source !== 'friend' ? 5 : 0;
+      const gpAffinityBonus = Math.min(35, Math.round(lineageAffinity.grandparentBonus * 0.22));
+
+      const matchScore = Math.round(
+        blueScore +
+          pinkScore +
+          whiteScore +
+          ultScore +
+          aff2 * 0.85 +
+          gpAffinityBonus +
+          uniqueStars * 2 +
+          ownSourceBonus
+      );
+
+      const legacyOrigin = lineage.activeGrandparents
+        .map((gp) => {
+          const gpMaster = umaById.get(gp.umaId);
+          return gpMaster
+            ? {
+                ...gp,
+                whiteSparks: normalizeWhiteSparksList(gp.whiteSparks, 24, 3),
+                uma: gpMaster,
+              }
+            : null;
+        })
+        .filter(Boolean);
+
+      return {
+        id: p.id,
+        uma: m,
+        umaId: m.id,
+        umaMoeId: getUmaMoeCharacterId(m),
+        umaMoeBaseId: baseId,
+        source: p.source === 'friend' ? 'friend' : 'owned',
+        blueStat: lineage.primaryBlueStat,
+        blueStars: lineage.totalBlueStars,
+        blueBreakdown,
+        blueSummaryLabel: lineage.blueSummaryLabel,
+        pinkAptitude: lineage.primaryPinkAptitude,
+        pinkStars: lineage.totalPinkStars,
+        pinkBreakdown,
+        pinkSummaryLabel: lineage.pinkSummaryLabel,
+        uniqueStars,
+        legacyOrigin,
+        ownWhiteSparks: lineage.ownWhiteSparks,
+        whiteBreakdown: lineage.whiteBreakdown,
+        whiteSparks,
+        matchedWhiteSparks,
+        blueMatchType,
+        pinkMatchType,
+        note: p.note || '',
+        aff2ToTarget: aff2,
+        lineageAffinity,
+        uniqueSkillName: m.uniqueSkillName || 'Skill Única',
+        hasRecommendedUlt: Boolean(ultMatch),
+        matchScore,
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+      if (b.aff2ToTarget !== a.aff2ToTarget) return b.aff2ToTarget - a.aff2ToTarget;
+      return b.blueStars - a.blueStars;
+    })
+    .slice(0, 8);
+
+  const bestSavedByUmaName = new Map();
+  savedParentsMatch.forEach((sp) => {
+    if (!bestSavedByUmaName.has(sp.uma.name)) {
+      bestSavedByUmaName.set(sp.uma.name, sp);
+    }
+  });
+
   const inheritedUltimates = [];
   const usedUltNames = new Set();
   scoredUltimates.forEach((u) => {
@@ -2541,7 +2839,9 @@ function buildCoreParentRecommendations({
 
   const primaryParents = [];
   const pickedParentNames = new Set([uma.name]);
-  const ownedTopUlt = inheritedUltimates.find((u) => u.ownedByUser);
+  const ownedTopUlt = inheritedUltimates.find(
+    (u) => u.ownedByUser || bestSavedByUmaName.get(u.umaName)?.source === 'owned'
+  );
   const topUltimatesOrdered = ownedTopUlt
     ? [ownedTopUlt, ...inheritedUltimates.filter((u) => u.umaId !== ownedTopUlt.umaId)]
     : inheritedUltimates;
@@ -2549,15 +2849,21 @@ function buildCoreParentRecommendations({
   topUltimatesOrdered.forEach((ult) => {
     if (primaryParents.length >= 2 || pickedParentNames.has(ult.umaName)) return;
     pickedParentNames.add(ult.umaName);
+    const savedParent = bestSavedByUmaName.get(ult.umaName) || null;
+    const isOwnedOrSavedOwn = ult.ownedByUser || savedParent?.source === 'owned';
     const isSlot1 = primaryParents.length === 0;
     primaryParents.push({
       slotLabel: isSlot1
-        ? ult.ownedByUser
+        ? isOwnedOrSavedOwn
           ? 'Parent 1 (Seu Inventário)'
-          : 'Parent 1 (Empréstimo / Meta)'
-        : ult.ownedByUser
+          : savedParent
+            ? 'Parent 1 (Salvo p/ Empréstimo)'
+            : 'Parent 1 (Empréstimo / Meta)'
+        : isOwnedOrSavedOwn
           ? 'Parent 2 (Seu Inventário)'
-          : 'Parent 2 (Empréstimo via uma.moe)',
+          : savedParent
+            ? 'Parent 2 (Salvo p/ Empréstimo)'
+            : 'Parent 2 (Empréstimo via uma.moe)',
       uma: ult.umaMaster,
       umaId: ult.umaId,
       umaMoeId: ult.umaMoeId,
@@ -2565,7 +2871,8 @@ function buildCoreParentRecommendations({
       uniqueSparkId: ult.uniqueSparkId,
       aff2ToTarget: ult.aff2ToTarget,
       priority: ult.priority,
-      owned: ult.ownedByUser,
+      owned: isOwnedOrSavedOwn,
+      savedParent,
       ownedInstance: ult.ownedInstance,
       uniqueSkillName: ult.uniqueSkillName,
       roleLabel: ult.role,
@@ -2665,6 +2972,7 @@ function buildCoreParentRecommendations({
     parents: primaryParents,
     alternativeParents,
     ownedBackupParents,
+    savedParentsMatch,
     inheritedUltimates: inheritedUltimates.slice(0, 4),
     pairAffinity,
     rentalCardName: rentalCardMaster?.name || null,
@@ -2692,6 +3000,7 @@ export function buildTeamTrialsUmaGuide({
   prioritySkills = [],
   allUmas = [],
   ownedUmas = [],
+  ownedParents = [],
   allCards = [],
 }) {
   if (!uma) return null;
@@ -2707,6 +3016,7 @@ export function buildTeamTrialsUmaGuide({
     prioritySkills,
     allUmas,
     ownedUmas,
+    ownedParents,
     allCards,
     goalMode: 'team_trials',
   });
@@ -2718,6 +3028,7 @@ export function buildTeamTrialsUmaGuide({
     whiteSparkPlan,
     parents: primaryParents,
     ownedBackupParents,
+    savedParentsMatch,
     inheritedUltimates,
     pairAffinity,
     combinedDatabaseUrl,
@@ -2807,6 +3118,7 @@ export function buildTeamTrialsUmaGuide({
     actionSteps,
     parents: primaryParents,
     ownedBackupParents,
+    savedParentsMatch,
     pairAffinity,
     combinedDatabaseUrl,
     sparkPlan: {
@@ -2816,6 +3128,25 @@ export function buildTeamTrialsUmaGuide({
     },
     inheritedUltimates,
   };
+}
+
+export function getAllWhiteSparksCatalog(repo) {
+  const allUmas = repo?.getAllUmas ? repo.getAllUmas() : [];
+  const allCards = repo?.getAllSupportCards ? repo.getAllSupportCards() : [];
+  const extraWhiteSkills = Object.entries(SKILL_OVERRIDES)
+    .filter(([name]) => !GOLD_SKILLS.has(name))
+    .map(([name, info]) => ({
+      name,
+      role: info?.role || null,
+    }));
+  const catalog = buildAllWhiteSparkCatalog(allUmas, allCards, extraWhiteSkills, GOLD_SKILLS);
+  return catalog.map((item) => {
+    const override = SKILL_OVERRIDES[item.name];
+    return {
+      ...item,
+      role: item.role || override?.role || null,
+    };
+  });
 }
 
 

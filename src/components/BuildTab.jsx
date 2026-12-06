@@ -16,6 +16,7 @@ import {
   UmaDropdown,
   UmaStarStatsBar,
   UmaAptitudesPanel,
+  SupportCardStatsStrip,
   getAptitudeBadgeStyle,
 } from './GameVisuals';
 import UmaMoeParentsPanel from './UmaMoeParentsPanel';
@@ -27,6 +28,7 @@ export default function BuildTab({
   analyzeUmaForRace,
   ownedUmas,
   ownedCards,
+  ownedParents = [],
   allMasterUmas,
   allScenarios,
   buildParams,
@@ -75,6 +77,7 @@ export default function BuildTab({
   const effectiveInventory = {
     ownedUmas: targetOwned ? ownedUmas : [...ownedUmas, effectiveInstance],
     ownedCards,
+    ownedParents,
   };
 
   const strategyDefs = [
@@ -732,9 +735,27 @@ export default function BuildTab({
                   <div className="text-xs text-amber-900 dark:text-amber-100 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-500/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2 font-medium">
                     <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                     <span>
-                      Você possui {activeDeck.ownedCardsUsed} carta(s) no inventário para preencher
-                      os 5 slots próprios. Adicione mais cartas na aba Meu Inventário para
-                      desbloquear mais combinações de deck.
+                      Você possui {activeDeck.ownedCardsUsed} carta(s) elegível(is) no inventário
+                      para preencher os 5 slots próprios. Adicione mais cartas na aba Meu Inventário
+                      para desbloquear mais combinações de deck.
+                      {activeDeck.excludedOwnCharCards?.length > 0 && (
+                        <>
+                          {' '}
+                          (Regra do jogo: {activeDeck.excludedOwnCharCards.join(', ')} não pode ser
+                          usada treinando {targetMaster.name}.)
+                        </>
+                      )}
+                    </span>
+                  </div>
+                )}
+
+                {activeDeck.ownedCardsUsed >= 5 && activeDeck.excludedOwnCharCards?.length > 0 && (
+                  <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] uma-subpanel px-3 py-2 flex items-center gap-2 font-medium">
+                    <AlertCircle className="w-3.5 h-3.5 text-[#0284C7] dark:text-sky-400 shrink-0" />
+                    <span>
+                      Regra do jogo aplicada: {activeDeck.excludedOwnCharCards.join(', ')} foi
+                      ignorada porque {targetMaster.name} não pode equipar carta da própria
+                      personagem.
                     </span>
                   </div>
                 )}
@@ -742,6 +763,12 @@ export default function BuildTab({
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {activeDeck.recommendedDeck.map((item, i) => {
                     const cardMaster = repo.getSupportCard(item.cardId);
+                    const lbKey = String(item.uncapLevel ?? (item.isRental ? 4 : 0));
+                    const cardStats =
+                      item.cardStats ||
+                      cardMaster?.effectsByLB?.[lbKey] ||
+                      cardMaster?.effectsByLB?.['4'] ||
+                      {};
                     return (
                       <div
                         key={`${item.cardId}-${i}`}
@@ -777,27 +804,53 @@ export default function BuildTab({
                             <div className="font-extrabold text-sm text-[#24302A] dark:text-[#F1F5F2] truncate">
                               {cardMaster?.name || item.cardId}
                             </div>
-                            <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5 flex items-center gap-1.5">
-                              {cardMaster?.cardType && (
-                                <SupportTypeIcon type={cardMaster.cardType} size="2xs" />
-                              )}
-                              <span>
-                                {cardMaster?.cardType} · {cardMaster?.rarity}
+                            <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5 flex items-center justify-between gap-1.5">
+                              <span className="flex items-center gap-1.5 min-w-0">
+                                {cardMaster?.cardType && (
+                                  <SupportTypeIcon type={cardMaster.cardType} size="2xs" />
+                                )}
+                                <span className="truncate">
+                                  {cardMaster?.cardType} · {cardMaster?.rarity}
+                                </span>
                               </span>
+                              {item.trainingScore > 0 && (
+                                <span className="text-[10px] font-black text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
+                                  {item.trainingScore} pts
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
 
-                        {item.matchedHints && item.matchedHints.length > 0 && (
-                          <div className="flex flex-wrap gap-1 pt-1.5 border-t border-[#E6ECE2] dark:border-[#26362E]">
-                            {item.matchedHints.slice(0, 3).map((hint) => (
+                        <SupportCardStatsStrip
+                          master={cardMaster}
+                          stats={cardStats}
+                          uncapLevel={item.uncapLevel ?? (item.isRental ? 4 : 0)}
+                          variant="chips"
+                          className="pt-1.5 border-t border-[#E6ECE2] dark:border-[#26362E]"
+                        />
+
+                        {(item.matchedHints?.length > 0 || item.goldTradeoff?.worthDespiteRng) && (
+                          <div className="flex flex-wrap gap-1 pt-1 border-t border-[#E6ECE2] dark:border-[#26362E]">
+                            {item.goldTradeoff?.worthDespiteRng && (
                               <span
-                                key={hint}
-                                className="text-[10px] bg-white dark:bg-[#15201B] text-[#47554D] dark:text-[#CBD7CE] border border-[#DCE4D7] dark:border-[#2A3C33] px-1.5 py-0.5 rounded-md font-semibold truncate max-w-full"
+                                title={item.goldTradeoff.verdictNote}
+                                className="text-[10px] bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-500/40 px-1.5 py-0.5 rounded-md font-bold truncate max-w-full"
                               >
-                                {hint}
+                                ★ {item.goldTradeoff.bestGoldSkillName} (RNG · Compensa)
                               </span>
-                            ))}
+                            )}
+                            {(item.matchedHints || [])
+                              .filter((hint) => hint !== item.goldTradeoff?.bestGoldSkillName)
+                              .slice(0, item.goldTradeoff?.worthDespiteRng ? 2 : 3)
+                              .map((hint) => (
+                                <span
+                                  key={hint}
+                                  className="text-[10px] bg-white dark:bg-[#15201B] text-[#47554D] dark:text-[#CBD7CE] border border-[#DCE4D7] dark:border-[#2A3C33] px-1.5 py-0.5 rounded-md font-semibold truncate max-w-full"
+                                >
+                                  {hint}
+                                </span>
+                              ))}
                           </div>
                         )}
                       </div>

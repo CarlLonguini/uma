@@ -9,7 +9,14 @@ import {
   AlertCircle,
   CheckCircle2,
   Trash2,
+  Sparkles,
+  Plus,
 } from 'lucide-react';
+import { getAllWhiteSparksCatalog } from '../engine/SkillRecommender';
+import {
+  computeParentLineageSummary,
+  normalizeWhiteSparksList,
+} from '../engine/UmaMoeParentHelper';
 import {
   UmaAvatar,
   SupportCardThumb,
@@ -17,15 +24,37 @@ import {
   UmaStarStatsBar,
   UmaAptitudesPanel,
   UmaAwakeningSkillsList,
+  SupportCardStatsStrip,
   getSupportCardLevel,
   getRarityBadgeClass,
 } from './GameVisuals';
+
+const PARENT_BLUE_STATS = ['Speed', 'Stamina', 'Power', 'Guts', 'Wisdom'];
+const PARENT_PINK_APTITUDES = [
+  { id: 'Turf', label: 'Turf' },
+  { id: 'Dirt', label: 'Dirt' },
+  { id: 'Sprint', label: 'Sprint' },
+  { id: 'Mile', label: 'Mile' },
+  { id: 'Medium', label: 'Medium' },
+  { id: 'Long', label: 'Long' },
+  { id: 'FrontRunner', label: 'Front Runner' },
+  { id: 'PaceChaser', label: 'Pace Chaser' },
+  { id: 'LateBloomer', label: 'Late Surger' },
+  { id: 'EndRunner', label: 'End Closer' },
+];
+
+const WHITE_CATEGORY_LABELS = {
+  skill: 'Skill',
+  scenario: 'Cenário',
+  race: 'Corrida G1',
+};
 
 export default function InventoryModals({
   repo,
   engine,
   ownedUmas,
   ownedCards,
+  ownedParents = [],
   ownedUmaIdSet,
   ownedCardIdSet,
   allMasterUmas,
@@ -115,6 +144,10 @@ export default function InventoryModals({
   importMode,
   setImportMode,
   handleConfirmImport,
+  // Parent Modal
+  parentModalState,
+  setParentModalState,
+  handleSaveParent,
   // Clear Inventory Modal
   isClearInventoryModalOpen,
   setIsClearInventoryModalOpen,
@@ -122,6 +155,20 @@ export default function InventoryModals({
   setClearInventoryScope,
   handleConfirmClearInventory,
 }) {
+  const [customWhiteSpark, setCustomWhiteSpark] = React.useState('');
+  const [whiteSparkSearch, setWhiteSparkSearch] = React.useState('');
+  const [whiteSparkCategory, setWhiteSparkCategory] = React.useState('ALL');
+  const [defaultWhiteSparkStars, setDefaultWhiteSparkStars] = React.useState(2);
+  const [whiteSparkTarget, setWhiteSparkTarget] = React.useState('own');
+  const [activeGrandparentPicker, setActiveGrandparentPicker] = React.useState(null);
+  const [grandparentSearch, setGrandparentSearch] = React.useState('');
+  const whiteSparkSectionRef = React.useRef(null);
+
+  const allWhiteSparkCatalog = React.useMemo(
+    () => getAllWhiteSparksCatalog(repo),
+    [repo]
+  );
+
   return (
     <>
       {/* MODAL: ADICIONAR ITEM AO INVENTÁRIO */}
@@ -570,6 +617,12 @@ export default function InventoryModals({
                                   </span>
                                 )}
                               </div>
+                              <SupportCardStatsStrip
+                                master={c}
+                                uncapLevel={isSelected ? (cfgUncap ?? addUncap) : addUncap}
+                                variant="inline"
+                                className="mt-1"
+                              />
                             </div>
                           </button>
                         );
@@ -871,32 +924,13 @@ export default function InventoryModals({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-2 text-center">
-                    <div className="uma-subpanel p-2">
-                      <div className="text-[9px] text-[#6E7C73] dark:text-[#8BA093] font-bold">FRIEND</div>
-                      <div className="text-xs font-black text-[#E02E78] dark:text-pink-400 tabular-nums">
-                        +{lbStats.friendshipBonus || 0}%
-                      </div>
-                    </div>
-                    <div className="uma-subpanel p-2">
-                      <div className="text-[9px] text-[#6E7C73] dark:text-[#8BA093] font-bold">SPEC</div>
-                      <div className="text-xs font-black text-sky-700 dark:text-sky-300 tabular-nums">
-                        {lbStats.specialtyRate || 0}
-                      </div>
-                    </div>
-                    <div className="uma-subpanel p-2">
-                      <div className="text-[9px] text-[#6E7C73] dark:text-[#8BA093] font-bold">TRAIN</div>
-                      <div className="text-xs font-black text-amber-700 dark:text-amber-300 tabular-nums">
-                        +{lbStats.trainingBonus || 0}%
-                      </div>
-                    </div>
-                    <div className="uma-subpanel p-2">
-                      <div className="text-[9px] text-[#6E7C73] dark:text-[#8BA093] font-bold">POWER</div>
-                      <div className="text-xs font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
-                        {previewPower}
-                      </div>
-                    </div>
-                  </div>
+                  <SupportCardStatsStrip
+                    master={editingCardMaster}
+                    stats={lbStats}
+                    uncapLevel={editingCard.uncapLevel}
+                    powerScore={previewPower}
+                    variant="grid"
+                  />
                 </div>
 
                 <button
@@ -1297,7 +1331,7 @@ export default function InventoryModals({
 
             {transferTab === 'export' ? (
               <div className="space-y-4 overflow-y-auto pr-1">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-3">
                   <div className="uma-subpanel p-3.5">
                     <div className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
                       Cavalinhas no Backup
@@ -1312,6 +1346,14 @@ export default function InventoryModals({
                     </div>
                     <div className="text-2xl font-black text-[#0284C7] dark:text-sky-400 mt-0.5 tabular-nums">
                       {ownedCards.length}
+                    </div>
+                  </div>
+                  <div className="uma-subpanel p-3.5">
+                    <div className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                      Parentes no Backup
+                    </div>
+                    <div className="text-2xl font-black text-purple-600 dark:text-purple-400 mt-0.5 tabular-nums">
+                      {ownedParents.length}
                     </div>
                   </div>
                 </div>
@@ -1405,7 +1447,7 @@ export default function InventoryModals({
                     value={importText}
                     onChange={(e) => setImportText(e.target.value)}
                     rows={6}
-                    placeholder='{"app": "UmaOptima", "version": 1, "umas": [...], "cards": [...]}'
+                    placeholder='{"app": "UmaOptima", "version": 1, "umas": [...], "cards": [...], "parents": [...]}'
                     className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl p-3 text-[11px] font-mono text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-[#0284C7] resize-none"
                   />
                 </div>
@@ -1423,14 +1465,20 @@ export default function InventoryModals({
                       <div className="flex items-center gap-2 text-xs font-bold text-emerald-900 dark:text-emerald-200">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                         <span>
-                          Backup válido: {parsedImportPreview.umas.length} cavalinhas e{' '}
-                          {parsedImportPreview.cards.length} cartas
+                          Backup válido: {parsedImportPreview.umas.length} cavalinhas,{' '}
+                          {parsedImportPreview.cards.length} cartas e{' '}
+                          {(parsedImportPreview.parents || []).length} parentes
                         </span>
                       </div>
-                      {parsedImportPreview.skippedUmas + parsedImportPreview.skippedCards > 0 && (
+                      {parsedImportPreview.skippedUmas +
+                        parsedImportPreview.skippedCards +
+                        (parsedImportPreview.skippedParents || 0) >
+                        0 && (
                         <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-200">
-                          {parsedImportPreview.skippedUmas + parsedImportPreview.skippedCards} IDs
-                          desconhecidos serão ignorados
+                          {parsedImportPreview.skippedUmas +
+                            parsedImportPreview.skippedCards +
+                            (parsedImportPreview.skippedParents || 0)}{' '}
+                          IDs desconhecidos serão ignorados
                         </span>
                       )}
                     </div>
@@ -1528,7 +1576,7 @@ export default function InventoryModals({
             <div className="space-y-2">
               <button
                 type="button"
-                disabled={ownedUmas.length === 0 && ownedCards.length === 0}
+                disabled={ownedUmas.length === 0 && ownedCards.length === 0 && ownedParents.length === 0}
                 onClick={() => setClearInventoryScope('all')}
                 className={`w-full p-3 rounded-xl border text-left transition-colors ${
                   clearInventoryScope === 'all'
@@ -1536,10 +1584,10 @@ export default function InventoryModals({
                     : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
                 }`}
               >
-                <div className="text-xs font-bold flex items-center justify-between">
-                  <span>Limpar Tudo (Cavalinhas e Cartas)</span>
-                  <span className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
-                    {ownedUmas.length} Umas · {ownedCards.length} Cartas
+                <div className="text-xs font-bold flex items-center justify-between gap-2">
+                  <span>Limpar Tudo (Umas, Cartas e Parentes)</span>
+                  <span className="text-[11px] font-bold text-rose-700 dark:text-rose-300 shrink-0">
+                    {ownedUmas.length} Umas · {ownedCards.length} Cartas · {ownedParents.length} Parentes
                   </span>
                 </div>
                 <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5">
@@ -1566,7 +1614,7 @@ export default function InventoryModals({
                   </span>
                 </div>
                 <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5">
-                  Remove todas as Umas e mantém suas cartas de suporte.
+                  Remove todas as Umas e mantém suas cartas e parentes.
                 </div>
               </button>
 
@@ -1589,7 +1637,30 @@ export default function InventoryModals({
                   </span>
                 </div>
                 <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5">
-                  Remove todas as cartas e mantém suas cavalinhas.
+                  Remove todas as cartas e mantém suas cavalinhas e parentes.
+                </div>
+              </button>
+
+              <button
+                type="button"
+                disabled={ownedParents.length === 0}
+                onClick={() => setClearInventoryScope('parents')}
+                className={`w-full p-3 rounded-xl border text-left transition-colors ${
+                  ownedParents.length === 0
+                    ? 'bg-[#F3F4EF] dark:bg-[#17231D] border-[#E3E7DF] dark:border-[#28382F] text-[#9AA69E] dark:text-[#6D8275] cursor-not-allowed'
+                    : clearInventoryScope === 'parents'
+                      ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-500 text-[#24302A] dark:text-[#F1F5F2]'
+                      : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                }`}
+              >
+                <div className="text-xs font-bold flex items-center justify-between">
+                  <span>Apenas Cavalinhas de Parentes</span>
+                  <span className="text-[11px] font-bold text-purple-700 dark:text-purple-400">
+                    {ownedParents.length} Parentes
+                  </span>
+                </div>
+                <div className="text-[11px] text-[#5D6B62] dark:text-[#96A99D] mt-0.5">
+                  Remove todos os parentes cadastrados e mantém Umas e cartas.
                 </div>
               </button>
             </div>
@@ -1621,6 +1692,1147 @@ export default function InventoryModals({
           </div>
         </div>
       )}
+
+      {/* MODAL: CADASTRAR / EDITAR CAVALINHA DE PARENTE */}
+      {parentModalState &&
+        (() => {
+          const draft = parentModalState.draft;
+          const selectedMaster = repo.getUma(draft.umaId);
+          const q = (parentModalState.search || '').trim().toLowerCase();
+          const sortedUmas = [...allMasterUmas].sort((a, b) => {
+            const aOwned = ownedUmaIdSet.has(a.id) ? 0 : 1;
+            const bOwned = ownedUmaIdSet.has(b.id) ? 0 : 1;
+            if (aOwned !== bOwned) return aOwned - bOwned;
+            return a.name.localeCompare(b.name);
+          });
+          const filteredParentUmas = q
+            ? sortedUmas.filter(
+                (u) =>
+                  u.name.toLowerCase().includes(q) ||
+                  (u.title || '').toLowerCase().includes(q) ||
+                  (u.uniqueSkillName || '').toLowerCase().includes(q)
+              )
+            : sortedUmas;
+
+          const legacyOrigin = Array.isArray(draft.legacyOrigin)
+            ? [draft.legacyOrigin[0] || null, draft.legacyOrigin[1] || null]
+            : [null, null];
+          const hasGrandparents = Boolean(legacyOrigin[0]?.umaId || legacyOrigin[1]?.umaId);
+          const lineageSummary = computeParentLineageSummary({
+            ...draft,
+            legacyOrigin,
+          });
+
+          const gp0Master = legacyOrigin[0]?.umaId ? repo.getUma(legacyOrigin[0].umaId) : null;
+          const gp1Master = legacyOrigin[1]?.umaId ? repo.getUma(legacyOrigin[1].umaId) : null;
+
+          const effectiveWhiteTarget =
+            whiteSparkTarget === 'gp0' && gp0Master
+              ? 'gp0'
+              : whiteSparkTarget === 'gp1' && gp1Master
+                ? 'gp1'
+                : 'own';
+
+          const ownWhiteList = lineageSummary.ownWhiteSparks;
+          const gp0WhiteList = lineageSummary.gpWhiteSparks[0] || [];
+          const gp1WhiteList = lineageSummary.gpWhiteSparks[1] || [];
+
+          const activeWhiteList =
+            effectiveWhiteTarget === 'gp0'
+              ? gp0WhiteList
+              : effectiveWhiteTarget === 'gp1'
+                ? gp1WhiteList
+                : ownWhiteList;
+
+          const activeTargetMaster =
+            effectiveWhiteTarget === 'gp0'
+              ? gp0Master
+              : effectiveWhiteTarget === 'gp1'
+                ? gp1Master
+                : selectedMaster;
+
+          const activeTargetLabel =
+            effectiveWhiteTarget === 'gp0'
+              ? `Avô 1 (${gp0Master?.name || 'Legacy 1'})`
+              : effectiveWhiteTarget === 'gp1'
+                ? `Avô 2 (${gp1Master?.name || 'Legacy 2'})`
+                : `Cavalinha (${selectedMaster?.name || 'Parent'})`;
+
+          const selectedWhiteMap = new Map(
+            activeWhiteList.map((ws) => [ws.name.toLowerCase(), ws])
+          );
+
+          const umaKitSkillNames = new Set();
+          if (activeTargetMaster) {
+            (activeTargetMaster.innateSkills || []).forEach((sk) => {
+              const n = typeof sk === 'string' ? sk : sk?.skillName;
+              if (n) umaKitSkillNames.add(String(n).trim().toLowerCase());
+            });
+            (activeTargetMaster.awakeningSkills || []).forEach((sk) => {
+              if (sk?.skillName && !sk.isGold) {
+                umaKitSkillNames.add(String(sk.skillName).trim().toLowerCase());
+              }
+            });
+          }
+
+          const whiteQuery = whiteSparkSearch.trim().toLowerCase();
+          const filteredWhiteCatalog = allWhiteSparkCatalog.filter((item) => {
+            if (whiteSparkCategory === 'uma') {
+              if (!umaKitSkillNames.has(item.name.toLowerCase())) return false;
+            } else if (whiteSparkCategory !== 'ALL' && item.category !== whiteSparkCategory) {
+              return false;
+            }
+            if (!whiteQuery) return true;
+            return (
+              item.name.toLowerCase().includes(whiteQuery) ||
+              (item.role || '').toLowerCase().includes(whiteQuery)
+            );
+          });
+
+          const skillCount = allWhiteSparkCatalog.filter((i) => i.category === 'skill').length;
+          const scenarioCount = allWhiteSparkCatalog.filter((i) => i.category === 'scenario').length;
+          const raceCount = allWhiteSparkCatalog.filter((i) => i.category === 'race').length;
+
+          const closeParentModal = () => {
+            setCustomWhiteSpark('');
+            setWhiteSparkSearch('');
+            setWhiteSparkCategory('ALL');
+            setWhiteSparkTarget('own');
+            setActiveGrandparentPicker(null);
+            setGrandparentSearch('');
+            setParentModalState(null);
+          };
+
+          const updateDraft = (patch) => {
+            setParentModalState((prev) =>
+              prev ? { ...prev, draft: { ...prev.draft, ...patch } } : prev
+            );
+          };
+
+          const updateGrandparentSlot = (slotIdx, nextSlotValue) => {
+            const nextLegacy = [...legacyOrigin];
+            nextLegacy[slotIdx] = nextSlotValue;
+            const willHaveGrandparents = Boolean(nextLegacy[0]?.umaId || nextLegacy[1]?.umaId);
+            const curOwnBlueStars = Number(draft.ownBlueStars ?? draft.blueStars ?? 3);
+            const curOwnPinkStars = Number(draft.ownPinkStars ?? draft.pinkStars ?? 3);
+            if (!nextSlotValue && whiteSparkTarget === `gp${slotIdx}`) {
+              setWhiteSparkTarget('own');
+            }
+            updateDraft({
+              legacyOrigin: nextLegacy,
+              ownBlueStars: willHaveGrandparents ? Math.min(3, Math.max(1, curOwnBlueStars)) : curOwnBlueStars,
+              ownPinkStars: willHaveGrandparents ? Math.min(3, Math.max(1, curOwnPinkStars)) : curOwnPinkStars,
+            });
+          };
+
+          const selectGrandparentUma = (slotIdx, umaMaster) => {
+            const existing = legacyOrigin[slotIdx];
+            updateGrandparentSlot(slotIdx, {
+              umaId: umaMaster.id,
+              blueStat: existing?.blueStat || draft.ownBlueStat || 'Power',
+              blueStars: existing?.blueStars || 3,
+              pinkAptitude: existing?.pinkAptitude || draft.ownPinkAptitude || 'Mile',
+              pinkStars: existing?.pinkStars || 2,
+              uniqueStars: existing?.uniqueStars || 2,
+              whiteSparks: normalizeWhiteSparksList(existing?.whiteSparks, 24, 3),
+            });
+            setActiveGrandparentPicker(null);
+            setGrandparentSearch('');
+          };
+
+          const setTargetWhiteSparks = (nextList) => {
+            const cleaned = normalizeWhiteSparksList(nextList, 24, 3);
+            if (effectiveWhiteTarget === 'gp0' && legacyOrigin[0]) {
+              const nextLegacy = [...legacyOrigin];
+              nextLegacy[0] = { ...legacyOrigin[0], whiteSparks: cleaned };
+              updateDraft({ legacyOrigin: nextLegacy });
+            } else if (effectiveWhiteTarget === 'gp1' && legacyOrigin[1]) {
+              const nextLegacy = [...legacyOrigin];
+              nextLegacy[1] = { ...legacyOrigin[1], whiteSparks: cleaned };
+              updateDraft({ legacyOrigin: nextLegacy });
+            } else {
+              updateDraft({ ownWhiteSparks: cleaned });
+            }
+          };
+
+          const focusWhiteSparkTarget = (targetKey) => {
+            setWhiteSparkTarget(targetKey);
+            setWhiteSparkCategory('ALL');
+            if (whiteSparkSectionRef.current) {
+              whiteSparkSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          };
+
+          const toggleWhiteSpark = (sparkName) => {
+            const clean = String(sparkName || '').trim();
+            if (!clean) return;
+            const key = clean.toLowerCase();
+            if (selectedWhiteMap.has(key)) {
+              setTargetWhiteSparks(activeWhiteList.filter((w) => w.name.toLowerCase() !== key));
+            } else if (activeWhiteList.length < 24) {
+              setTargetWhiteSparks([
+                ...activeWhiteList,
+                { name: clean, stars: defaultWhiteSparkStars },
+              ]);
+            }
+          };
+
+          const setWhiteSparkStars = (sparkName, stars) => {
+            const key = String(sparkName || '').toLowerCase();
+            setTargetWhiteSparks(
+              activeWhiteList.map((w) => (w.name.toLowerCase() === key ? { ...w, stars } : w))
+            );
+          };
+
+          const handleAddCustomWhiteSpark = () => {
+            const clean = customWhiteSpark.trim();
+            if (!clean) return;
+            const key = clean.toLowerCase();
+            if (!selectedWhiteMap.has(key) && activeWhiteList.length < 24) {
+              setTargetWhiteSparks([
+                ...activeWhiteList,
+                { name: clean, stars: defaultWhiteSparkStars },
+              ]);
+            }
+            setCustomWhiteSpark('');
+          };
+
+          const gpSearchQ = grandparentSearch.trim().toLowerCase();
+          const eligibleGrandparentUmas = sortedUmas.filter((u) => {
+            if (selectedMaster && u.name === selectedMaster.name) return false;
+            if (!gpSearchQ) return true;
+            return (
+              u.name.toLowerCase().includes(gpSearchQ) ||
+              (u.title || '').toLowerCase().includes(gpSearchQ) ||
+              (u.uniqueSkillName || '').toLowerCase().includes(gpSearchQ)
+            );
+          });
+
+          const ownBlueStarsVal = hasGrandparents
+            ? Math.min(3, Math.max(1, Number(draft.ownBlueStars ?? draft.blueStars) || 3))
+            : Math.min(9, Math.max(1, Number(draft.ownBlueStars ?? draft.blueStars) || 3));
+          const ownPinkStarsVal = hasGrandparents
+            ? Math.min(3, Math.max(1, Number(draft.ownPinkStars ?? draft.pinkStars) || 3))
+            : Math.min(9, Math.max(1, Number(draft.ownPinkStars ?? draft.pinkStars) || 3));
+
+          return (
+            <div className="fixed inset-0 bg-[#1B241E]/45 dark:bg-black/70 backdrop-blur-sm flex justify-center items-center p-4 z-50">
+              <div className="bg-white dark:bg-[#15201B] border-2 border-[#D4DDD0] dark:border-[#2E4238] rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col p-5 space-y-4 shadow-2xl">
+                <div className="flex justify-between items-start gap-3 border-b border-[#E5EBE1] dark:border-[#26362E] pb-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {selectedMaster ? (
+                      <UmaAvatar master={selectedMaster} size="sm" />
+                    ) : (
+                      <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-500/35 text-purple-600 dark:text-purple-400">
+                        <Sparkles className="w-5 h-5" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="font-extrabold text-lg text-[#24302A] dark:text-[#F1F5F2] truncate">
+                        {parentModalState.mode === 'edit'
+                          ? 'Editar Cavalinha de Parente'
+                          : 'Cadastrar Cavalinha de Parente'}
+                      </h3>
+                      <p className="text-xs text-[#5D6B62] dark:text-[#96A99D] truncate">
+                        {selectedMaster
+                          ? `${selectedMaster.name}${selectedMaster.title ? ` [${selectedMaster.title}]` : ''}${selectedMaster.uniqueSkillName ? ` · Ult: ${selectedMaster.uniqueSkillName}` : ''}`
+                          : 'Selecione a Uma, configure seus Sparks, Legacy Origin (avós) e White Sparks.'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeParentModal}
+                    className="p-1.5 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#5D6B62] dark:text-[#96A99D] hover:text-[#24302A] dark:hover:text-[#F1F5F2]"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto space-y-4 pr-1">
+                  {/* Origem */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => updateDraft({ source: 'owned' })}
+                      className={`p-2.5 rounded-xl border text-left transition-colors ${
+                        draft.source !== 'friend'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/45 border-emerald-400 dark:border-emerald-500/60 text-emerald-950 dark:text-emerald-100'
+                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D]'
+                      }`}
+                    >
+                      <div className="text-xs font-extrabold">Meu Legado (Próprio)</div>
+                      <div className="text-[11px] opacity-85">Uma treinada na sua conta</div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateDraft({ source: 'friend' })}
+                      className={`p-2.5 rounded-xl border text-left transition-colors ${
+                        draft.source === 'friend'
+                          ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-400 dark:border-purple-500/60 text-purple-950 dark:text-purple-100'
+                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D]'
+                      }`}
+                    >
+                      <div className="text-xs font-extrabold">Empréstimo (Friend)</div>
+                      <div className="text-[11px] opacity-85">Parente emprestado de amigo/uma.moe</div>
+                    </button>
+                  </div>
+
+                  {/* Seleção da Cavalinha Principal */}
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block">
+                      Cavalinha do Parente ({filteredParentUmas.length})
+                    </label>
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2.5" />
+                      <input
+                        type="text"
+                        value={parentModalState.search || ''}
+                        onChange={(e) =>
+                          setParentModalState((prev) =>
+                            prev ? { ...prev, search: e.target.value } : prev
+                          )
+                        }
+                        placeholder="Buscar cavalinha por nome, título ou skill..."
+                        className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-7 py-2 text-xs text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                      />
+                      {parentModalState.search && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setParentModalState((prev) => (prev ? { ...prev, search: '' } : prev))
+                          }
+                          className="absolute right-2.5 top-2.5 text-[#7A8880] dark:text-[#8BA093]"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+                      {filteredParentUmas.map((u) => {
+                        const selected = draft.umaId === u.id;
+                        const isOwned = ownedUmaIdSet.has(u.id);
+                        return (
+                          <button
+                            key={u.id}
+                            type="button"
+                            onClick={() => updateDraft({ umaId: u.id })}
+                            className={`w-full px-2.5 py-2 rounded-xl border flex items-center gap-2.5 text-left transition-colors ${
+                              selected
+                                ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-500'
+                                : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-[#A8B6A2] dark:hover:border-[#4B6859]'
+                            }`}
+                          >
+                            <UmaAvatar master={u} size="xs" />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-bold text-xs text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                  {u.name}
+                                </span>
+                                {isOwned && (
+                                  <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 shrink-0">
+                                    · No inventário
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                                {u.title ? `[${u.title}]` : ''}
+                                {u.uniqueSkillName ? ` · Ult: ${u.uniqueSkillName}` : ''}
+                              </div>
+                            </div>
+                            {selected && (
+                              <Check className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Sparks da Cavalinha Principal */}
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                        Sparks desta Cavalinha ({selectedMaster?.name || 'Parent'})
+                      </span>
+                      <span className="text-[11px] font-semibold text-purple-700 dark:text-purple-300">
+                        {hasGrandparents
+                          ? 'Individual da Uma (1★–3★) + soma dos Avós abaixo'
+                          : 'Escolha 1★–3★ e adicione os Avós abaixo, ou informe o total (até 9★)'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="uma-subpanel p-3 space-y-2">
+                        <label className="text-[11px] font-bold text-sky-800 dark:text-sky-300 uppercase block">
+                          Blue Spark (Atributo da Uma)
+                        </label>
+                        <div className="flex flex-wrap gap-1">
+                          {PARENT_BLUE_STATS.map((stat) => (
+                            <button
+                              key={stat}
+                              type="button"
+                              onClick={() => updateDraft({ ownBlueStat: stat, blueStat: stat })}
+                              className={`px-2 py-1 rounded-lg border text-[11px] font-bold transition-colors ${
+                                (draft.ownBlueStat || draft.blueStat) === stat
+                                  ? 'bg-[#0284C7] border-[#075985] text-white'
+                                  : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE]'
+                              }`}
+                            >
+                              {stat}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-1.5 pt-1">
+                          {hasGrandparents ? (
+                            [1, 2, 3].map((n) => (
+                              <button
+                                key={n}
+                                type="button"
+                                onClick={() => updateDraft({ ownBlueStars: n, blueStars: n })}
+                                className={`flex-1 py-1.5 rounded-lg border text-xs font-black transition-colors ${
+                                  ownBlueStarsVal === n
+                                    ? 'bg-[#0284C7] border-[#075985] text-white'
+                                    : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE]'
+                                }`}
+                              >
+                                {n}★
+                              </button>
+                            ))
+                          ) : (
+                            <>
+                              <select
+                                value={ownBlueStarsVal}
+                                onChange={(e) => {
+                                  const v = Number(e.target.value) || 3;
+                                  updateDraft({ ownBlueStars: v, blueStars: v });
+                                }}
+                                className="flex-1 bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                              >
+                                {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                                  <option key={n} value={n}>
+                                    {n}★ Blue Spark
+                                  </option>
+                                ))}
+                              </select>
+                              {[3, 6, 9].map((preset) => (
+                                <button
+                                  key={preset}
+                                  type="button"
+                                  onClick={() => updateDraft({ ownBlueStars: preset, blueStars: preset })}
+                                  className={`px-2 py-1 rounded-lg border text-[11px] font-black ${
+                                    ownBlueStarsVal === preset
+                                      ? 'bg-sky-100 dark:bg-sky-900/50 border-sky-400 text-sky-900 dark:text-sky-200'
+                                      : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#5D6B62] dark:text-[#96A99D]'
+                                  }`}
+                                >
+                                  {preset}★
+                                </button>
+                              ))}
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="uma-subpanel p-3 space-y-2">
+                        <label className="text-[11px] font-bold text-[#B91C5C] dark:text-pink-300 uppercase block">
+                          Pink Spark (Aptidão) &amp; Única
+                        </label>
+                        <select
+                          value={draft.ownPinkAptitude || draft.pinkAptitude}
+                          onChange={(e) =>
+                            updateDraft({ ownPinkAptitude: e.target.value, pinkAptitude: e.target.value })
+                          }
+                          className="w-full bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                        >
+                          {PARENT_PINK_APTITUDES.map((opt) => (
+                            <option key={opt.id} value={opt.id}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="flex items-center gap-1.5">
+                          <select
+                            value={ownPinkStarsVal}
+                            onChange={(e) => {
+                              const v = Number(e.target.value) || 3;
+                              updateDraft({ ownPinkStars: v, pinkStars: v });
+                            }}
+                            className="flex-1 bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2 py-1.5 text-xs font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                          >
+                            {(hasGrandparents ? [1, 2, 3] : [1, 2, 3, 4, 5, 6, 7, 8, 9]).map((n) => (
+                              <option key={n} value={n}>
+                                {n}★ Pink
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            value={draft.uniqueStars || 3}
+                            onChange={(e) => updateDraft({ uniqueStars: Number(e.target.value) || 3 })}
+                            className="w-28 bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2 py-1.5 text-xs font-bold text-amber-800 dark:text-amber-300"
+                          >
+                            {[1, 2, 3].map((n) => (
+                              <option key={n} value={n}>
+                                {n}★ Única
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* LEGACY ORIGIN (AVÓS) */}
+                  <div className="bg-purple-50/60 dark:bg-purple-950/25 border border-purple-200 dark:border-purple-500/35 rounded-2xl p-3.5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 className="text-xs font-extrabold text-purple-900 dark:text-purple-200 uppercase flex items-center gap-1.5">
+                          <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                          Legacy Origin — Avós (Sub-Legacies)
+                        </h4>
+                        <p className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                          Adicione os 2 avós desta cavalinha com seus Blue, Pink e Unique Sparks para somar a linhagem completa e calcular afinidade.
+                        </p>
+                      </div>
+                    </div>
+
+                    {hasGrandparents && (
+                      <div className="bg-white dark:bg-[#15201B] border border-purple-300 dark:border-purple-500/40 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 text-[11px]">
+                        <span className="font-extrabold text-purple-800 dark:text-purple-200">
+                          Total da Linhagem:
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 border border-sky-300 dark:border-sky-500/40 font-extrabold text-sky-800 dark:text-sky-200">
+                          Blue ({lineageSummary.totalBlueStars}★): {lineageSummary.blueSummaryLabel}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-pink-50 dark:bg-pink-950/50 border border-pink-300 dark:border-pink-500/40 font-extrabold text-pink-800 dark:text-pink-200">
+                          Pink ({lineageSummary.totalPinkStars}★): {lineageSummary.pinkSummaryLabel}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {[0, 1].map((slotIdx) => {
+                        const gp = legacyOrigin[slotIdx];
+                        const gpMaster = gp?.umaId ? repo.getUma(gp.umaId) : null;
+                        const isPicking = activeGrandparentPicker === slotIdx;
+                        return (
+                          <div
+                            key={slotIdx}
+                            className="bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2D4036] rounded-xl p-3 space-y-2.5"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-black uppercase text-purple-700 dark:text-purple-300">
+                                Avô {slotIdx + 1} (Legacy {slotIdx + 1})
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setGrandparentSearch('');
+                                    setActiveGrandparentPicker(isPicking ? null : slotIdx);
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/50 border border-purple-300 dark:border-purple-500/40 text-[11px] font-bold text-purple-800 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900/50"
+                                >
+                                  {isPicking ? 'Fechar lista' : gpMaster ? 'Trocar Avô' : 'Selecionar Avô'}
+                                </button>
+                                {gpMaster && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (isPicking) setActiveGrandparentPicker(null);
+                                      updateGrandparentSlot(slotIdx, null);
+                                    }}
+                                    className="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-500/35 text-[11px] font-bold text-rose-700 dark:text-rose-300"
+                                  >
+                                    Limpar
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            {isPicking && (
+                              <div className="space-y-1.5 p-2 rounded-xl bg-[#FAF9F4] dark:bg-[#1B2922] border border-purple-300 dark:border-purple-500/40">
+                                <div className="relative">
+                                  <Search className="w-3 h-3 text-[#7A8880] absolute left-2.5 top-2" />
+                                  <input
+                                    type="text"
+                                    value={grandparentSearch}
+                                    onChange={(e) => setGrandparentSearch(e.target.value)}
+                                    placeholder={`Buscar Avô ${slotIdx + 1}...`}
+                                    className="w-full bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg pl-7 pr-6 py-1 text-[11px] text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                                  />
+                                  {grandparentSearch && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setGrandparentSearch('')}
+                                      className="absolute right-2 top-1.5 text-[#7A8880]"
+                                    >
+                                      <X className="w-3 h-3" />
+                                    </button>
+                                  )}
+                                </div>
+                                <div className="max-h-32 overflow-y-auto space-y-1 pr-1">
+                                  {eligibleGrandparentUmas.map((u) => (
+                                    <button
+                                      key={u.id}
+                                      type="button"
+                                      onClick={() => selectGrandparentUma(slotIdx, u)}
+                                      className={`w-full px-2 py-1.5 rounded-lg border flex items-center gap-2 text-left text-[11px] transition-colors ${
+                                        gp?.umaId === u.id
+                                          ? 'bg-purple-100 dark:bg-purple-900/50 border-purple-500'
+                                          : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] hover:border-purple-400'
+                                      }`}
+                                    >
+                                      <UmaAvatar master={u} size="xs" />
+                                      <div className="min-w-0 flex-1">
+                                        <div className="font-bold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                          {u.name}
+                                        </div>
+                                        {u.title && (
+                                          <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                                            [{u.title}]
+                                          </div>
+                                        )}
+                                      </div>
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {!gpMaster ? (
+                              <div className="text-[11px] text-[#6E7C73] dark:text-[#8BA093] py-2 text-center bg-[#FAF9F4] dark:bg-[#1B2922] rounded-xl border border-dashed border-[#D4DDD0] dark:border-[#33483D]">
+                                Nenhum avô selecionado neste slot.
+                              </div>
+                            ) : (
+                              <div className="space-y-2.5">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <UmaAvatar master={gpMaster} size="xs" />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="text-xs font-extrabold text-[#24302A] dark:text-[#F1F5F2] truncate">
+                                      {gpMaster.name}
+                                    </div>
+                                    <div className="text-[10px] text-[#5D6B62] dark:text-[#96A99D] truncate">
+                                      {gpMaster.title ? `[${gpMaster.title}]` : ''}
+                                      {gpMaster.uniqueSkillName ? ` · Ult: ${gpMaster.uniqueSkillName}` : ''}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                  <div className="text-[10px] font-bold text-sky-800 dark:text-sky-300 uppercase">
+                                    Blue Spark do Avô {slotIdx + 1}
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    <select
+                                      value={gp.blueStat || 'Power'}
+                                      onChange={(e) =>
+                                        updateGrandparentSlot(slotIdx, {
+                                          ...gp,
+                                          blueStat: e.target.value,
+                                        })
+                                      }
+                                      className="flex-1 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-2 py-1 text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                                    >
+                                      {PARENT_BLUE_STATS.map((st) => (
+                                        <option key={st} value={st}>
+                                          {st}
+                                        </option>
+                                      ))}
+                                    </select>
+                                    {[1, 2, 3].map((n) => (
+                                      <button
+                                        key={n}
+                                        type="button"
+                                        onClick={() =>
+                                          updateGrandparentSlot(slotIdx, { ...gp, blueStars: n })
+                                        }
+                                        className={`px-2 py-1 rounded-lg border text-[11px] font-black ${
+                                          (gp.blueStars || 3) === n
+                                            ? 'bg-[#0284C7] border-[#075985] text-white'
+                                            : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE]'
+                                        }`}
+                                      >
+                                        {n}★
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-12 gap-1.5 items-center">
+                                  <div className="col-span-7">
+                                    <div className="text-[10px] font-bold text-[#B91C5C] dark:text-pink-300 uppercase mb-0.5">
+                                      Pink Spark
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                      <select
+                                        value={gp.pinkAptitude || 'Mile'}
+                                        onChange={(e) =>
+                                          updateGrandparentSlot(slotIdx, {
+                                            ...gp,
+                                            pinkAptitude: e.target.value,
+                                          })
+                                        }
+                                        className="flex-1 min-w-0 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-1.5 py-1 text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2]"
+                                      >
+                                        {PARENT_PINK_APTITUDES.map((opt) => (
+                                          <option key={opt.id} value={opt.id}>
+                                            {opt.label}
+                                          </option>
+                                        ))}
+                                      </select>
+                                      <select
+                                        value={gp.pinkStars || 2}
+                                        onChange={(e) =>
+                                          updateGrandparentSlot(slotIdx, {
+                                            ...gp,
+                                            pinkStars: Number(e.target.value) || 2,
+                                          })
+                                        }
+                                        className="w-14 bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-1 py-1 text-[11px] font-bold text-[#B91C5C] dark:text-pink-300"
+                                      >
+                                        {[1, 2, 3].map((n) => (
+                                          <option key={n} value={n}>
+                                            {n}★
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </div>
+                                  </div>
+                                  <div className="col-span-5">
+                                    <div className="text-[10px] font-bold text-amber-800 dark:text-amber-300 uppercase mb-0.5">
+                                      Única
+                                    </div>
+                                    <select
+                                      value={gp.uniqueStars || 2}
+                                      onChange={(e) =>
+                                        updateGrandparentSlot(slotIdx, {
+                                          ...gp,
+                                          uniqueStars: Number(e.target.value) || 2,
+                                        })
+                                      }
+                                      className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-lg px-1.5 py-1 text-[11px] font-bold text-amber-800 dark:text-amber-300"
+                                    >
+                                      {[1, 2, 3].map((n) => (
+                                        <option key={n} value={n}>
+                                          {n}★ Única
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                </div>
+
+                                <div className="pt-1.5 border-t border-[#E5EBE1] dark:border-[#26362E] space-y-1.5">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase">
+                                      Sparks Cinzas ({(gp.whiteSparks || []).length})
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => focusWhiteSparkTarget(`gp${slotIdx}`)}
+                                      className={`px-2 py-0.5 rounded-md border text-[10px] font-extrabold transition-colors ${
+                                        effectiveWhiteTarget === `gp${slotIdx}`
+                                          ? 'bg-purple-600 border-purple-700 text-white'
+                                          : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-[#DCE4D7] dark:border-[#33483D] text-purple-700 dark:text-purple-300 hover:border-purple-500'
+                                      }`}
+                                    >
+                                      {effectiveWhiteTarget === `gp${slotIdx}`
+                                        ? 'Editando abaixo'
+                                        : 'Selecionar cinzas'}
+                                    </button>
+                                  </div>
+                                  {Array.isArray(gp.whiteSparks) && gp.whiteSparks.length > 0 ? (
+                                    <div className="flex flex-wrap gap-1">
+                                      {gp.whiteSparks.map((gws) => (
+                                        <span
+                                          key={gws.name}
+                                          className="text-[9px] px-1.5 py-0.5 rounded bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#47554D] dark:text-[#CBD7CE] font-semibold"
+                                        >
+                                          <strong className="text-amber-600 dark:text-amber-300">
+                                            {gws.stars}★
+                                          </strong>{' '}
+                                          {gws.name}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <div className="text-[10px] text-[#7A8880] dark:text-[#8BA093] italic">
+                                      Nenhuma spark cinza selecionada para o Avô {slotIdx + 1}.
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* WHITE SPARKS (POR PARTE DO LEGACY) */}
+                  <div ref={whiteSparkSectionRef} className="uma-subpanel p-3.5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <label className="text-[11px] font-bold text-[#24302A] dark:text-[#F1F5F2] uppercase block">
+                          Sparks Cinzas (White Sparks) por Parte do Legacy
+                        </label>
+                        <p className="text-[11px] text-[#5D6B62] dark:text-[#96A99D]">
+                          Escolha abaixo qual Uma do legacy você está configurando e marque suas skills, cenários e G1 (1★–3★).
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-bold text-[#5D6B62] dark:text-[#96A99D]">
+                          Padrão ao clicar:
+                        </span>
+                        {[1, 2, 3].map((st) => (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() => setDefaultWhiteSparkStars(st)}
+                            className={`px-2 py-0.5 rounded-md border text-[10px] font-black ${
+                              defaultWhiteSparkStars === st
+                                ? 'bg-purple-600 border-purple-700 text-white'
+                                : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE]'
+                            }`}
+                          >
+                            {st}★
+                          </button>
+                        ))}
+                        {activeWhiteList.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setTargetWhiteSparks([])}
+                            className="ml-1 text-[11px] font-bold text-rose-600 dark:text-rose-400"
+                          >
+                            Limpar aba
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Seletor de alvo: Cavalinha Principal vs Avô 1 vs Avô 2 */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {[
+                        {
+                          key: 'own',
+                          roleLabel: 'Cavalinha Principal',
+                          name: selectedMaster?.name || 'Parent',
+                          count: ownWhiteList.length,
+                          disabled: !selectedMaster,
+                        },
+                        {
+                          key: 'gp0',
+                          roleLabel: 'Avô 1 (Legacy 1)',
+                          name: gp0Master?.name || 'Selecione o Avô 1 acima',
+                          count: gp0WhiteList.length,
+                          disabled: !gp0Master,
+                        },
+                        {
+                          key: 'gp1',
+                          roleLabel: 'Avô 2 (Legacy 2)',
+                          name: gp1Master?.name || 'Selecione o Avô 2 acima',
+                          count: gp1WhiteList.length,
+                          disabled: !gp1Master,
+                        },
+                      ].map((slotBtn) => {
+                        const isActive = effectiveWhiteTarget === slotBtn.key;
+                        return (
+                          <button
+                            key={slotBtn.key}
+                            type="button"
+                            disabled={slotBtn.disabled}
+                            onClick={() => setWhiteSparkTarget(slotBtn.key)}
+                            className={`px-3 py-2 rounded-xl border text-left transition-colors flex items-center justify-between gap-2 disabled:opacity-45 disabled:cursor-not-allowed ${
+                              isActive
+                                ? 'bg-purple-600 border-purple-700 text-white shadow-sm'
+                                : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2D4036] text-[#24302A] dark:text-[#F1F5F2] hover:border-purple-400'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div
+                                className={`text-[10px] font-black uppercase ${
+                                  isActive
+                                    ? 'text-purple-100'
+                                    : 'text-purple-700 dark:text-purple-300'
+                                }`}
+                              >
+                                {slotBtn.roleLabel}
+                              </div>
+                              <div className="text-xs font-bold truncate">{slotBtn.name}</div>
+                            </div>
+                            <span
+                              className={`text-[10px] font-black px-2 py-0.5 rounded-lg shrink-0 ${
+                                isActive
+                                  ? 'bg-white/20 text-white'
+                                  : 'bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#47554D] dark:text-[#CBD7CE]'
+                              }`}
+                            >
+                              {slotBtn.count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="font-extrabold text-purple-800 dark:text-purple-200">
+                          Selecionadas em {activeTargetLabel}: {activeWhiteList.length}/24
+                        </span>
+                        <span className="text-[10px] text-[#5D6B62] dark:text-[#96A99D]">
+                          Clique na estrela da tag para alternar entre 1★, 2★ e 3★
+                        </span>
+                      </div>
+
+                      {activeWhiteList.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-white dark:bg-[#15201B] border border-purple-200 dark:border-purple-500/35">
+                          {activeWhiteList.map((ws) => (
+                            <div
+                              key={ws.name}
+                              className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-900/50 border border-purple-300 dark:border-purple-500/40 text-purple-950 dark:text-purple-100 text-[11px] font-bold"
+                            >
+                              <span>{ws.name}</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setWhiteSparkStars(ws.name, ws.stars >= 3 ? 1 : ws.stars + 1)
+                                }
+                                title="Clique para alternar estrelas (1★–3★)"
+                                className="px-1 rounded bg-white dark:bg-[#15201B] border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-black"
+                              >
+                                {ws.stars}★
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => toggleWhiteSpark(ws.name)}
+                                title="Remover"
+                                className="p-0.5 text-purple-700 dark:text-purple-300 hover:text-rose-600"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-[11px] text-[#6E7C73] dark:text-[#8BA093] bg-white/70 dark:bg-[#15201B] border border-dashed border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-2">
+                          Nenhuma spark cinza selecionada para {activeTargetLabel}. Selecione na lista abaixo.
+                        </div>
+                      )}
+                    </div>
+
+                    {lineageSummary.whiteBreakdown.length > 0 && (
+                      <div className="bg-white/90 dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2D4036] rounded-xl p-2.5 space-y-1.5">
+                        <div className="text-[10px] font-black uppercase tracking-wide text-[#47554D] dark:text-[#CBD7CE]">
+                          Soma da Linhagem ({lineageSummary.whiteBreakdown.length} sparks cinzas únicas)
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {lineageSummary.whiteBreakdown.map((wb) => {
+                            const parts = [];
+                            if (wb.ownStars > 0) parts.push(`${wb.ownStars}★ Pai`);
+                            if (wb.gp1Stars > 0) parts.push(`${wb.gp1Stars}★ Avô 1`);
+                            if (wb.gp2Stars > 0) parts.push(`${wb.gp2Stars}★ Avô 2`);
+                            return (
+                              <span
+                                key={wb.name}
+                                title={parts.join(' + ')}
+                                className="text-[10px] px-2 py-0.5 rounded-md bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#DCE4D7] dark:border-[#2F4338] text-[#24302A] dark:text-[#EAF2ED] font-semibold"
+                              >
+                                <strong className="text-amber-600 dark:text-amber-300">
+                                  {wb.totalStars}★
+                                </strong>{' '}
+                                {wb.name}
+                                {parts.length > 1 && (
+                                  <span className="text-[9px] text-[#5D6B62] dark:text-[#96A99D] ml-1">
+                                    ({parts.join(' + ')})
+                                  </span>
+                                )}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="relative flex-1 min-w-[200px]">
+                          <Search className="w-3.5 h-3.5 text-[#7A8880] dark:text-[#8BA093] absolute left-3 top-2" />
+                          <input
+                            type="text"
+                            value={whiteSparkSearch}
+                            onChange={(e) => setWhiteSparkSearch(e.target.value)}
+                            placeholder={`Filtrar ${allWhiteSparkCatalog.length} White Sparks (skills, cenários, G1)...`}
+                            className="w-full bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl pl-8 pr-7 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                          />
+                          {whiteSparkSearch && (
+                            <button
+                              type="button"
+                              onClick={() => setWhiteSparkSearch('')}
+                              className="absolute right-2 top-2 text-[#7A8880] dark:text-[#8BA093]"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { id: 'ALL', label: `Todos (${allWhiteSparkCatalog.length})` },
+                          ...(umaKitSkillNames.size > 0
+                            ? [{ id: 'uma', label: `Kit de ${activeTargetMaster?.name || 'Uma'} (${umaKitSkillNames.size})` }]
+                            : []),
+                          { id: 'skill', label: `Skills (${skillCount})` },
+                          { id: 'scenario', label: `Cenários (${scenarioCount})` },
+                          { id: 'race', label: `Corridas G1 (${raceCount})` },
+                        ].map((tab) => (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setWhiteSparkCategory(tab.id)}
+                            className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors ${
+                              whiteSparkCategory === tab.id
+                                ? 'bg-purple-600 border-purple-700 text-white'
+                                : 'bg-white dark:bg-[#15201B] border-[#DCE4D7] dark:border-[#2A3C33] text-[#47554D] dark:text-[#CBD7CE] hover:border-purple-400'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="max-h-56 overflow-y-auto space-y-1 pr-1 bg-white dark:bg-[#15201B] border border-[#DCE4D7] dark:border-[#2D4036] rounded-xl p-2">
+                        {filteredWhiteCatalog.length === 0 ? (
+                          <div className="text-xs text-center text-[#6E7C73] dark:text-[#8BA093] py-6">
+                            Nenhum White Spark encontrado para "{whiteSparkSearch}". Adicione manualmente abaixo se necessário.
+                          </div>
+                        ) : (
+                          filteredWhiteCatalog.map((item) => {
+                            const selectedEntry = selectedWhiteMap.get(item.name.toLowerCase());
+                            const isSelected = Boolean(selectedEntry);
+                            const isInUmaKit = umaKitSkillNames.has(item.name.toLowerCase());
+                            return (
+                              <button
+                                key={`${item.category}-${item.name}`}
+                                type="button"
+                                onClick={() => toggleWhiteSpark(item.name)}
+                                className={`w-full px-2.5 py-1.5 rounded-lg border flex items-center justify-between gap-2 text-left transition-colors ${
+                                  isSelected
+                                    ? 'bg-purple-50 dark:bg-purple-950/45 border-purple-500 text-purple-950 dark:text-purple-100'
+                                    : 'bg-[#FAF9F4] dark:bg-[#1B2922] border-transparent hover:border-[#C4D0BE] dark:hover:border-[#3B5246] text-[#24302A] dark:text-[#F1F5F2]'
+                                }`}
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
+                                      isSelected
+                                        ? 'bg-purple-600 border-purple-700 text-white'
+                                        : 'bg-white dark:bg-[#15201B] border-[#C4D0BE] dark:border-[#3B5246] text-transparent'
+                                    }`}
+                                  >
+                                    <Check className="w-3 h-3" />
+                                  </span>
+                                  <span className="text-xs font-semibold truncate">{item.name}</span>
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  {isInUmaKit && (
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 font-bold">
+                                      Kit Uma
+                                    </span>
+                                  )}
+                                  {item.role && (
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-200 font-semibold">
+                                      {item.role}
+                                    </span>
+                                  )}
+                                  <span
+                                    className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                                      item.category === 'scenario'
+                                        ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200'
+                                        : item.category === 'race'
+                                          ? 'bg-pink-100 dark:bg-pink-900/50 text-pink-800 dark:text-pink-200'
+                                          : 'bg-[#ECEEE7] dark:bg-[#23332B] text-[#5D6B62] dark:text-[#96A99D]'
+                                    }`}
+                                  >
+                                    {WHITE_CATEGORY_LABELS[item.category] || 'Skill'}
+                                  </span>
+                                  {isSelected && (
+                                    <span className="text-[10px] font-black text-amber-700 dark:text-amber-300 ml-0.5">
+                                      {selectedEntry.stars}★
+                                    </span>
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={customWhiteSpark}
+                        onChange={(e) => setCustomWhiteSpark(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddCustomWhiteSpark();
+                          }
+                        }}
+                        placeholder="Não encontrou na lista? Digite o nome exato para adicionar..."
+                        className="flex-1 bg-white dark:bg-[#15201B] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-1.5 text-xs text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddCustomWhiteSpark}
+                        className="uma-btn-soft px-3 py-1.5 text-xs flex items-center gap-1"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Nota / Trainer ID */}
+                  <div>
+                    <label className="text-[11px] font-bold text-[#5D6B62] dark:text-[#96A99D] uppercase block mb-1">
+                      Nota / Trainer ID (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={80}
+                      value={draft.note || ''}
+                      onChange={(e) => updateDraft({ note: e.target.value })}
+                      placeholder="Ex: ID 418920134 · Avós McQueen + Bourbon"
+                      className="w-full bg-[#FAF9F4] dark:bg-[#1B2922] border border-[#D4DDD0] dark:border-[#33483D] rounded-xl px-3 py-2 text-xs text-[#24302A] dark:text-[#F1F5F2] focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5EBE1] dark:border-[#26362E]">
+                  <button
+                    type="button"
+                    onClick={closeParentModal}
+                    className="uma-btn-soft px-4 py-2 text-xs"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!draft.umaId}
+                    onClick={() => {
+                      handleSaveParent();
+                      closeParentModal();
+                    }}
+                    className="bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold rounded-xl border border-[#5B21B6] shadow-[0_3px_0_#4C1D95] px-5 py-2 text-xs disabled:opacity-40"
+                  >
+                    {parentModalState.mode === 'edit' ? 'Salvar Alterações' : 'Adicionar Parente'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
     </>
   );
 }
