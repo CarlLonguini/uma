@@ -14,6 +14,8 @@ import {
   SupportTypeIcon,
   SupportCardStatsStrip,
   getAptitudeBadgeStyle,
+  getDistanceToneClass,
+  getPositionToneClass,
 } from './GameVisuals';
 import SectionDrawer from './SectionDrawer';
 import {
@@ -52,36 +54,36 @@ export default function ArenaTab({
       key: 'turfShort',
       title: 'Turf · Short (Sprint)',
       surfaceType: 'turf',
-      headerBg: 'bg-gradient-to-r from-[#22A85B] to-[#168444] text-white',
-      borderClass: 'border-emerald-300 dark:border-emerald-500/40',
+      headerBg: 'uma-tone-solid-sage',
+      borderClass: 'uma-panel-border-sage',
     },
     {
       key: 'turfMile',
       title: 'Turf · Mile',
       surfaceType: 'turf',
-      headerBg: 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white',
-      borderClass: 'border-sky-300 dark:border-sky-500/40',
+      headerBg: 'uma-tone-solid-steel',
+      borderClass: 'uma-panel-border-steel',
     },
     {
       key: 'turfMedium',
       title: 'Turf · Medium',
       surfaceType: 'turf',
-      headerBg: 'bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white',
-      borderClass: 'border-purple-300 dark:border-purple-500/40',
+      headerBg: 'uma-tone-solid-amber',
+      borderClass: 'uma-panel-border-amber',
     },
     {
       key: 'turfLong',
       title: 'Turf · Long',
       surfaceType: 'turf',
-      headerBg: 'bg-gradient-to-r from-[#E02E78] to-[#BE185D] text-white',
-      borderClass: 'border-pink-300 dark:border-pink-500/40',
+      headerBg: 'uma-tone-solid-rose',
+      borderClass: 'uma-panel-border-rose',
     },
     {
       key: 'dirt',
       title: 'Dirt (Terra)',
       surfaceType: 'dirt',
-      headerBg: 'bg-gradient-to-r from-[#D97706] to-[#B45309] text-white',
-      borderClass: 'border-amber-300 dark:border-amber-500/40',
+      headerBg: 'uma-tone-solid-amber',
+      borderClass: 'uma-panel-border-amber',
     },
   ];
 
@@ -346,11 +348,9 @@ export default function ArenaTab({
                     key={opt.id}
                     type="button"
                     onClick={() => handleApplyAllArenaStyles(opt.id)}
-                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
-                      allMatch
-                        ? 'bg-[#E02E78] text-white border-[#B91C5C]'
-                        : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#C7CEBE] dark:border-[#3B3B44] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
-                    }`}
+                    className={`px-3 py-1.5 text-[11px] font-bold border transition-all ${getPositionToneClass(
+                      opt.id
+                    )} ${allMatch ? 'is-active' : ''}`}
                   >
                     Todas: {opt.label}
                   </button>
@@ -431,12 +431,16 @@ export default function ArenaTab({
                                   <div className="font-extrabold text-sm text-[#1C261F] dark:text-[#F4F4F6] truncate">
                                     {master?.name || slot.umaInstance.umaId}
                                   </div>
-                                  <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1 flex-wrap">
-                                    <span className="font-semibold">
+                                  <div className="text-[11px] text-[#48584E] dark:text-[#D4D4D8] flex items-center gap-1 flex-wrap mt-0.5">
+                                    <span
+                                      className={`text-[10px] font-bold px-1.5 py-0.2 border ${getPositionToneClass(
+                                        slot.assignedStyle
+                                      )}`}
+                                    >
                                       {styleLabelMap[slot.assignedStyle] || slot.assignedStyle}
                                     </span>
                                     {slot.isStyleOverridden && (
-                                      <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-pink-100 dark:bg-pink-950/60 text-[#B91C5C] dark:text-pink-300 border border-pink-300 dark:border-pink-500/40">
+                                      <span className="text-[9px] font-black px-1.5 py-0.2 uma-badge-rose">
                                         Manual
                                       </span>
                                     )}
@@ -445,9 +449,28 @@ export default function ArenaTab({
                                       {slot.suitabilityScore}%
                                     </span>
                                   </div>
-                                  <div className="text-[10px] text-[#66776C] dark:text-[#A1A1AA]">
-                                    {slot.surface} {slot.surfaceRank} · {slot.distance}{' '}
-                                    {slot.distanceRank} · Pos {slot.styleRank}
+                                  <div className="text-[10px] flex flex-wrap items-center gap-1 mt-1">
+                                    <span
+                                      className={`px-1.5 py-0.2 border font-bold ${getAptitudeBadgeStyle(
+                                        slot.surfaceRank
+                                      )}`}
+                                    >
+                                      {slot.surface} {slot.surfaceRank}
+                                    </span>
+                                    <span
+                                      className={`px-1.5 py-0.2 border font-bold ${getDistanceToneClass(
+                                        slot.distance
+                                      )}`}
+                                    >
+                                      {slot.distance} {slot.distanceRank}
+                                    </span>
+                                    <span
+                                      className={`px-1.5 py-0.2 border font-bold ${getAptitudeBadgeStyle(
+                                        slot.styleRank
+                                      )}`}
+                                    >
+                                      Pos {slot.styleRank}
+                                    </span>
                                   </div>
                                 </div>
                               </div>
@@ -627,17 +650,13 @@ export default function ArenaTab({
                         onClick={() =>
                           handleSetArenaUmaStyle(selectedArenaSlot.umaInstance.umaId, opt.id)
                         }
-                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1.5 ${
-                          isManual
-                            ? 'bg-[#E02E78] text-white border-[#B91C5C]'
-                            : isActive
-                              ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 text-[#157A3F] dark:text-emerald-400 border-emerald-400 dark:border-emerald-500/50'
-                              : 'bg-white dark:bg-[#18181B] text-[#48584E] dark:text-[#D4D4D8] border-[#C7CEBE] dark:border-[#3B3B44] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
-                        }`}
+                        className={`px-2.5 py-1.5 text-[11px] font-bold border transition-all flex items-center gap-1.5 ${getPositionToneClass(
+                          opt.id
+                        )} ${isManual || isActive ? 'is-active' : ''}`}
                       >
                         <span>{opt.label}</span>
                         <span
-                          className={`text-[10px] font-black px-1 rounded border ${getAptitudeBadgeStyle(
+                          className={`text-[10px] font-black px-1 border ${getAptitudeBadgeStyle(
                             rank
                           )}`}
                         >
@@ -1207,11 +1226,11 @@ export default function ArenaTab({
                             </div>
                             <div className="flex flex-col items-end gap-1 shrink-0">
                               <span
-                                className={`text-[10px] font-black px-2 py-0.5 rounded-md ${
+                                className={`text-[10px] font-black px-2 py-0.5 ${
                                   ult.priority === 'Essencial'
-                                    ? 'bg-[#E02E78] text-white'
+                                    ? 'uma-badge-rose'
                                     : ult.priority === 'Alta'
-                                      ? 'bg-[#22A85B] text-white'
+                                      ? 'uma-badge-sage'
                                       : 'bg-white dark:bg-[#18181B] border border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8]'
                                 }`}
                               >
@@ -1248,7 +1267,7 @@ export default function ArenaTab({
                   {(selectedArenaSlot.prioritySkills || []).slice(0, 12).map((sk) => (
                     <div
                       key={sk.skillName}
-                      className={`p-3 rounded-xl space-y-1 ${
+                      className={`p-3 space-y-1 ${
                         sk.sourceType === 'unique'
                           ? 'uma-skill-unique'
                           : sk.hasEvolution
@@ -1260,18 +1279,18 @@ export default function ArenaTab({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-extrabold truncate">{sk.skillName}</span>
-                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-white/85 dark:bg-[#18181B]/85 text-[#157A3F] dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40 shrink-0 tabular-nums">
+                        <span className="text-[10px] font-black px-1.5 py-0.5 border uma-skill-pts shrink-0 tabular-nums">
                           {sk.arenaScore} pts
                         </span>
                       </div>
                       {sk.evolvedSkill && (
-                        <div className="text-[10px] font-extrabold text-[#B91C5C] dark:text-pink-300 flex items-center gap-1">
+                        <div className="text-[10px] font-extrabold uma-skill-evo-label flex items-center gap-1">
                           <Sparkles className="w-3 h-3 shrink-0" />
                           <span className="truncate">Aprimorada: {sk.evolvedSkill.name}</span>
                         </div>
                       )}
                       <div className="text-[10px] opacity-85 leading-snug">{sk.reason}</div>
-                      <div className="text-[10px] text-[#0369A1] dark:text-sky-300 font-bold truncate">
+                      <div className="text-[10px] uma-skill-source font-bold truncate">
                         Fonte: {sk.sourceLabel}
                       </div>
                     </div>
@@ -1926,10 +1945,14 @@ export default function ArenaTab({
                   key={div}
                   type="button"
                   onClick={() => setArenaSkillDivFilter(div)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
-                    arenaSkillDivFilter === div
-                      ? 'bg-[#22A85B] text-white border-[#188345]'
-                      : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
+                  className={`px-2.5 py-1 text-[11px] font-bold border ${
+                    div === 'ALL'
+                      ? arenaSkillDivFilter === div
+                        ? 'bg-[#22A85B] text-white border-[#188345]'
+                        : 'bg-[#F8F6F0] dark:bg-[#202025] text-[#48584E] dark:text-[#D4D4D8] border-[#DCE0D2] dark:border-[#2B2B31]'
+                      : `${getDistanceToneClass(div)} ${
+                          arenaSkillDivFilter === div ? 'is-active' : ''
+                        }`
                   }`}
                 >
                   {div === 'ALL' ? 'Todas Divisões' : div}
@@ -1947,7 +1970,7 @@ export default function ArenaTab({
               {filteredArenaSkills.map((sk, idx) => (
                 <div
                   key={sk.skillName}
-                  className={`p-3.5 rounded-2xl space-y-2 ${
+                  className={`p-3.5 space-y-2 ${
                     sk.hasEvolution
                       ? 'uma-skill-evolved'
                       : sk.isGold
@@ -1962,13 +1985,13 @@ export default function ArenaTab({
                       </span>
                       <span className="text-sm font-extrabold truncate">{sk.skillName}</span>
                     </div>
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-white/85 dark:bg-[#18181B]/85 text-[#157A3F] dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40 shrink-0 tabular-nums">
+                    <span className="text-[10px] font-black px-2 py-0.5 border uma-skill-pts shrink-0 tabular-nums">
                       {sk.arenaScore} pts
                     </span>
                   </div>
 
                   {sk.evolvedSkill && (
-                    <div className="text-[11px] font-extrabold text-[#B91C5C] dark:text-pink-300 flex items-center gap-1">
+                    <div className="text-[11px] font-extrabold uma-skill-evo-label flex items-center gap-1">
                       <Sparkles className="w-3 h-3 shrink-0" />
                       <span className="truncate">Aprimorada: {sk.evolvedSkill.name}</span>
                     </div>
@@ -1977,20 +2000,22 @@ export default function ArenaTab({
                   <div className="text-[11px] opacity-85 leading-snug">{sk.reason}</div>
 
                   <div className="flex flex-wrap gap-1">
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/80 dark:bg-[#18181B]/80 text-[#48584E] dark:text-[#D4D4D8] border border-black/10 dark:border-white/10 font-bold">
+                    <span className="text-[10px] px-2 py-0.5 bg-white/80 dark:bg-[#18181B]/80 text-[#48584E] dark:text-[#D4D4D8] border border-black/10 dark:border-white/10 font-bold">
                       {sk.role}
                     </span>
                     {sk.divisions.map((d) => (
                       <span
                         key={d}
-                        className="text-[10px] px-2 py-0.5 rounded-md bg-white/80 dark:bg-[#18181B]/80 text-[#B91C5C] dark:text-pink-300 border border-pink-200 dark:border-pink-500/35 font-bold"
+                        className={`text-[10px] px-2 py-0.5 border font-bold ${getDistanceToneClass(
+                          d
+                        )}`}
                       >
                         {d}
                       </span>
                     ))}
                   </div>
 
-                  <div className="text-[11px] text-[#0369A1] dark:text-sky-300 font-semibold pt-1 border-t border-black/10 dark:border-white/10 space-y-0.5">
+                  <div className="text-[11px] uma-skill-source font-semibold pt-1 border-t border-black/10 dark:border-white/10 space-y-0.5">
                     {sk.umaSources.length > 0 && (
                       <div>Umas (Awakening/Nativa): {sk.umaSources.join(', ')}</div>
                     )}

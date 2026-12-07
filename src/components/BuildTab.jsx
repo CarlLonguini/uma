@@ -22,6 +22,9 @@ import {
   UmaAptitudesPanel,
   SupportCardStatsStrip,
   getAptitudeBadgeStyle,
+  getDistanceToneClass,
+  getPositionToneClass,
+  getPositionToneName,
 } from './GameVisuals';
 import {
   evaluateCardGoldSkillsForBuild,
@@ -493,6 +496,7 @@ export default function BuildTab({
             <div className="grid grid-cols-2 gap-2">
               {['Turf', 'Dirt'].map((surf) => {
                 const active = buildParams.surface === surf;
+                const surfRank = targetMaster?.surfaceAptitude?.[surf] || 'G';
                 return (
                   <button
                     key={surf}
@@ -502,15 +506,18 @@ export default function BuildTab({
                       setSelectedDeckIndex(0);
                       setExpandedSwapSlot(null);
                     }}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
-                      active
-                        ? surf === 'Turf'
-                          ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 border-[#22A85B] text-[#157A3F] dark:text-emerald-400'
-                          : 'bg-amber-50 dark:bg-amber-950/40 border-amber-400 text-amber-900 dark:text-amber-100'
-                        : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] text-[#48584E] dark:text-[#D4D4D8] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
-                    }`}
+                    className={`py-2 px-2.5 border text-xs font-bold flex items-center justify-between gap-1.5 transition-all ${getDistanceToneClass(
+                      surf
+                    )} ${active ? 'is-active' : ''}`}
                   >
-                    {surf} ({targetMaster?.surfaceAptitude?.[surf] || 'G'})
+                    <span>{surf}</span>
+                    <span
+                      className={`text-[10px] font-black px-1.5 py-0.5 border ${getAptitudeBadgeStyle(
+                        surfRank
+                      )}`}
+                    >
+                      {surfRank}
+                    </span>
                   </button>
                 );
               })}
@@ -522,42 +529,70 @@ export default function BuildTab({
               <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
                 Distância Alvo
               </label>
-              <select
-                value={buildParams.distance}
-                onChange={(e) => {
-                  setBuildParams({ ...buildParams, distance: e.target.value });
-                  setSelectedDeckIndex(0);
-                  setExpandedSwapSlot(null);
-                }}
-                className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-2.5 text-sm font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#22A85B]"
-              >
-                {['Sprint', 'Mile', 'Medium', 'Long'].map((d) => (
-                  <option key={d} value={d}>
-                    {d} (Aptidão {targetMaster?.distanceAptitude?.[d] || 'G'})
-                  </option>
-                ))}
-              </select>
+              <div className="grid grid-cols-2 gap-1.5">
+                {['Sprint', 'Mile', 'Medium', 'Long'].map((d) => {
+                  const active = buildParams.distance === d;
+                  const distRank = targetMaster?.distanceAptitude?.[d] || 'G';
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => {
+                        setBuildParams({ ...buildParams, distance: d });
+                        setSelectedDeckIndex(0);
+                        setExpandedSwapSlot(null);
+                      }}
+                      className={`py-2 px-2.5 border text-xs font-bold flex items-center justify-between gap-1.5 transition-all ${getDistanceToneClass(
+                        d
+                      )} ${active ? 'is-active' : ''}`}
+                    >
+                      <span>{d}</span>
+                      <span
+                        className={`text-[10px] font-black px-1.5 py-0.5 border ${getAptitudeBadgeStyle(
+                          distRank
+                        )}`}
+                      >
+                        {distRank}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-[#48584E] dark:text-[#D4D4D8] uppercase">
-                Estratégia
+                Estratégia / Posição
               </label>
-              <select
-                value={buildParams.style}
-                onChange={(e) => {
-                  setBuildParams({ ...buildParams, style: e.target.value });
-                  setSelectedDeckIndex(0);
-                  setExpandedSwapSlot(null);
-                }}
-                className="w-full bg-[#F8F6F0] dark:bg-[#202025] border border-[#C7CEBE] dark:border-[#3B3B44] rounded-xl p-2.5 text-sm font-bold text-[#1C261F] dark:text-[#F4F4F6] focus:outline-none focus:border-[#22A85B]"
-              >
-                {strategyDefs.map((st) => (
-                  <option key={st.id} value={st.id}>
-                    {st.label} · Aptidão {targetMaster?.styleAptitude?.[st.id] || 'G'}
-                  </option>
-                ))}
-              </select>
+              <div className="grid grid-cols-2 gap-1.5">
+                {strategyDefs.map((st) => {
+                  const active = buildParams.style === st.id;
+                  const posRank = targetMaster?.styleAptitude?.[st.id] || 'G';
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => {
+                        setBuildParams({ ...buildParams, style: st.id });
+                        setSelectedDeckIndex(0);
+                        setExpandedSwapSlot(null);
+                      }}
+                      className={`py-2 px-2 border text-[11px] font-bold flex items-center justify-between gap-1 transition-all ${getPositionToneClass(
+                        st.id
+                      )} ${active ? 'is-active' : ''}`}
+                    >
+                      <span className="truncate">{st.label}</span>
+                      <span
+                        className={`text-[10px] font-black px-1.5 py-0.5 border shrink-0 ${getAptitudeBadgeStyle(
+                          posRank
+                        )}`}
+                      >
+                        {posRank}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
@@ -1333,9 +1368,9 @@ export default function BuildTab({
                       {filteredSkills.map((sk) => {
                         const rankBadge =
                           sk.priorityRank === 'S'
-                            ? 'bg-[#E02E78] text-white'
+                            ? 'uma-badge-amber'
                             : sk.priorityRank === 'A'
-                              ? 'bg-[#22A85B] text-white'
+                              ? 'uma-badge-sage'
                               : 'bg-[#E0E2D6] dark:bg-[#25362D] text-[#48584E] dark:text-[#D4D4D8]';
 
                         const plateClass =
@@ -1348,11 +1383,11 @@ export default function BuildTab({
                                 : 'uma-skill-normal';
 
                         return (
-                          <div key={sk.skillName} className={`p-3 rounded-xl space-y-1.5 ${plateClass}`}>
+                          <div key={sk.skillName} className={`p-3 space-y-1.5 ${plateClass}`}>
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex items-center gap-2 min-w-0">
                                 <span
-                                  className={`text-[10px] font-black px-1.5 py-0.5 rounded-md shrink-0 ${rankBadge}`}
+                                  className={`text-[10px] font-black px-1.5 py-0.5 shrink-0 ${rankBadge}`}
                                 >
                                   {sk.priorityRank}
                                 </span>
@@ -1366,7 +1401,7 @@ export default function BuildTab({
                             </div>
 
                             {sk.evolvedSkill && (
-                              <div className="text-[11px] font-extrabold text-[#B91C5C] dark:text-pink-300 flex items-center gap-1">
+                              <div className="text-[11px] font-extrabold uma-skill-evo-label flex items-center gap-1">
                                 <Sparkles className="w-3 h-3 shrink-0" />
                                 <span className="truncate">
                                   Aprimorada: {sk.evolvedSkill.name}
@@ -1377,11 +1412,11 @@ export default function BuildTab({
                             <div className="text-[11px] opacity-85 leading-snug">{sk.reason}</div>
 
                             <div className="flex items-center justify-between gap-2 text-[10px] pt-0.5">
-                              <span className="text-[#0369A1] dark:text-sky-300 font-bold truncate">
+                              <span className="uma-skill-source font-bold truncate">
                                 Fonte: {sk.sourceLabel}
                               </span>
                               {sk.sourceType === 'awakening' && !sk.unlocked && (
-                                <span className="text-amber-800 dark:text-amber-200 font-black shrink-0">
+                                <span className="uma-skill-req font-black shrink-0">
                                   Requer Lv{sk.potentialRequired}
                                 </span>
                               )}
@@ -1428,15 +1463,23 @@ export default function BuildTab({
                             setSelectedDeckIndex(0);
                             setExpandedSwapSlot(null);
                           }}
-                          className={`text-left p-3.5 rounded-2xl border transition-all space-y-2 ${
+                          className={`text-left p-3.5 border transition-all space-y-2 uma-accent-left-${getPositionToneName(
+                            rep.id
+                          )} ${
                             isSelected
-                              ? 'bg-[#EEF8F2] dark:bg-emerald-950/50 border-[#22A85B] ring-1 ring-[#22A85B]/30 shadow-sm'
+                              ? `${getPositionToneClass(rep.id)} border-2`
                               : 'bg-[#F8F6F0] dark:bg-[#202025] border-[#DCE0D2] dark:border-[#2B2B31] hover:border-[#A8B6A2] dark:hover:border-[#52525E]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="font-extrabold text-sm text-[#1C261F] dark:text-[#F4F4F6] flex items-center gap-2">
-                              <span>{rep.label}</span>
+                              <span
+                                className={`text-[10px] font-black px-1.5 py-0.5 border ${getPositionToneClass(
+                                  rep.id
+                                )} ${isSelected ? 'is-active' : ''}`}
+                              >
+                                {rep.label}
+                              </span>
                               {isBestStyle && (
                                 <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-300">
                                   · Melhor Fit
@@ -1445,14 +1488,14 @@ export default function BuildTab({
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
                               <span
-                                className={`text-xs font-black px-2 py-0.5 rounded-lg border ${getAptitudeBadgeStyle(
+                                className={`text-xs font-black px-2 py-0.5 border ${getAptitudeBadgeStyle(
                                   rep.styleRank
                                 )}`}
                               >
                                 {rep.styleRank}
                               </span>
                               <span
-                                className={`text-[10px] font-black px-1.5 py-0.5 rounded-md tabular-nums ${repStyle.badge}`}
+                                className={`text-[10px] font-black px-1.5 py-0.5 tabular-nums ${repStyle.badge}`}
                               >
                                 {repVerdict.score}%
                               </span>
@@ -1558,13 +1601,13 @@ export default function BuildTab({
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
                             <span
-                              className={`text-[10px] font-black px-1.5 py-0.5 rounded-md shrink-0 ${
+                              className={`text-[10px] font-black px-1.5 py-0.5 shrink-0 ${
                                 sk.unlocked
                                   ? sk.hasEvolution
-                                    ? 'bg-[#E02E78] text-white'
+                                    ? 'uma-badge-rose'
                                     : sk.isGold
-                                      ? 'bg-amber-600 text-white'
-                                      : 'bg-purple-600 text-white'
+                                      ? 'uma-badge-amber'
+                                      : 'uma-badge-steel'
                                   : 'bg-[#DDE3D8] dark:bg-[#23332B] text-[#48584E] dark:text-[#D4D4D8]'
                               }`}
                             >
@@ -1578,7 +1621,7 @@ export default function BuildTab({
                         </div>
 
                         {sk.primaryEvolution && (
-                          <div className="text-[11px] font-extrabold text-[#B91C5C] dark:text-pink-300 flex items-center gap-1">
+                          <div className="text-[11px] font-extrabold uma-skill-evo-label flex items-center gap-1">
                             <Sparkles className="w-3 h-3 shrink-0" />
                             <span className="truncate">
                               Aprimorada: {sk.primaryEvolution.name}
@@ -1589,7 +1632,7 @@ export default function BuildTab({
                         <div className="text-[11px] opacity-85 leading-snug">{sk.fitReason}</div>
 
                         {sk.primaryEvolution?.conditionsText && (
-                          <div className="text-[10px] font-semibold text-[#701A4B] dark:text-pink-200/90 leading-snug">
+                          <div className="text-[10px] font-semibold uma-skill-evo-label opacity-90 leading-snug">
                             Requisito na carreira: {sk.primaryEvolution.conditionsText}
                           </div>
                         )}
@@ -1599,8 +1642,8 @@ export default function BuildTab({
                           <span
                             className={
                               sk.unlocked
-                                ? 'text-emerald-800 dark:text-emerald-300 font-extrabold'
-                                : 'text-amber-800 dark:text-amber-200 font-extrabold'
+                                ? 'uma-tone-sage px-1.5 py-0.5 border font-extrabold'
+                                : 'uma-skill-req font-extrabold'
                             }
                           >
                             {sk.unlocked

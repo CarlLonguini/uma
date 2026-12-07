@@ -907,9 +907,9 @@ export default function ScenarioGuideTab({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-extrabold">{sk.name}</span>
                     <span
-                      className={`text-[9px] font-black px-1.5 py-0.5 rounded-md ${
+                      className={`text-[9px] font-black px-1.5 py-0.5 ${
                         sk.type === 'gold'
-                          ? 'bg-amber-500 text-white'
+                          ? 'uma-badge-amber'
                           : 'bg-slate-600 text-white'
                       }`}
                     >

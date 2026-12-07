@@ -1525,7 +1525,7 @@ export function CompareTab({
                   </div>
 
                   {sk.isEvolved && sk.baseSkillName && (
-                    <div className="text-[11px] font-extrabold text-[#B91C5C] dark:text-pink-300 flex items-center gap-1">
+                    <div className="text-[11px] font-extrabold uma-skill-evo-label flex items-center gap-1">
                       <Sparkles className="w-3 h-3 shrink-0" />
                       <span className="truncate">
                         Aprimorada de {sk.baseSkillName}
@@ -1941,17 +1941,17 @@ export function PriorityTab({
                                 </div>
                                 <div className="flex items-center gap-1 shrink-0">
                                   {sk.matchesBestRace && (
-                                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#22A85B] text-white">
+                                    <span className="text-[9px] font-black px-1.5 py-0.5 uma-badge-sage">
                                       Ideal p/ Build
                                     </span>
                                   )}
-                                  <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-white/80 dark:bg-[#18181B]/80 border border-black/10 dark:border-white/10">
+                                  <span className="text-[10px] font-black px-1.5 py-0.5 bg-white/80 dark:bg-[#18181B]/80 border border-black/10 dark:border-white/10">
                                     {sk.tier}
                                   </span>
                                 </div>
                               </div>
                               {sk.primaryEvolution && (
-                                <div className="text-[11px] font-extrabold text-[#B91C5C] dark:text-pink-300 flex items-center gap-1">
+                                <div className="text-[11px] font-extrabold uma-skill-evo-label flex items-center gap-1">
                                   <Sparkles className="w-3 h-3 shrink-0" />
                                   <span className="truncate">
                                     Aprimorada: {sk.primaryEvolution.name} ({sk.primaryEvolution.conditionsText})

@@ -37,37 +37,65 @@ export function getUmaStatsAtStar(master, starLevel) {
   return byStar[key] || byStar[String(master?.baseRarity)] || byStar['3'] || byStar['4'] || null;
 }
 
+export function getDistanceToneName(distanceKey) {
+  const k = String(distanceKey || '').toLowerCase();
+  if (k.includes('sprint') || k.includes('short') || k === 'turf') return 'sage';
+  if (k.includes('mile')) return 'steel';
+  if (k.includes('medium') || k.includes('dirt')) return 'amber';
+  if (k.includes('long')) return 'rose';
+  return 'steel';
+}
+
+export function getPositionToneName(styleKey) {
+  switch (styleKey) {
+    case 'FrontRunner':
+      return 'rose';
+    case 'PaceChaser':
+      return 'steel';
+    case 'LateBloomer':
+      return 'amber';
+    case 'EndRunner':
+      return 'sage';
+    default:
+      return 'steel';
+  }
+}
+
+export function getDistanceToneClass(distanceKey) {
+  return `uma-tone-${getDistanceToneName(distanceKey)}`;
+}
+
+export function getPositionToneClass(styleKey) {
+  return `uma-tone-${getPositionToneName(styleKey)}`;
+}
+
 export function getAptitudeBadgeStyle(rank) {
   switch (rank) {
     case 'S':
-      return 'bg-gradient-to-b from-amber-100 to-yellow-200 text-amber-900 border-amber-400 shadow-sm dark:from-amber-900/60 dark:to-yellow-900/50 dark:text-amber-200 dark:border-amber-500/60';
+      return 'uma-apt-s';
     case 'A':
-      return 'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-500/40';
+      return 'uma-apt-a';
     case 'B':
-      return 'bg-orange-50 text-orange-700 border-orange-300 dark:bg-orange-950/50 dark:text-orange-200 dark:border-orange-500/40';
+      return 'uma-apt-b';
     case 'C':
-      return 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-500/40';
-    case 'D':
-      return 'bg-sky-50 text-sky-700 border-sky-300 dark:bg-sky-950/50 dark:text-sky-200 dark:border-sky-500/40';
+      return 'uma-apt-c';
     default:
-      return 'bg-[#F1EFE6] text-[#66776C] border-[#DCE0D2] dark:bg-[#202025] dark:text-[#A1A1AA] dark:border-[#2E2E36]';
+      return 'uma-apt-muted';
   }
 }
 
 export function getAptitudeLetterClass(rank) {
   switch (rank) {
     case 'S':
-      return 'text-amber-700 dark:text-amber-300';
+      return 'uma-apt-letter-s';
     case 'A':
-      return 'text-rose-600 dark:text-rose-400';
+      return 'uma-apt-letter-a';
     case 'B':
-      return 'text-orange-600 dark:text-orange-400';
+      return 'uma-apt-letter-b';
     case 'C':
-      return 'text-emerald-600 dark:text-emerald-400';
-    case 'D':
-      return 'text-sky-600 dark:text-sky-400';
+      return 'uma-apt-letter-c';
     default:
-      return 'text-[#66776C] dark:text-[#A1A1AA]';
+      return 'uma-apt-letter-muted';
   }
 }
 
@@ -123,7 +151,7 @@ export function UmaAptitudesPanel({ master, highlightDistance, highlightStyle })
   const distance = master.distanceAptitude || {};
   const style = master.styleAptitude || {};
 
-  const renderGroup = (title, items, activeKey) => (
+  const renderGroup = (title, items, activeKey, getAccentTone) => (
     <div className="space-y-1">
       {title && (
         <div className="text-[10px] font-bold text-[#66776C] dark:text-[#A1A1AA] uppercase tracking-wider">
@@ -135,14 +163,17 @@ export function UmaAptitudesPanel({ master, highlightDistance, highlightStyle })
           const rank = item.rank || 'G';
           const isHighlighted = activeKey && activeKey === item.key;
           const isTopRank = rank === 'S' || rank === 'A';
+          const leftAccent = getAccentTone ? `uma-accent-left-${getAccentTone(item.key)}` : '';
           return (
             <div
               key={item.key}
-              className={`px-2 py-0.5 rounded-lg border text-[11px] flex items-center gap-1.5 ${getAptitudeBadgeStyle(
+              className={`px-2 py-0.5 border text-[11px] flex items-center gap-1.5 ${getAptitudeBadgeStyle(
                 rank
-              )} ${isHighlighted ? 'ring-2 ring-[#22A85B] ring-offset-1 dark:ring-offset-[#18181B]' : ''}`}
+              )} ${leftAccent} ${
+                isHighlighted ? 'ring-2 ring-neutral-900 dark:ring-neutral-100 ring-offset-1' : ''
+              }`}
             >
-              <span className={isTopRank ? 'font-bold text-[#1C261F] dark:text-[#F4F4F6]' : 'text-[#48584E] dark:text-[#D4D4D8]'}>
+              <span className={isTopRank ? 'font-bold' : 'font-medium opacity-85'}>
                 {item.label}
               </span>
               <span className={`font-black ${getAptitudeLetterClass(rank)}`}>{rank}</span>
@@ -165,7 +196,8 @@ export function UmaAptitudesPanel({ master, highlightDistance, highlightStyle })
             { key: 'Turf', label: 'Turf', rank: surface.Turf },
             { key: 'Dirt', label: 'Dirt', rank: surface.Dirt },
           ],
-          null
+          null,
+          getDistanceToneName
         )}
       </div>
       <div className="grid grid-cols-1 gap-2">
@@ -177,7 +209,8 @@ export function UmaAptitudesPanel({ master, highlightDistance, highlightStyle })
             { key: 'Medium', label: 'Medium', rank: distance.Medium },
             { key: 'Long', label: 'Long', rank: distance.Long },
           ],
-          highlightDistance
+          highlightDistance,
+          getDistanceToneName
         )}
         {renderGroup(
           'Posição / Estilo',
@@ -187,7 +220,8 @@ export function UmaAptitudesPanel({ master, highlightDistance, highlightStyle })
             { key: 'LateBloomer', label: 'Late', rank: style.LateBloomer },
             { key: 'EndRunner', label: 'End', rank: style.EndRunner },
           ],
-          highlightStyle
+          highlightStyle,
+          getPositionToneName
         )}
       </div>
     </div>
@@ -222,19 +256,19 @@ export function UmaAwakeningSkillsList({ master, potentialLevel, compact = false
                     ? 'uma-skill-evolved'
                     : sk.isGold
                       ? 'uma-skill-gold'
-                      : 'bg-[#FAF5FF] border-purple-300 text-purple-950 dark:bg-purple-950/40 dark:border-purple-500/40 dark:text-purple-100'
-                  : 'bg-[#F4F5F0] border-[#E3E7DF] text-[#838F87] dark:bg-[#17221C] dark:border-[#28282E] dark:text-[#74877C] opacity-80'
+                      : 'uma-skill-normal'
+                  : 'bg-[#F4F5F0] border-[#E3E7DF] text-[#838F87] dark:bg-[#17221C] dark:border-[#28282E] dark:text-[#74877C] opacity-75'
               }`}
             >
               <div className="flex items-center gap-1.5 min-w-0">
                 <span
-                  className={`text-[9px] font-black px-1.5 py-0.5 rounded-md shrink-0 ${
+                  className={`text-[9px] font-black px-1.5 py-0.5 shrink-0 ${
                     unlocked
                       ? evo
-                        ? 'bg-[#E02E78] text-white'
+                        ? 'uma-badge-rose'
                         : sk.isGold
-                          ? 'bg-amber-500 text-white'
-                          : 'bg-purple-600 text-white'
+                          ? 'uma-badge-amber'
+                          : 'uma-badge-steel'
                       : 'bg-[#DDE3D8] text-[#66736A] dark:bg-[#23332B] dark:text-[#8AA092]'
                   }`}
                 >
@@ -243,7 +277,7 @@ export function UmaAwakeningSkillsList({ master, potentialLevel, compact = false
                 <span className="truncate font-semibold">{sk.skillName}</span>
               </div>
               {evo && (
-                <div className="text-[10px] font-extrabold text-[#B91C5C] dark:text-pink-300 truncate pl-0.5">
+                <div className="text-[10px] font-extrabold uma-skill-evo-label truncate pl-0.5">
                   → {evo.name}
                 </div>
               )}

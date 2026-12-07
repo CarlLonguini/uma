@@ -5,70 +5,88 @@
 @layer base {
   :root {
     color-scheme: light;
-    --uma-canvas: #F5F3EB;
+    --uma-canvas: #F5F5F5;
     --uma-surface: #FFFFFF;
-    --uma-subsurface: #F8F6F0;
-    --uma-surface-hover: #EFECE2;
-    --uma-border: #DCE0D2;
-    --uma-border-strong: #C7CEBE;
-    --uma-ink: #1C261F;
-    --uma-ink-secondary: #48584E;
-    --uma-ink-muted: #66776C;
-    --uma-shadow-panel: 0 2px 0 #E5E7DC, 0 10px 24px -14px rgba(24, 38, 28, 0.09);
-    --uma-shadow-soft: 0 1px 0 #E4E6DB, 0 2px 6px -2px rgba(24, 38, 28, 0.05);
+    --uma-subsurface: #F0F0F2;
+    --uma-surface-hover: #E6E6E9;
+    --uma-border: #DCDCE0;
+    --uma-border-strong: #BFC0C7;
+    --uma-ink: #141416;
+    --uma-ink-secondary: #48484F;
+    --uma-ink-muted: #6E6E77;
+    --uma-shadow-panel: none;
+    --uma-shadow-soft: none;
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-heading: 'Lato', 'Inter', system-ui, sans-serif;
+    --font-ui: 'Source Sans Pro', 'Source Sans 3', 'Inter', system-ui, sans-serif;
+    /* 4 harmonized semantic accents (Light) */
+    --uma-c-amber: #92400E;
+    --uma-c-amber-bg: #FEF7EA;
+    --uma-c-amber-border: #D97706;
+    --uma-c-amber-solid: #B45309;
+    --uma-c-rose: #9F1239;
+    --uma-c-rose-bg: #FDF2F5;
+    --uma-c-rose-border: #E11D48;
+    --uma-c-rose-solid: #9F1239;
+    --uma-c-sage: #166534;
+    --uma-c-sage-bg: #F1F8F3;
+    --uma-c-sage-border: #16A34A;
+    --uma-c-sage-solid: #15803D;
+    --uma-c-steel: #075985;
+    --uma-c-steel-bg: #F0F6FA;
+    --uma-c-steel-border: #0284C7;
+    --uma-c-steel-solid: #0369A1;
   }
 
   html.dark {
     color-scheme: dark;
-    --uma-canvas: #111113;
-    --uma-surface: #18181B;
-    --uma-subsurface: #202025;
-    --uma-surface-hover: #27272E;
-    --uma-border: #2B2B31;
-    --uma-border-strong: #3B3B44;
-    --uma-ink: #F4F4F6;
-    --uma-ink-secondary: #D4D4D8;
-    --uma-ink-muted: #A1A1AA;
-    --uma-shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px -14px rgba(0, 0, 0, 0.68);
-    --uma-shadow-soft: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 6px rgba(0, 0, 0, 0.35);
+    --uma-canvas: #101012;
+    --uma-surface: #17171A;
+    --uma-subsurface: #1F1F23;
+    --uma-surface-hover: #28282D;
+    --uma-border: #2C2C32;
+    --uma-border-strong: #3E3E46;
+    --uma-ink: #F2F2F4;
+    --uma-ink-secondary: #C4C4CC;
+    --uma-ink-muted: #91919B;
+    --uma-shadow-panel: none;
+    --uma-shadow-soft: none;
+    /* 4 harmonized semantic accents (Dark / UmaTools graphite) */
+    --uma-c-amber: #FBBF24;
+    --uma-c-amber-bg: rgba(245, 158, 11, 0.11);
+    --uma-c-amber-border: rgba(251, 191, 36, 0.44);
+    --uma-c-amber-solid: #B45309;
+    --uma-c-rose: #FB7185;
+    --uma-c-rose-bg: rgba(244, 63, 94, 0.11);
+    --uma-c-rose-border: rgba(251, 113, 133, 0.44);
+    --uma-c-rose-solid: #BE123C;
+    --uma-c-sage: #4ADE80;
+    --uma-c-sage-bg: rgba(34, 197, 94, 0.11);
+    --uma-c-sage-border: rgba(74, 222, 128, 0.40);
+    --uma-c-sage-solid: #15803D;
+    --uma-c-steel: #38BDF8;
+    --uma-c-steel-bg: rgba(14, 165, 233, 0.11);
+    --uma-c-steel-border: rgba(56, 189, 248, 0.40);
+    --uma-c-steel-solid: #0369A1;
   }
 
   body {
     background-color: var(--uma-canvas);
-    background-image:
-      radial-gradient(900px 440px at 8% -4%, rgba(32, 168, 91, 0.095) 0%, transparent 60%),
-      radial-gradient(840px 400px at 92% -6%, rgba(228, 50, 122, 0.07) 0%, transparent 58%),
-      radial-gradient(620px 320px at 50% 0%, rgba(234, 179, 8, 0.045) 0%, transparent 65%),
-      repeating-linear-gradient(
-        135deg,
-        rgba(32, 168, 91, 0.018) 0px,
-        rgba(32, 168, 91, 0.018) 2px,
-        transparent 2px,
-        transparent 28px
-      );
-    background-attachment: fixed;
+    background-image: none;
     color: var(--uma-ink);
-    @apply font-sans antialiased selection:bg-emerald-200 selection:text-emerald-950 transition-colors duration-200;
+    font-family: var(--font-body);
+    @apply font-sans antialiased selection:bg-neutral-300 selection:text-neutral-950 transition-colors duration-150;
   }
 
   html.dark body {
     background-color: var(--uma-canvas);
-    background-image:
-      radial-gradient(880px 420px at 10% -6%, rgba(34, 197, 94, 0.065) 0%, transparent 58%),
-      radial-gradient(820px 400px at 90% -6%, rgba(236, 72, 153, 0.055) 0%, transparent 56%),
-      radial-gradient(600px 300px at 50% -4%, rgba(250, 204, 21, 0.03) 0%, transparent 62%),
-      repeating-linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.014) 0px,
-        rgba(255, 255, 255, 0.014) 2px,
-        transparent 2px,
-        transparent 28px
-      );
+    background-image: none;
     color: var(--uma-ink);
-    @apply selection:bg-emerald-600 selection:text-white;
+    @apply selection:bg-neutral-700 selection:text-neutral-50;
   }
 
   h1, h2, h3, h4 {
+    font-family: var(--font-heading);
     @apply font-display tracking-tight;
     text-wrap: balance;
   }
@@ -77,9 +95,7 @@
   select,
   textarea {
     color-scheme: light;
-    transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: border-color 150ms ease, background-color 150ms ease;
   }
 
   html.dark input:not([type='checkbox']):not([type='radio']),
@@ -89,8 +105,8 @@
   }
 
   html.dark select option {
-    background-color: #18181B;
-    color: #F4F4F6;
+    background-color: #17171A;
+    color: #F2F2F4;
   }
 
   button:focus-visible,
@@ -98,8 +114,9 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--uma-canvas), 0 0 0 4px rgba(32, 168, 91, 0.58);
+    outline: 2px solid var(--uma-ink);
+    outline-offset: 1px;
+    box-shadow: none;
   }
 }
 
@@ -111,52 +128,55 @@
   .uma-panel {
     background-color: var(--uma-surface);
     border: 1px solid var(--uma-border);
-    box-shadow: var(--uma-shadow-panel);
-    @apply rounded-2xl transition-colors duration-200;
+    box-shadow: none;
   }
 
   .uma-subpanel {
     background-color: var(--uma-subsurface);
     border: 1px solid var(--uma-border);
-    @apply rounded-xl transition-colors duration-200;
+    box-shadow: none;
   }
 
-  .uma-btn-turf {
-    background: linear-gradient(180deg, #27BA64 0%, #1C9650 100%);
-    box-shadow: 0 2px 0 #15753D, inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
-      filter 150ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
-    @apply hover:brightness-105 active:translate-y-[1px] text-white font-bold rounded-xl border border-[#168144];
-  }
-
-  .uma-btn-sakura {
-    background: linear-gradient(180deg, #EF3D87 0%, #CA2268 100%);
-    box-shadow: 0 2px 0 #9D174D, inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
-      filter 150ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
-    @apply hover:brightness-105 active:translate-y-[1px] text-white font-bold rounded-xl border border-[#B31B5B];
-  }
-
+  .uma-btn-turf,
+  .uma-btn-sakura,
   .uma-btn-sky {
-    background: linear-gradient(180deg, #0EA5E9 0%, #0284C7 100%);
-    box-shadow: 0 2px 0 #075985, inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
-      filter 150ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
-    @apply hover:brightness-105 active:translate-y-[1px] text-white font-bold rounded-xl border border-[#0369A1];
+    background: #18181B;
+    color: #FFFFFF;
+    border: 1px solid #18181B;
+    box-shadow: none;
+    font-weight: 700;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .uma-btn-turf:hover,
+  .uma-btn-sakura:hover,
+  .uma-btn-sky:hover {
+    background: #2C2C32;
+    border-color: #2C2C32;
+  }
+
+  html.dark .uma-btn-turf,
+  html.dark .uma-btn-sakura,
+  html.dark .uma-btn-sky {
+    background: #E4E4E7;
+    color: #101012;
+    border: 1px solid #E4E4E7;
+  }
+
+  html.dark .uma-btn-turf:hover,
+  html.dark .uma-btn-sakura:hover,
+  html.dark .uma-btn-sky:hover {
+    background: #FFFFFF;
+    border-color: #FFFFFF;
   }
 
   .uma-btn-soft {
     background-color: var(--uma-surface);
     border: 1px solid var(--uma-border-strong);
     color: var(--uma-ink);
-    box-shadow: var(--uma-shadow-soft);
-    transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
-    @apply font-bold rounded-xl active:translate-y-[1px];
+    box-shadow: none;
+    font-weight: 700;
+    transition: background-color 150ms ease, border-color 150ms ease;
   }
 
   .uma-btn-soft:hover {
@@ -164,47 +184,461 @@
   }
 
   .uma-skill-gold {
-    background: linear-gradient(135deg, #FFF9DC 0%, #FDECA4 100%);
-    box-shadow: 0 1.5px 0 #EBC65A;
-    @apply border border-amber-400 text-[#663B06];
+    background-color: var(--uma-c-amber-bg);
+    border: 1px solid var(--uma-c-amber-border);
+    border-left-width: 3px;
+    color: var(--uma-ink);
+    box-shadow: none;
   }
 
-  html.dark .uma-skill-gold {
-    background: linear-gradient(135deg, rgba(217, 155, 20, 0.24) 0%, rgba(161, 98, 7, 0.28) 100%);
-    box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.18);
-    @apply border-amber-400/50 text-amber-100;
-  }
-
-  .uma-skill-evolved {
-    background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 55%, #FAE8FF 100%);
-    box-shadow: 0 1.5px 0 #F2C5E1;
-    @apply border border-pink-400/80 text-[#6D1748];
-  }
-
-  html.dark .uma-skill-evolved {
-    background: linear-gradient(135deg, rgba(219, 39, 119, 0.24) 0%, rgba(162, 28, 175, 0.28) 100%);
-    box-shadow: inset 0 1px 0 rgba(244, 114, 182, 0.16);
-    @apply border-fuchsia-400/50 text-fuchsia-100;
-  }
-
+  .uma-skill-evolved,
   .uma-skill-unique {
-    background: linear-gradient(135deg, #FFF1F6 0%, #F4EAFF 100%);
-    box-shadow: 0 1.5px 0 #EBD0EE;
-    @apply border border-pink-300 text-[#6D1748];
-  }
-
-  html.dark .uma-skill-unique {
-    background: linear-gradient(135deg, rgba(190, 24, 93, 0.24) 0%, rgba(126, 34, 206, 0.24) 100%);
-    box-shadow: inset 0 1px 0 rgba(244, 114, 182, 0.14);
-    @apply border-pink-400/45 text-pink-100;
+    background-color: var(--uma-c-rose-bg);
+    border: 1px solid var(--uma-c-rose-border);
+    border-left-width: 3px;
+    color: var(--uma-ink);
+    box-shadow: none;
   }
 
   .uma-skill-normal {
     background-color: var(--uma-subsurface);
     border: 1px solid var(--uma-border);
+    border-left-width: 3px;
+    border-left-color: var(--uma-border-strong);
     color: var(--uma-ink);
-    box-shadow: var(--uma-shadow-soft);
+    box-shadow: none;
   }
+}
+
+/* Sharp square edges, no blur, and flat monochrome minimalism across the entire UI */
+*, *::before, *::after {
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+header {
+  background-color: var(--uma-surface) !important;
+  border-bottom-color: var(--uma-border) !important;
+  box-shadow: none !important;
+}
+
+header > div:first-child {
+  background: var(--uma-border-strong) !important;
+  height: 1px !important;
+}
+
+footer {
+  background-color: var(--uma-surface) !important;
+  border-top-color: var(--uma-border) !important;
+}
+
+/* Remove decorative drop/bevel shadows */
+[class*="shadow-"],
+[class*="drop-shadow-"] {
+  box-shadow: none !important;
+  --tw-drop-shadow: none !important;
+}
+
+/* Neutralize colorful gradients into clean monochrome surfaces */
+[class*="bg-gradient-to-"]:not(img):not(svg) {
+  background-image: none !important;
+}
+
+/* Hide skewed button gloss animations for flat simplicity */
+.pointer-events-none[class*="-skew-x-12"] {
+  display: none !important;
+}
+
+/* Keep full-image gradient scrims transparent and bottom caption bars dark monochrome */
+.inset-0[class*="bg-gradient-to-t"] {
+  background-color: transparent !important;
+}
+
+.inset-x-0.bottom-0[class*="bg-gradient-to-t"] {
+  background-color: rgba(16, 16, 18, 0.78) !important;
+  color: #FFFFFF !important;
+}
+
+.inset-x-0.bottom-0[class*="bg-gradient-to-t"] [class*="text-amber-"] {
+  color: #FFFFFF !important;
+}
+
+/* Simplify colorful gradient non-white containers (cards, frames, badges, headers) */
+.uma-panel[class*="bg-gradient-to-"],
+[class*="bg-gradient-to-"][class*="from-pink-50"],
+[class*="bg-gradient-to-"][class*="from-sky-50"],
+[class*="bg-gradient-to-"][class*="from-purple-50"],
+[class*="bg-gradient-to-"][class*="from-amber-100"],
+[class*="bg-gradient-to-"][class*="from-pink-400"],
+[class*="bg-gradient-to-"][class*="from-rose-400"],
+[class*="bg-gradient-to-"][class*="from-amber-200"],
+[class*="bg-gradient-to-"][class*="from-amber-300"],
+[class*="bg-gradient-to-"][class*="from-slate-200"],
+[class*="bg-gradient-to-"][class*="from-slate-100"],
+[class*="bg-gradient-to-"][class*="from-slate-50"],
+[class*="bg-gradient-to-"][class*="from-sky-400"],
+[class*="bg-gradient-to-"][class*="from-emerald-400"],
+[class*="bg-gradient-to-"][class*="from-amber-400"],
+[class*="bg-gradient-to-"][class*="from-indigo-400"],
+[class*="bg-gradient-to-"][class*="from-teal-400"],
+[class*="bg-gradient-to-"][class*="from-cyan-200"],
+[class*="bg-gradient-to-"][class*="from-sky-300"] {
+  background-color: var(--uma-subsurface) !important;
+  border-color: var(--uma-border-strong) !important;
+  color: var(--uma-ink) !important;
+}
+
+/* Monochrome restraint for soft pastel status/filter boxes */
+html:not(.dark) [class*="bg-emerald-"],
+html:not(.dark) [class*="bg-pink-"],
+html:not(.dark) [class*="bg-amber-"],
+html:not(.dark) [class*="bg-sky-"],
+html:not(.dark) [class*="bg-purple-"],
+html:not(.dark) [class*="bg-rose-"],
+html:not(.dark) [class*="bg-orange-"],
+html:not(.dark) [class*="bg-fuchsia-"],
+html:not(.dark) [class*="bg-teal-"],
+html:not(.dark) [class*="bg-indigo-"],
+html:not(.dark) [class*="bg-cyan-"],
+html:not(.dark) [class*="bg-slate-"],
+html:not(.dark) [class*="bg-[#EEF8F2]"],
+html:not(.dark) [class*="bg-[#F1F9F4]"],
+html:not(.dark) [class*="bg-[#F8F5FF]"],
+html:not(.dark) [class*="bg-[#F8F6F0]"],
+html:not(.dark) [class*="bg-[#FAF8F2]"],
+html:not(.dark) [class*="bg-[#F1EFE6]"],
+html:not(.dark) [class*="bg-[#ECEAE0]"] {
+  background-color: var(--uma-subsurface) !important;
+  border-color: var(--uma-border) !important;
+}
+
+html.dark [class*="dark:bg-emerald-"],
+html.dark [class*="dark:bg-pink-"],
+html.dark [class*="dark:bg-amber-"],
+html.dark [class*="dark:bg-sky-"],
+html.dark [class*="dark:bg-purple-"],
+html.dark [class*="dark:bg-rose-"],
+html.dark [class*="dark:bg-orange-"],
+html.dark [class*="dark:bg-fuchsia-"],
+html.dark [class*="dark:bg-teal-"],
+html.dark [class*="dark:bg-indigo-"],
+html.dark [class*="dark:bg-cyan-"] {
+  background-color: var(--uma-subsurface) !important;
+  border-color: var(--uma-border) !important;
+}
+
+/* Monochrome text hierarchy while preserving crisp contrast */
+html:not(.dark) [class*="text-emerald-"],
+html:not(.dark) [class*="text-pink-"],
+html:not(.dark) [class*="text-amber-"],
+html:not(.dark) [class*="text-sky-"],
+html:not(.dark) [class*="text-purple-"],
+html:not(.dark) [class*="text-rose-"],
+html:not(.dark) [class*="text-orange-"],
+html:not(.dark) [class*="text-fuchsia-"],
+html:not(.dark) [class*="text-teal-"],
+html:not(.dark) [class*="text-indigo-"],
+html:not(.dark) [class*="text-cyan-"],
+html:not(.dark) [class*="text-[#157A3F]"],
+html:not(.dark) [class*="text-[#168446]"],
+html:not(.dark) [class*="text-[#20A85B]"],
+html:not(.dark) [class*="text-[#22A85B]"],
+html:not(.dark) [class*="text-[#B91C5C]"],
+html:not(.dark) [class*="text-[#E02E78]"],
+html:not(.dark) [class*="text-[#0284C7]"],
+html:not(.dark) [class*="text-[#0369A1]"],
+html:not(.dark) [class*="text-[#EA580C]"] {
+  color: var(--uma-ink) !important;
+}
+
+html.dark [class*="dark:text-emerald-"],
+html.dark [class*="dark:text-pink-"],
+html.dark [class*="dark:text-amber-"],
+html.dark [class*="dark:text-sky-"],
+html.dark [class*="dark:text-purple-"],
+html.dark [class*="dark:text-rose-"],
+html.dark [class*="dark:text-orange-"],
+html.dark [class*="dark:text-fuchsia-"],
+html.dark [class*="dark:text-teal-"],
+html.dark [class*="dark:text-indigo-"],
+html.dark [class*="dark:text-cyan-"],
+html.dark [class*="dark:text-[#FB923C]"],
+html.dark [class*="dark:text-[#34D399]"] {
+  color: var(--uma-ink) !important;
+}
+
+/* High-contrast monochrome fill for all white-text buttons, badges, and headers */
+html:not(.dark) [class*="text-white"][class*="bg-"]:not([class*="bg-white/"]):not([class*="bg-slate-950"]) {
+  background-color: #18181B !important;
+  border-color: #18181B !important;
+  color: #FFFFFF !important;
+}
+
+html.dark [class*="text-white"][class*="bg-"]:not([class*="bg-white/"]):not([class*="bg-slate-950"]) {
+  background-color: #27272D !important;
+  border-color: #464650 !important;
+  color: #F4F4F6 !important;
+}
+
+[class*="text-white"][class*="bg-"]:not([class*="bg-white/"]):not([class*="bg-slate-950"]) * {
+  color: inherit !important;
+}
+
+/* Keep overlay dark pill badges readable */
+.bg-slate-950\/75 {
+  background-color: rgba(16, 16, 18, 0.85) !important;
+  color: #FFFFFF !important;
+}
+
+/* ============================================================================
+   4-Color Semantic System: Skills, Aptitudes, Distances & Positions
+   (Amber, Rose, Sage, Steel — harmonized with Light/Dark monochrome surfaces)
+   ============================================================================ */
+
+/* Skill Card Accents & Sub-labels */
+.uma-skill-gold {
+  background-color: var(--uma-c-amber-bg) !important;
+  border-color: var(--uma-c-amber-border) !important;
+}
+
+.uma-skill-evolved,
+.uma-skill-unique {
+  background-color: var(--uma-c-rose-bg) !important;
+  border-color: var(--uma-c-rose-border) !important;
+}
+
+.uma-skill-evo-label {
+  color: var(--uma-c-rose) !important;
+}
+
+.uma-skill-source {
+  color: var(--uma-c-steel) !important;
+}
+
+.uma-skill-pts {
+  background-color: var(--uma-c-sage-bg) !important;
+  border-color: var(--uma-c-sage-border) !important;
+  color: var(--uma-c-sage) !important;
+}
+
+.uma-skill-req {
+  color: var(--uma-c-amber) !important;
+}
+
+/* Solid Semantic Badges (4 colors) */
+.uma-badge-amber {
+  background-color: var(--uma-c-amber-solid) !important;
+  border-color: var(--uma-c-amber-solid) !important;
+  color: #FFFFFF !important;
+}
+
+.uma-badge-rose {
+  background-color: var(--uma-c-rose-solid) !important;
+  border-color: var(--uma-c-rose-solid) !important;
+  color: #FFFFFF !important;
+}
+
+.uma-badge-sage {
+  background-color: var(--uma-c-sage-solid) !important;
+  border-color: var(--uma-c-sage-solid) !important;
+  color: #FFFFFF !important;
+}
+
+.uma-badge-steel {
+  background-color: var(--uma-c-steel-solid) !important;
+  border-color: var(--uma-c-steel-solid) !important;
+  color: #FFFFFF !important;
+}
+
+.uma-badge-amber *,
+.uma-badge-rose *,
+.uma-badge-sage *,
+.uma-badge-steel * {
+  color: inherit !important;
+}
+
+/* Aptitudes (S = Amber, A = Rose, B = Steel, C = Sage, D-G = Neutral) */
+.uma-apt-s {
+  background-color: var(--uma-c-amber-bg) !important;
+  border-color: var(--uma-c-amber-border) !important;
+  color: var(--uma-ink) !important;
+}
+.uma-apt-letter-s {
+  color: var(--uma-c-amber) !important;
+}
+
+.uma-apt-a {
+  background-color: var(--uma-c-rose-bg) !important;
+  border-color: var(--uma-c-rose-border) !important;
+  color: var(--uma-ink) !important;
+}
+.uma-apt-letter-a {
+  color: var(--uma-c-rose) !important;
+}
+
+.uma-apt-b {
+  background-color: var(--uma-c-steel-bg) !important;
+  border-color: var(--uma-c-steel-border) !important;
+  color: var(--uma-ink) !important;
+}
+.uma-apt-letter-b {
+  color: var(--uma-c-steel) !important;
+}
+
+.uma-apt-c {
+  background-color: var(--uma-c-sage-bg) !important;
+  border-color: var(--uma-c-sage-border) !important;
+  color: var(--uma-ink) !important;
+}
+.uma-apt-letter-c {
+  color: var(--uma-c-sage) !important;
+}
+
+.uma-apt-muted {
+  background-color: var(--uma-subsurface) !important;
+  border-color: var(--uma-border) !important;
+  color: var(--uma-ink-secondary) !important;
+}
+.uma-apt-letter-muted {
+  color: var(--uma-ink-muted) !important;
+}
+
+/* Left Accent Strip for Aptitude Panels (indicates Distance/Position without overriding Rank color) */
+.uma-accent-left-amber {
+  border-left: 3px solid var(--uma-c-amber-solid) !important;
+}
+.uma-accent-left-rose {
+  border-left: 3px solid var(--uma-c-rose-solid) !important;
+}
+.uma-accent-left-sage {
+  border-left: 3px solid var(--uma-c-sage-solid) !important;
+}
+.uma-accent-left-steel {
+  border-left: 3px solid var(--uma-c-steel-solid) !important;
+}
+
+/* Distances, Positions & Division Tags/Buttons (4 harmonized tones + active states) */
+.uma-tone-amber {
+  background-color: var(--uma-c-amber-bg) !important;
+  border-color: var(--uma-c-amber-border) !important;
+  color: var(--uma-c-amber) !important;
+}
+.uma-tone-rose {
+  background-color: var(--uma-c-rose-bg) !important;
+  border-color: var(--uma-c-rose-border) !important;
+  color: var(--uma-c-rose) !important;
+}
+.uma-tone-sage {
+  background-color: var(--uma-c-sage-bg) !important;
+  border-color: var(--uma-c-sage-border) !important;
+  color: var(--uma-c-sage) !important;
+}
+.uma-tone-steel {
+  background-color: var(--uma-c-steel-bg) !important;
+  border-color: var(--uma-c-steel-border) !important;
+  color: var(--uma-c-steel) !important;
+}
+
+.uma-tone-amber.is-active,
+.uma-tone-solid-amber {
+  background-color: var(--uma-c-amber-solid) !important;
+  border-color: var(--uma-c-amber-solid) !important;
+  color: #FFFFFF !important;
+}
+.uma-tone-rose.is-active,
+.uma-tone-solid-rose {
+  background-color: var(--uma-c-rose-solid) !important;
+  border-color: var(--uma-c-rose-solid) !important;
+  color: #FFFFFF !important;
+}
+.uma-tone-sage.is-active,
+.uma-tone-solid-sage {
+  background-color: var(--uma-c-sage-solid) !important;
+  border-color: var(--uma-c-sage-solid) !important;
+  color: #FFFFFF !important;
+}
+.uma-tone-steel.is-active,
+.uma-tone-solid-steel {
+  background-color: var(--uma-c-steel-solid) !important;
+  border-color: var(--uma-c-steel-solid) !important;
+  color: #FFFFFF !important;
+}
+
+.uma-tone-amber.is-active *,
+.uma-tone-rose.is-active *,
+.uma-tone-sage.is-active *,
+.uma-tone-steel.is-active *,
+.uma-tone-solid-amber *,
+.uma-tone-solid-rose *,
+.uma-tone-solid-sage *,
+.uma-tone-solid-steel * {
+  color: inherit !important;
+}
+
+/* Keep nested aptitude badge readable inside solid active tone buttons */
+.is-active [class*="uma-apt-"] {
+  background-color: rgba(0, 0, 0, 0.24) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #FFFFFF !important;
+}
+.is-active [class*="uma-apt-letter-"] {
+  color: #FFFFFF !important;
+}
+
+.uma-panel-border-amber {
+  border-color: var(--uma-c-amber-border) !important;
+}
+.uma-panel-border-rose {
+  border-color: var(--uma-c-rose-border) !important;
+}
+.uma-panel-border-sage {
+  border-color: var(--uma-c-sage-border) !important;
+}
+.uma-panel-border-steel {
+  border-color: var(--uma-c-steel-border) !important;
+}
+
+/* Interleave typography: Lato (headings), Inter (body/paragraphs/metrics), Source Sans Pro (controls/labels/badges/nav) */
+p,
+td,
+li {
+  font-family: var(--font-body);
+}
+
+header nav,
+button:not(.font-pixel),
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea:not(.font-mono),
+label,
+th,
+[class*="uma-skill-"],
+[class*="text-[10px]"]:not(.font-mono):not(.font-pixel),
+[class*="text-[11px]"]:not(.font-mono):not(.font-pixel),
+[class*="text-xs"]:not(.font-mono):not(.font-pixel) {
+  font-family: var(--font-ui);
+}
+
+/* Keep logo pixel font and code/table monospace intact */
+.font-pixel,
+.font-pixel * {
+  font-family: 'Pixelify Sans', 'Lato', monospace !important;
+  text-shadow: none !important;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+}
+
+/* Keep stat & completion progress bars monochrome */
+.bg-sky-500,
+.bg-rose-500,
+.bg-amber-500:not([class*="text-white"]),
+.bg-pink-500,
+.bg-emerald-500,
+.h-full[class*="bg-gradient-to-r"] {
+  background-color: var(--uma-ink-secondary) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -216,29 +650,27 @@
   }
 }
 
-/* Custom scrollbar (Tracen Day & UmaTools Graphite Night) */
+/* Custom monochrome scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #ECEAE0;
-  border-radius: 9999px;
+  background: #ECECEE;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C1C9BA;
-  border-radius: 9999px;
+  background: #C4C4CC;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9AA895;
+  background: #9E9EA8;
 }
 
 html.dark ::-webkit-scrollbar-track {
-  background: #141417;
+  background: #141416;
 }
 html.dark ::-webkit-scrollbar-thumb {
-  background: #2F2F37;
+  background: #303036;
 }
 html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #44444F;
+  background: #484852;
 }

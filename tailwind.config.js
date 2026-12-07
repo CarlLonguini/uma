@@ -8,9 +8,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['"Outfit"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        pixel: ['"Pixelify Sans"', '"Outfit"', 'monospace'],
+        sans: ['"Inter"', '"Source Sans Pro"', '"Source Sans 3"', '"Lato"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Lato"', '"Inter"', '"Source Sans Pro"', 'system-ui', 'sans-serif'],
+        ui: ['"Source Sans Pro"', '"Source Sans 3"', '"Inter"', 'system-ui', 'sans-serif'],
+        pixel: ['"Pixelify Sans"', '"Lato"', 'monospace'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
