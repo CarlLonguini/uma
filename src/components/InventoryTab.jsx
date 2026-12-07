@@ -127,7 +127,7 @@ export default function InventoryTab({
   onOpenScenarioGuide,
 }) {
   return (
-    <div className="space-y-6">
+    <div className="cr-inventory space-y-6">
       <div className="space-y-4">
         <div>
           <h2 className="text-2xl font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">Meu Inventário (Global)</h2>
@@ -422,7 +422,7 @@ export default function InventoryTab({
             ) : (
               <div className="max-h-[480px] overflow-y-auto pr-1.5">
                 {umasTrayCompact ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+                  <div className="cr-inventory-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
                     {filteredOwnedUmas.map((u) => {
                       const master = repo.getUma(u.umaId);
                       const isSelected = selectedUmaSet.has(u.umaId);
@@ -507,14 +507,14 @@ export default function InventoryTab({
                     })}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="cr-inventory-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredOwnedUmas.map((u) => {
                       const master = repo.getUma(u.umaId);
                       const isSelected = selectedUmaSet.has(u.umaId);
                       return (
                         <div
                           key={u.umaId}
-                          className={`border p-4 rounded-2xl space-y-3 transition-colors ${
+                          className={`cr-uma-detail border p-4 rounded-2xl space-y-3 transition-colors ${
                             isSelected
                               ? 'border-rose-400 dark:border-rose-500/60 ring-1 ring-rose-300 bg-rose-50/50 dark:bg-rose-950/40'
                               : 'bg-white dark:bg-[#18181B] border-[#DCE0D2] dark:border-[#2B2B31]'
@@ -868,7 +868,7 @@ export default function InventoryTab({
             ) : (
               <div className="max-h-[480px] overflow-y-auto pr-1.5">
                 {cardsTrayCompact ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+                  <div className="cr-inventory-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
                     {filteredOwnedCards.map((c) => {
                       const master = repo.getSupportCard(c.cardId);
                       const { level, lbCap } = getSupportCardLevel(
@@ -971,7 +971,7 @@ export default function InventoryTab({
                     })}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="cr-inventory-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredOwnedCards.map((c) => {
                       const master = repo.getSupportCard(c.cardId);
                       const { level, lbCap } = getSupportCardLevel(
@@ -1364,7 +1364,7 @@ export default function InventoryTab({
             ) : (
               <div className="max-h-[480px] overflow-y-auto pr-1.5">
                 {parentsTrayCompact ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                  <div className="cr-inventory-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
                     {filteredOwnedParents.map((p) => {
                       const master = repo.getUma(p.umaId);
                       const lineage = computeParentLineageSummary(p);

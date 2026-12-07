@@ -334,9 +334,9 @@ export default function BuildTab({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="cr-build grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* COLUNA ESQUERDA: CONFIGURAÇÃO DA BUILD */}
-      <div className="uma-panel p-5 space-y-4 h-fit">
+      <div className="cr-config uma-panel p-5 space-y-4 h-fit">
         <div className="flex items-center justify-between border-b border-[#E4E6DA] dark:border-[#28282E] pb-3">
           <div>
             <h3 className="font-extrabold text-lg text-[#1C261F] dark:text-[#F4F4F6]">
@@ -623,7 +623,7 @@ export default function BuildTab({
       {targetMaster && activeAnalysis && activeDeck && (
         <div className="lg:col-span-2 space-y-5">
           {/* HERO UNIFICADO: UMA + META STATS + HARMONIA DA BUILD */}
-          <div className="uma-panel p-5 space-y-4">
+          <div className="cr-build-hero uma-panel p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5 min-w-0">
                 <UmaAvatar
@@ -790,7 +790,7 @@ export default function BuildTab({
           </div>
 
           {/* WORKSPACE COM 4 ABAS LIMPAS */}
-          <div className="uma-panel p-5 space-y-5">
+          <div className="cr-workspace uma-panel p-5 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6DA] dark:border-[#28282E] pb-3.5">
               <div>
                 <h3 className="text-base sm:text-lg font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">

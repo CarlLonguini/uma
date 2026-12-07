@@ -169,7 +169,7 @@ export default function ArenaTab({
   return (
     <div className="space-y-6">
       {/* HEADER TEAM TRIALS */}
-      <div className="flex flex-wrap justify-between items-start gap-4">
+      <div className="cr-arena-heading flex flex-wrap justify-between items-start gap-4">
         <div>
           <h2 className="text-2xl font-extrabold text-[#1C261F] dark:text-[#F4F4F6]">
             Otimizador de Team Trials (Class 5 / Class 6)
@@ -201,7 +201,7 @@ export default function ArenaTab({
             <Zap className="w-4 h-4 fill-current" /> Otimizar Time
           </button>
 
-          <div className="uma-panel px-4 py-1.5 text-right">
+          <div className="cr-score uma-panel px-4 py-1.5 text-right">
             <span className="text-[10px] text-[#66776C] dark:text-[#A1A1AA] uppercase font-bold block">
               Seu Score ({allAssignedSlots.length}/15)
             </span>
@@ -365,7 +365,7 @@ export default function ArenaTab({
           </SectionDrawer>
 
           {/* 5 DIVISÕES DE PISTA */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="cr-divisions grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {divisionSections.map((sec) => {
               const slots = arenaTeam?.divisions?.[sec.key] || [];
               return (

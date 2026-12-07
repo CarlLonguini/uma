@@ -284,7 +284,7 @@ export default function ScenarioGuideTab({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="cr-scenarios space-y-5">
       {/* CABEÇALHO E SELETOR DOS 5 CENÁRIOS GLOBAIS */}
       <section className="uma-panel p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">

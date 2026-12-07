@@ -1647,9 +1647,9 @@ export default function AppUI() {
   ];
 
   return (
-    <div className="min-h-screen text-[#1C261F] dark:text-[#F4F4F6] flex flex-col font-sans">
+    <div className="carot-refresh min-h-screen text-[#1C261F] dark:text-[#F4F4F6] flex flex-col font-sans">
       {/* HEADER TRACEN ACADEMY (1 LINHA, 3 ZONAS) */}
-      <header className="sticky top-0 z-40 bg-[#FFFEFA]/92 dark:bg-[#141417]/92 backdrop-blur-xl border-b border-[#DCE0D2] dark:border-[#2B2B31]">
+      <header className="cr-header sticky top-0 z-40 bg-[#FFFEFA]/92 dark:bg-[#141417]/92 backdrop-blur-xl border-b border-[#DCE0D2] dark:border-[#2B2B31]">
         <div
           aria-hidden="true"
           className="h-[3px] w-full bg-gradient-to-r from-[#20A85B] via-[#EAB308] to-[#E4327A]"
@@ -1667,7 +1667,7 @@ export default function AppUI() {
           {/* ZONA 2: NAVEGAÇÃO PRINCIPAL */}
           <nav
             aria-label="Navegação principal"
-            className="hidden lg:flex items-center gap-1.5 h-full"
+            className="cr-nav hidden lg:flex items-center gap-1.5 h-full"
           >
             {navItems.map((tab) => {
               const Icon = tab.icon;
@@ -1677,6 +1677,7 @@ export default function AppUI() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
+                  aria-current={active ? 'page' : undefined}
                   className={`relative h-full px-3.5 flex items-center gap-2 text-[13px] font-bold whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? 'text-[#168446] dark:text-emerald-400'
@@ -1692,7 +1693,7 @@ export default function AppUI() {
                   />
                   <span>{tab.label}</span>
                   {active && (
-                    <span className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-t-full bg-gradient-to-r from-[#20A85B] via-[#34D399] to-[#E4327A]" />
+                    <span aria-hidden="true" className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-t-full bg-gradient-to-r from-[#20A85B] via-[#34D399] to-[#E4327A]" />
                   )}
                 </button>
               );
@@ -1745,7 +1746,7 @@ export default function AppUI() {
         {/* NAVEGAÇÃO RESPONSIVA PARA TELAS MENORES */}
         <nav
           aria-label="Navegação mobile"
-          className="lg:hidden border-t border-[#E4E6DA] dark:border-[#26262C] px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto bg-[#F8F6F0]/92 dark:bg-[#111113]/95"
+          className="cr-nav cr-mobile-nav lg:hidden border-t border-[#E4E6DA] dark:border-[#26262C] px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto bg-[#F8F6F0]/92 dark:bg-[#111113]/95"
         >
           {navItems.map((tab) => {
             const Icon = tab.icon;
@@ -1755,6 +1756,7 @@ export default function AppUI() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
+                aria-current={active ? 'page' : undefined}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors shrink-0 ${
                   active
                     ? 'bg-[#20A85B] text-white shadow-sm'
@@ -1769,7 +1771,7 @@ export default function AppUI() {
         </nav>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-5">
+      <main className="cr-main flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-5">
         {/* BANNER DE FEEDBACK / UNDO */}
         {statusBanner && (
           <div
